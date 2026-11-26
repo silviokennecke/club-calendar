@@ -42,6 +42,8 @@ class MemberRoleTest extends WebTestCase
         // voter admits any member; the service shows plain members only `members` resources (busy-only)
         'GET /api/clubs/{clubId}/resources',
         'GET /api/clubs/{clubId}/resources/{id}/events',
+        'PUT /api/clubs/{clubId}/resources/{resourceId}/favorite',
+        'DELETE /api/clubs/{clubId}/resources/{resourceId}/favorite',
     ];
 
     private static KernelBrowser $client;

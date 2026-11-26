@@ -157,7 +157,7 @@ class ResourceCalendarTest extends WebTestCase
         $this->assertSame(200, $r['status']);
         $this->assertCount(1, $r['body']);
         $this->assertSame($visible, $r['body'][0]['id']);
-        $this->assertSame(['id', 'locationId', 'name', 'type'], $this->sorted($r['body'][0]));
+        $this->assertSame(['favorite', 'id', 'locationId', 'name', 'type'], $this->sorted($r['body'][0]));
 
         $full = $this->req($this->user(ClubRole::VIEWER), "/api/clubs/{$this->clubId}/resources");
         $this->assertCount(2, $full['body']);

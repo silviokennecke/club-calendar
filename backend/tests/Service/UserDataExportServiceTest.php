@@ -190,7 +190,7 @@ class UserDataExportServiceTest extends KernelTestCase
         $data = $this->exportOf($a, $raw);
 
         self::assertSame(
-            ['meta', 'account', 'memberships', 'feedAccess', 'calendarAccess', 'subscription', 'signInMethods', 'consents', 'securityEvents', 'connectedApps', 'sessions', 'invitations', 'pendingEmailChange', 'clubContent'],
+            ['meta', 'account', 'memberships', 'feedAccess', 'calendarAccess', 'subscription', 'favoriteResources', 'signInMethods', 'consents', 'securityEvents', 'connectedApps', 'sessions', 'invitations', 'pendingEmailChange', 'clubContent'],
             array_keys($data),
         );
         self::assertSame(1, $data['meta']['version']);

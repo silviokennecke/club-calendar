@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.13'
+  version: '1.14'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -314,6 +314,7 @@ info:
     | `locationsPerClub` | 2000 locations per club (also those an import creates) |
     | `templatesPerCalendar` / `propertiesPerCalendar` / `featuresPerCalendar` | 500 each per calendar |
     | `resourcesPerClub` | 500 resources per club |
+    | `resourceFavoritesPerUserAndClub` | 100 favourite resources per user and club |
     | `targetGroupsPerClub` | 500 target groups per club |
     | `feedsPerClub` | 50 feeds per club |
     | `feedMembersPerFeed` | 5000 people with stored access per feed (assign, claim) |
@@ -3838,7 +3839,8 @@ paths:
       summary: Resources of a club
       description: >-
         Viewers, editors and admins get all resources in full. A plain `member` gets only the resources with
-        `visibility=members`, reduced to `id`, `name`, `type`, `locationId` (`MemberResource`). Sorted by name.
+        `visibility=members`, reduced to `id`, `name`, `type`, `locationId`, `favorite` (`MemberResource`). Sorted by
+        name. Every item carries `favorite`: whether the signed-in user marked it as a favourite (one extra query).
       operationId: listResources
       responses:
         '200':
@@ -3916,6 +3918,37 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenWrite' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/clubs/{clubId}/resources/{resourceId}/favorite:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+      - { name: resourceId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Resources]
+      summary: Mark a resource as a personal favourite
+      description: >-
+        Own data, any club member. Idempotent. Allowed for the resources the user sees in the list (staff: all,
+        a plain `member`: only `visibility=members`); unknown id, other club or a hidden resource is the same 404
+        `resource_not_found`. At most 100 favourites per user and club (422 `quota_exceeded`,
+        `resourceFavoritesPerUserAndClub`). A favourite the user can no longer see (visibility change) is
+        ignored; leaving or being removed from the club deletes the favourites of that club.
+      operationId: addResourceFavorite
+      responses:
+        '204': { description: Favourite is set. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`resource_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '422': { description: '`quota_exceeded`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    delete:
+      tags: [Resources]
+      summary: Remove a resource from the personal favourites
+      description: Idempotent; same visibility rules and 404 as `PUT`.
+      operationId: removeResourceFavorite
+      responses:
+        '204': { description: Favourite is gone (also when it was not set). }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`resource_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
 
   /api/clubs/{clubId}/resources/{id}/events:
     parameters:
@@ -5733,7 +5766,7 @@ components:
         Complete personal data export. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). Secrets (password hash, TOTP
         secret, backup codes, passkey keys, tokens, feed and subscription addresses) and data of other people are
         never included; `meta.excluded` lists this in words.
-      required: [meta, account, memberships, feedAccess, calendarAccess, subscription, signInMethods, consents, securityEvents, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
+      required: [meta, account, memberships, feedAccess, calendarAccess, favoriteResources, subscription, signInMethods, consents, securityEvents, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
       properties:
         meta:
           type: object
@@ -5787,6 +5820,17 @@ components:
             properties:
               calendarId: { type: string }
               calendarName: { type: string }
+              clubId: { type: string }
+              clubName: { type: string }
+              createdAt: { type: [string, 'null'], format: date-time }
+        favoriteResources:
+          type: array
+          description: Resources the user marked as favourite (only those they may still see).
+          items:
+            type: object
+            properties:
+              resourceId: { type: string }
+              resourceName: { type: string }
               clubId: { type: string }
               clubName: { type: string }
               createdAt: { type: [string, 'null'], format: date-time }
@@ -6216,14 +6260,16 @@ components:
         allowDoubleBooking: { type: boolean }
         bufferMinutes: { type: integer, minimum: 0, maximum: 1440 }
         updatedAt: { type: integer, description: Unix timestamp. }
+        favorite: { type: boolean, description: 'Only in the list: the signed-in user marked it as favourite.' }
     MemberResource:
       type: object
-      required: [id, name, type, locationId]
+      required: [id, name, type, locationId, favorite]
       properties:
         id: { type: string }
         name: { type: string }
         type: { type: string, enum: [location] }
         locationId: { type: string }
+        favorite: { type: boolean }
     ResourceEvent:
       type: object
       required: [id, name, calendarId, calendarName, date, dateEnd, timeBegin, timeEnd, isAllDay, timezone, isDraft]
