@@ -3011,6 +3011,10 @@
   "resourceCalendar": {
     "title": "Resource",
     "pageTitle": "Calendar {{name}}",
+    "switch": {
+      "label": "Switch resource",
+      "placeholder": "Search resource"
+    },
     "back": "Back to resources",
     "busy": "Busy",
     "loading": "Loading the resource calendar …",

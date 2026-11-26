@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import ResourceCalendarPage from "../ResourceCalendarPage";
 import type { ShellData } from "@/components/layout/shellTypes";
 
@@ -27,16 +27,26 @@ function shell(role: string): ShellData {
   } as unknown as ShellData;
 }
 
-function renderPage(role: string) {
+function Probe() {
+  const l = useLocation();
+  return <p data-testid="loc">{l.pathname + l.search}</p>;
+}
+
+function renderPage(role: string, entry = "/clubs/c1/resources/r1/calendar?date=2026-10-08") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/clubs/c1/resources/r1/calendar?date=2026-10-08"]}>
+      <MemoryRouter initialEntries={[entry]}>
         <Routes>
           <Route element={<Outlet context={shell(role)} />}>
             <Route
               path="/clubs/:clubId/resources/:resourceId/calendar"
-              element={<ResourceCalendarPage />}
+              element={
+                <>
+                  <ResourceCalendarPage />
+                  <Probe />
+                </>
+              }
             />
           </Route>
         </Routes>
@@ -77,7 +87,7 @@ beforeEach(() => {
   eventsResult = () => Promise.resolve([staffItem]);
   apiGet.mockImplementation((path: string) => {
     if (path === "/api/clubs/c1/resources") return Promise.resolve(listResult);
-    if (path.startsWith("/api/clubs/c1/resources/r1/events")) return eventsResult();
+    if (/\/api\/clubs\/c1\/resources\/r\d\/events/.test(path)) return eventsResult();
     return Promise.resolve([]);
   });
 });
@@ -112,5 +122,28 @@ describe("ResourceCalendarPage", () => {
     listResult = [];
     renderPage("member");
     expect(await screen.findByText("Ressource nicht gefunden")).toBeInTheDocument();
+  });
+
+  it("switches to another resource by search and keeps view and date", async () => {
+    listResult = [
+      { id: "r1", name: "Schützenhaus" },
+      { id: "r2", name: "Turnhalle" },
+      { id: "r3", name: "Anbau", favorite: true },
+    ];
+    renderPage("editor", "/clubs/c1/resources/r1/calendar?view=week&date=2026-10-08");
+    const input = await screen.findByRole("combobox", { name: "Ressource wechseln" });
+    await waitFor(() => expect(input).toHaveValue("Schützenhaus"));
+    await userEvent.clear(input);
+    await userEvent.type(input, "turn");
+    await userEvent.click(await screen.findByRole("option", { name: "Turnhalle" }));
+    expect(screen.getByTestId("loc")).toHaveTextContent(
+      "/clubs/c1/resources/r2/calendar?view=week&date=2026-10-08",
+    );
+  });
+
+  it("hides the switcher when there is only one resource", async () => {
+    renderPage("editor");
+    await screen.findByRole("heading", { name: "Schützenhaus" });
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 });

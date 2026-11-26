@@ -40,6 +40,8 @@ Each resource has a **Calendar** button that opens a month and week view. It sho
 
 ![Calendar of a resource](shot:resources-calendar)
 
+Use **Switch resource** above the calendar to search for another resource and open its calendar directly; the month or week and the date stay as they are.
+
 - Viewers see published events with their name and calendar; editors and admins also see drafts.
 - Members without further rights only see when the resource is **Busy**, with the calendar and time, and only for resources that are visible to all members.
 - The view is for looking things up only. You still create events in the calendar.

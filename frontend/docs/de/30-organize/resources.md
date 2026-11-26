@@ -40,6 +40,8 @@ Bei jeder Ressource führt die Schaltfläche **Kalender** zu einer Monats- und W
 
 ![Kalender einer Ressource](shot:resources-calendar)
 
+Mit **Ressource wechseln** über dem Kalender suchst du eine andere Ressource und öffnest direkt ihren Kalender; Monats- oder Wochenansicht und Datum bleiben erhalten.
+
 - Betrachter sehen veröffentlichte Termine mit Name und Kalender, Bearbeiter und Admins zusätzlich Entwürfe.
 - Mitglieder ohne weitere Rechte sehen nur, wann die Ressource **Belegt** ist, mit Kalender und Uhrzeit, und nur bei Ressourcen, die für alle Mitglieder sichtbar sind.
 - Die Ansicht dient nur zum Nachschauen. Termine legst du weiterhin im Kalender an.

@@ -1,5 +1,5 @@
-import { useId, useMemo, useState } from "react";
-import { Link, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiErrorStatus, apiGet } from "@/lib/api";
@@ -25,14 +25,22 @@ import type { Club, Resource, ResourceCalendarItem } from "@/lib/types";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { usePageTitle } from "@/lib/usePageTitle";
 import type { ShellData } from "@/components/layout/shellTypes";
-import { Banner, Button, EmptyState, LinkButton, Skeleton } from "@/components/ui/shared";
+import {
+  AutocompleteInput,
+  Banner,
+  Button,
+  EmptyState,
+  Field,
+  LinkButton,
+  Skeleton,
+} from "@/components/ui/shared";
 import { CalendarLegend } from "@/components/calendar/CalendarLegend";
 import { MonthNav } from "@/components/calendar/MonthNav";
 import { MonthView } from "@/components/calendar/MonthView";
 import { WeekView } from "@/components/calendar/WeekView";
 import { useLocale } from "@/components/calendar/useLocale";
 
-type MemberResource = Pick<Resource, "id" | "name">;
+type MemberResource = Pick<Resource, "id" | "name" | "favorite">;
 
 /**
  * Calendar of one resource: month and week view of all events at its location over all calendars of
@@ -48,6 +56,8 @@ export default function ResourceCalendarPage() {
   const titleId = `res-cal-${useId().replace(/:/g, "")}`;
   const [params, setParams] = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false);
+  const goTo = useNavigate();
+  const [switchText, setSwitchText] = useState("");
 
   const clubsQuery = useQuery<Club[]>({
     queryKey: ["clubs"],
@@ -63,6 +73,17 @@ export default function ResourceCalendarPage() {
     enabled: !!clubId,
   });
   const resource = list.data?.find((r) => r.id === resourceId);
+  const resourceName = resource?.name ?? "";
+  useEffect(() => setSwitchText(resourceName), [resourceName]);
+  const sorted = useMemo(
+    () =>
+      [...(list.data ?? [])].sort(
+        (a, b) =>
+          Number(!!b.favorite) - Number(!!a.favorite) ||
+          a.name.localeCompare(b.name, locale, { sensitivity: "base" }),
+      ),
+    [list.data, locale],
+  );
   usePageTitle(resource ? t("resourceCalendar.pageTitle", { name: resource.name }) : null);
 
   const today = todayIn(club?.timezone);
@@ -211,6 +232,35 @@ export default function ResourceCalendarPage() {
           </p>
           <h1 className="t-h1">{resource?.name ?? t("resourceCalendar.title")}</h1>
         </div>
+        {sorted.length > 1 && (
+          <Field label={t("resourceCalendar.switch.label")}>
+            <AutocompleteInput<MemberResource>
+              value={switchText}
+              onValueChange={setSwitchText}
+              suggestions={sorted}
+              onSearch={(q) => {
+                const needle = q.toLocaleLowerCase(locale);
+                return sorted.filter((r) => r.name.toLocaleLowerCase(locale).includes(needle));
+              }}
+              labelKey="name"
+              minChars={1}
+              maxResults={20}
+              placeholder={t("resourceCalendar.switch.placeholder")}
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={() => setSwitchText(resourceName)}
+              onSelect={(r) => {
+                if (r.id === resourceId) return;
+                const qs = new URLSearchParams();
+                const v = params.get("view");
+                const d = params.get("date");
+                if (v) qs.set("view", v);
+                if (d) qs.set("date", d);
+                const q = qs.toString();
+                goTo(`/clubs/${clubId}/resources/${r.id}/calendar${q ? `?${q}` : ""}`);
+              }}
+            />
+          </Field>
+        )}
       </header>
       <div className="ap-pagehead">
         <MonthNav
