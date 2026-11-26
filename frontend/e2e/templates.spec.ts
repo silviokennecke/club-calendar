@@ -79,7 +79,9 @@ test.describe("Vorlagen", () => {
     await page.getByLabel(/^Name/).fill("Training Luftgewehr (Halle)");
     await page.getByLabel("Endzeit").fill("21:30");
     await page.getByRole("button", { name: "Erwachsene" }).click(); // abwählen
-    await page.getByRole("button", { name: "Jugend" }).click();
+    await page.getByRole("button", { name: "Neue Gruppe anlegen" }).click();
+    await page.getByRole("option", { name: "Jugend" }).click();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Vorlage speichern" }).click();
     await expect(page.getByText("Vorlage gespeichert.")).toBeVisible();
     const edited = page.getByRole("listitem").filter({ hasText: "Training Luftgewehr (Halle)" });
@@ -185,10 +187,15 @@ test.describe("Vorlagen", () => {
     await page.getByLabel("Startzeit").fill("10:00");
     await page.getByLabel("Endzeit").fill("16:30");
     await page.getByLabel(/Standardort/).selectOption({ label: "Vereinsheim Mitte" });
-    await page.getByRole("button", { name: /Schützentracht/ }).click();
-    await page.getByRole("button", { name: "Bonusschießen" }).click();
-    await page.getByRole("button", { name: "Jugend" }).click();
-    await page.getByRole("button", { name: "Erwachsene" }).click();
+    await page.getByRole("button", { name: "Neue Besonderheit anlegen" }).click();
+    await page.getByRole("option", { name: /Schützentracht/ }).click();
+    await page.getByRole("button", { name: "Neues Zusatzangebot anlegen" }).click();
+    await page.getByRole("option", { name: "Bonusschießen" }).click();
+    await page.getByRole("button", { name: "Neue Gruppe anlegen" }).click();
+    await page.getByRole("option", { name: "Jugend" }).click();
+    await page.getByRole("combobox", { name: "Neue Gruppe anlegen" }).fill("Erwachsene");
+    await page.getByRole("option", { name: "Erwachsene", exact: true }).click();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Vorlage speichern" }).click();
     await expect(page.getByText("Vorlage gespeichert.")).toBeVisible();
 

@@ -218,9 +218,13 @@ for (const lang of LANGS) {
       await page
         .getByLabel(new RegExp(`^${esc(tr("templates.form.noteField"))}`))
         .fill(lang === "de" ? "Bitte Vereinsausweis mitbringen." : "Please bring your club card.");
-      await page.getByRole("button", { name: "Schützentracht" }).click();
-      await page.getByRole("button", { name: "Bonusschießen" }).click();
-      await page.getByRole("button", { name: "Erwachsene" }).click();
+      await page.getByRole("button", { name: tr("events.form.createProperty") }).click();
+      await page.getByRole("option", { name: /Schützentracht/ }).click();
+      await page.getByRole("button", { name: tr("events.form.createFeature") }).click();
+      await page.getByRole("option", { name: "Bonusschießen" }).click();
+      await page.getByRole("button", { name: tr("events.form.createTargetGroup") }).click();
+      await page.getByRole("option", { name: "Erwachsene" }).click();
+      await page.keyboard.press("Escape");
       await page.evaluate(() => window.scrollTo(0, 0));
       await page
         .locator("main, #main")
