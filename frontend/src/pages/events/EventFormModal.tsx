@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FocusEvent, type FormEvent } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiDelete, apiErrorStatus, apiGet, apiPatch, apiPost } from "@/lib/api";
@@ -68,6 +68,7 @@ import { useTemplateMeta } from "@/components/events/useTemplateMeta";
 import { useLocale } from "@/components/calendar/useLocale";
 import { useEventDraft } from "@/lib/events/useEventDraft";
 import { useModalNav } from "@/lib/useModalNav";
+import { modalState } from "@/lib/modalRoutes";
 import { useFieldTouch } from "@/lib/useFieldTouch";
 import { eventSelector, focusAfterModalClose } from "@/lib/modalFocus";
 
@@ -98,6 +99,7 @@ type PatchBody = Partial<EventPayload> & { scope?: SeriesScope };
 export default function EventFormModal() {
   const { eventId } = useParams<{ eventId: string }>();
   const [params] = useSearchParams();
+  const routerLocation = useLocation();
   const page = useEventPage();
   const nav = useModalNav();
   const { t } = useTranslation();
@@ -205,7 +207,8 @@ export default function EventFormModal() {
         ? valuesFromTemplate(template, presetDate)
         : {
             ...emptyEventValues(presetDate),
-            locationId: page.calendar?.defaultLocationId ?? "",
+            locationId:
+              modalState(routerLocation).locationId ?? page.calendar?.defaultLocationId ?? "",
           }
     : valuesFromEvent(eventQuery.data!);
 

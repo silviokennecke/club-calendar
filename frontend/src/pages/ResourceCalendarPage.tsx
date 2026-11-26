@@ -1,10 +1,19 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiErrorStatus, apiGet } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { isStaff } from "@/lib/club/permissions";
+import { isStaff, memberCalendars, roleAtLeast } from "@/lib/club/permissions";
+import { eventRoutes } from "@/components/events/routes";
+import { openModalState } from "@/lib/modalRoutes";
 import { resourceItems } from "@/lib/resourceCalendar";
 import {
   addDays,
@@ -34,13 +43,17 @@ import {
   LinkButton,
   Skeleton,
 } from "@/components/ui/shared";
+import {
+  ResourceEventCalendarDialog,
+  type WritableCalendar,
+} from "@/components/resources/ResourceEventCalendarDialog";
 import { CalendarLegend } from "@/components/calendar/CalendarLegend";
 import { MonthNav } from "@/components/calendar/MonthNav";
 import { MonthView } from "@/components/calendar/MonthView";
 import { WeekView } from "@/components/calendar/WeekView";
 import { useLocale } from "@/components/calendar/useLocale";
 
-type MemberResource = Pick<Resource, "id" | "name" | "favorite">;
+type MemberResource = Pick<Resource, "id" | "name" | "favorite" | "locationId">;
 
 /**
  * Calendar of one resource: month and week view of all events at its location over all calendars of
@@ -57,6 +70,8 @@ export default function ResourceCalendarPage() {
   const [params, setParams] = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false);
   const goTo = useNavigate();
+  const routerLocation = useLocation();
+  const [pickDate, setPickDate] = useState<string | null | undefined>(undefined);
   const [switchText, setSwitchText] = useState("");
 
   const clubsQuery = useQuery<Club[]>({
@@ -67,6 +82,15 @@ export default function ResourceCalendarPage() {
   const club = (shell?.clubs ?? clubsQuery.data)?.find((c) => c.id === clubId);
   const staff = isStaff(club?.role);
 
+  // Calendars the user may write events to: editor+ all active ones, a plain member their permitted ones.
+  const writable = useMemo<WritableCalendar[]>(() => {
+    if (!club) return [];
+    const source = roleAtLeast(club.role, "editor")
+      ? (shell?.calendars ?? [])
+      : memberCalendars(club);
+    return source.filter((c) => !c.archivedAt).map((c) => ({ id: c.id, name: c.name }));
+  }, [club, shell?.calendars]);
+
   const list = useQuery<MemberResource[]>({
     queryKey: ["resources", clubId],
     queryFn: () => apiGet<MemberResource[]>(`/api/clubs/${clubId}/resources`),
@@ -74,6 +98,8 @@ export default function ResourceCalendarPage() {
   });
   const resource = list.data?.find((r) => r.id === resourceId);
   const resourceName = resource?.name ?? "";
+  const locationId = resource?.locationId;
+  const canCreate = writable.length > 0 && !!locationId;
   useEffect(() => setSwitchText(resourceName), [resourceName]);
   const sorted = useMemo(
     () =>
@@ -132,6 +158,18 @@ export default function ResourceCalendarPage() {
     return `?${next.toString()}`;
   }
 
+  function startCreate(date?: string | null) {
+    if (writable.length === 1) createIn(writable[0]!.id, date);
+    else setPickDate(date ?? null);
+  }
+  function createIn(calendarId: string, date?: string | null) {
+    setPickDate(undefined);
+    goTo(eventRoutes(`/clubs/${clubId}/calendars/${calendarId}`).form(date), {
+      state: { ...openModalState(routerLocation), locationId },
+    });
+  }
+  const selectedDay = view === "month" && panelOpen ? anchor : undefined;
+
   const back = `/clubs/${clubId}/settings/resources`;
   const notFound =
     apiErrorStatus(events.error) === 404 || (list.isSuccess && !!list.data && !resource);
@@ -153,6 +191,7 @@ export default function ResourceCalendarPage() {
     );
   }
 
+  const week = view === "week";
   const title =
     view === "week"
       ? t("calendar.weekTitle", {
@@ -160,8 +199,6 @@ export default function ResourceCalendarPage() {
           range: formatWeekRange(startOfWeek(anchor, weekStart), locale),
         })
       : formatMonthTitle(yearMonthOf(anchor), locale);
-  const week = view === "week";
-
   let content;
   if (events.isPending) {
     content = (
@@ -217,6 +254,7 @@ export default function ResourceCalendarPage() {
         }}
         onClosePanel={() => setPanelOpen(false)}
         onOpenItem={() => undefined}
+        onCreateOnDay={canCreate ? startCreate : undefined}
         showHolidayLegend={false}
         publicView={!staff}
       />
@@ -275,6 +313,11 @@ export default function ResourceCalendarPage() {
             setAnchor(today, anchor === today);
           }}
         />
+        {canCreate && !isMobile && (
+          <Button icon="plus" onClick={() => startCreate(selectedDay)}>
+            {t("resourceCalendar.create.button")}
+          </Button>
+        )}
         <nav className="ap-seg ap-hide-m" aria-label={t("calendar.viewSwitch")}>
           <Link to={hrefFor("month")} aria-current={!week ? "page" : undefined}>
             {t("calendar.views.month")}
@@ -285,6 +328,19 @@ export default function ResourceCalendarPage() {
         </nav>
       </div>
       {content}
+      {canCreate && isMobile && (
+        <Button className="ap-fab" icon="plus" onClick={() => startCreate(anchor)}>
+          {t("resourceCalendar.create.button")}
+        </Button>
+      )}
+      {pickDate !== undefined && (
+        <ResourceEventCalendarDialog
+          calendars={writable}
+          initialId={shell?.calendarId ?? club?.lastCalendarId}
+          onCancel={() => setPickDate(undefined)}
+          onConfirm={(id) => createIn(id, pickDate)}
+        />
+      )}
     </div>
   );
 }

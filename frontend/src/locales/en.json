@@ -3026,6 +3026,14 @@
     "notFound": {
       "title": "Resource not found",
       "text": "This resource does not exist, or you are not allowed to see it."
+    },
+    "create": {
+      "title": "For which calendar?",
+      "description": "Choose the calendar in which the event is created.",
+      "calendar": "Calendar",
+      "cancel": "Cancel",
+      "confirm": "Continue",
+      "button": "Create event"
     }
   }
 }

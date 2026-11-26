@@ -3026,6 +3026,14 @@
     "notFound": {
       "title": "Ressource nicht gefunden",
       "text": "Diese Ressource gibt es nicht, oder du darfst sie nicht sehen."
+    },
+    "create": {
+      "title": "Für welchen Kalender?",
+      "description": "Wähle den Kalender, in dem der Termin angelegt wird.",
+      "calendar": "Kalender",
+      "cancel": "Abbrechen",
+      "confirm": "Weiter",
+      "button": "Termin anlegen"
     }
   }
 }

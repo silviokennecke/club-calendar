@@ -28,11 +28,12 @@ beforeEach(() => {
   });
 });
 
-function renderNew(query = "date=2026-10-14") {
+function renderNew(query = "date=2026-10-14", state?: unknown) {
   return renderRoute(
     `${PATTERN}/events/new/form`,
     `${BASE}/events/new/form?${query}`,
     <EventFormModal />,
+    state,
   );
 }
 
@@ -67,6 +68,12 @@ describe("default place of a calendar", () => {
     calendar.defaultLocationId = "l2";
     renderNew();
     expect(await screen.findByRole("combobox", { name: /^Ort/ })).toHaveValue("Gasthof Linde");
+  });
+
+  it("prefers the place passed from a resource calendar over the default", async () => {
+    calendar.defaultLocationId = "l2";
+    renderNew("date=2026-10-14", { locationId: "l1" });
+    expect(await screen.findByRole("combobox", { name: /^Ort/ })).toHaveValue("Schützenhaus");
   });
 
   it("leaves the place empty without a default", async () => {

@@ -44,7 +44,7 @@ Use **Switch resource** above the calendar to search for another resource and op
 
 - Viewers see published events with their name and calendar; editors and admins also see drafts.
 - Members without further rights only see when the resource is **Busy**, with the calendar and time, and only for resources that are visible to all members.
-- The view is for looking things up only. You still create events in the calendar.
+- The calendar is for looking things up. If you may create events, choose **Create event** here, or a day in the month view: you pick the calendar (skipped when only one fits), then the event form opens with the location of the resource already filled in.
 
 ## When a resource is already booked
 

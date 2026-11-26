@@ -15,10 +15,21 @@ vi.mock("@/lib/auth-context", () => ({
   useAuth: () => ({ user: { id: "u1", firstDayOfWeek: 1 } }),
 }));
 
+let shellCalendars: unknown[] = [];
+let memberCals: unknown[] = [];
+
 function shell(role: string): ShellData {
   return {
-    clubs: [{ id: "c1", name: "Verein", timezone: "Europe/Berlin", role }],
-    calendars: [],
+    clubs: [
+      {
+        id: "c1",
+        name: "Verein",
+        timezone: "Europe/Berlin",
+        role,
+        ...(role === "member" ? { calendars: memberCals } : {}),
+      },
+    ],
+    calendars: shellCalendars,
     clubId: "c1",
     calendarId: null,
     userName: "Alex",
@@ -49,6 +60,7 @@ function renderPage(role: string, entry = "/clubs/c1/resources/r1/calendar?date=
               }
             />
           </Route>
+          <Route path="*" element={<Probe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -83,7 +95,9 @@ let listResult: unknown[];
 
 beforeEach(() => {
   apiGet.mockReset();
-  listResult = [{ id: "r1", name: "Schützenhaus" }];
+  shellCalendars = [];
+  memberCals = [];
+  listResult = [{ id: "r1", name: "Schützenhaus", locationId: "loc1" }];
   eventsResult = () => Promise.resolve([staffItem]);
   apiGet.mockImplementation((path: string) => {
     if (path === "/api/clubs/c1/resources") return Promise.resolve(listResult);
@@ -145,5 +159,50 @@ describe("ResourceCalendarPage", () => {
     renderPage("editor");
     await screen.findByRole("heading", { name: "Schützenhaus" });
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  describe("create event", () => {
+    const cal = (id: string, name: string, archivedAt: string | null = null) => ({
+      id,
+      name,
+      archivedAt,
+    });
+
+    it("asks for the calendar and opens the form", async () => {
+      shellCalendars = [cal("k1", "Schießbetrieb"), cal("k2", "Jugend"), cal("k3", "Alt", "x")];
+      renderPage("editor");
+      await screen.findByRole("grid", { name: "Oktober 2026" });
+      await userEvent.click(screen.getByRole("button", { name: "Termin anlegen" }));
+      const dialog = await screen.findByRole("dialog", { name: "Für welchen Kalender?" });
+      const select = within(dialog).getByRole("combobox", { name: "Kalender" });
+      expect(within(select).queryByRole("option", { name: "Alt" })).toBeNull();
+      await userEvent.selectOptions(select, "k2");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Weiter" }));
+      expect(screen.getByTestId("loc")).toHaveTextContent("/clubs/c1/calendars/k2/events/new/form");
+    });
+
+    it("skips the dialog with a single writable calendar", async () => {
+      shellCalendars = [cal("k1", "Schießbetrieb")];
+      renderPage("editor");
+      await screen.findByRole("grid", { name: "Oktober 2026" });
+      await userEvent.click(screen.getByRole("button", { name: "Termin anlegen" }));
+      expect(screen.getByTestId("loc")).toHaveTextContent("/clubs/c1/calendars/k1/events/new/form");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("lets a plain member use only permitted calendars", async () => {
+      memberCals = [cal("k9", "Mein Kalender")];
+      shellCalendars = [cal("k1", "Schießbetrieb")];
+      renderPage("member");
+      await screen.findByRole("grid", { name: "Oktober 2026" });
+      await userEvent.click(screen.getByRole("button", { name: "Termin anlegen" }));
+      expect(screen.getByTestId("loc")).toHaveTextContent("/clubs/c1/calendars/k9/events/new/form");
+    });
+
+    it("hides the button without a writable calendar", async () => {
+      renderPage("member");
+      await screen.findByRole("grid", { name: "Oktober 2026" });
+      expect(screen.queryByRole("button", { name: "Termin anlegen" })).toBeNull();
+    });
   });
 });

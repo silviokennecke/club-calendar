@@ -16,6 +16,8 @@ import { publicBackPath } from "@/lib/feeds/public";
 export interface ModalNavState {
   background?: string;
   direct?: boolean;
+  /** Place preselected in the new-event form (opened from a resource calendar). */
+  locationId?: string;
 }
 
 export type ModalMatch =
