@@ -189,6 +189,8 @@ export interface Resource {
   visibility: ResourceVisibility;
   allowDoubleBooking: boolean;
   bufferMinutes: number;
+  /** Favourite of the signed-in user. */
+  favorite?: boolean;
   updatedAt: number;
 }
 

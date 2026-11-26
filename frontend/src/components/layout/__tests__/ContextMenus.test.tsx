@@ -2,11 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Sidebar } from "../Sidebar";
 import { Topbar } from "../Topbar";
 import MorePage from "@/pages/MorePage";
 import type { ShellData } from "../shellTypes";
 
+vi.mock("@/lib/api", () => ({ apiGet: () => Promise.resolve([]) }));
 vi.mock("@/lib/auth-context", () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
 vi.mock("react-router-dom", async (orig) => ({
   ...(await orig<typeof import("react-router-dom")>()),
@@ -42,7 +44,11 @@ function data(overrides: Partial<ShellData> = {}): ShellData {
 const base = "/clubs/c1/calendars/k1";
 
 function renderShell(ui: React.ReactElement) {
-  return render(<MemoryRouter initialEntries={[base]}>{ui}</MemoryRouter>);
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[base]}>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
 }
 
 describe("desktop club menu", () => {
@@ -173,6 +179,7 @@ describe("MorePage (design: Menu)", () => {
       "Einstellungen",
       "Mein Verein",
       "Verein verwalten",
+      "Ressourcen",
       "Orte und Gruppen",
       "Alle Vereine",
       "Mein Profil",
@@ -203,9 +210,11 @@ describe("calendar switcher keeps the section", () => {
     ["/clubs/c1/settings/locations", "/clubs/c1/calendars/k2"],
   ])("%s -> %s", async (from, to) => {
     render(
-      <MemoryRouter initialEntries={[from]}>
-        <Sidebar data={data()} />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[from]}>
+          <Sidebar data={data()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     await userEvent.click(screen.getByRole("button", { name: /Kalender.*Schießbetrieb/ }));
     expect(screen.getByRole("link", { name: /Saison 2025/ })).toHaveAttribute("href", to);

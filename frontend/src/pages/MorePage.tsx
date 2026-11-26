@@ -44,6 +44,11 @@ export default function MorePage() {
       : [
           { labelKey: "shell.nav.club", href: `/clubs/${data.clubId}`, icon: "building" as const },
           {
+            labelKey: "shell.nav.resources",
+            href: clubSettingsRoutes(data.clubId).resources,
+            icon: "layers" as const,
+          },
+          {
             labelKey: "shell.nav.clubSettings",
             href: clubSettingsRoutes(data.clubId).locations,
             icon: "map-pin" as const,

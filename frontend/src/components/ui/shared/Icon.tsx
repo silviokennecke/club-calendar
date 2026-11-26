@@ -51,6 +51,7 @@ import {
   Smartphone,
   Smile,
   SquareCheckBig,
+  Star,
   Tag,
   Trash2,
   TriangleAlert,
@@ -127,6 +128,7 @@ export const GLYPHS = {
   file: FileText,
   loader: Loader,
   send: Send,
+  star: Star,
 } satisfies Record<string, LucideIcon>;
 
 export type Glyph = keyof typeof GLYPHS;

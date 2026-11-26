@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/shared";
 import { ClubSettingsLayout } from "@/components/settings/ClubSettingsLayout";
 import { useClubSettingsPage } from "@/components/settings/useClubSettingsPage";
-import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import {
   EMPTY_RESOURCE_FORM,
   hoursToMinutes,
@@ -180,6 +180,23 @@ export default function ResourcesPage() {
     }
   }
 
+  async function toggleFavorite(item: Resource) {
+    const next = !item.favorite;
+    const apply = (value: boolean) =>
+      qc.setQueryData<Resource[]>(queryKey, (old) =>
+        old?.map((r) => (r.id === item.id ? { ...r, favorite: value } : r)),
+      );
+    await qc.cancelQueries({ queryKey });
+    apply(next);
+    try {
+      if (next) await apiPut(`${base}/${item.id}/favorite`, {});
+      else await apiDelete(`${base}/${item.id}/favorite`);
+    } catch {
+      apply(!next);
+      toast.error(t("settings.resources.favoriteFailed"));
+    }
+  }
+
   async function confirmDelete(item: Resource) {
     try {
       await apiDelete(`${base}/${item.id}`);
@@ -278,6 +295,16 @@ export default function ResourcesPage() {
                 </Tag>
               )}
             </span>
+            <IconButton
+              icon="star"
+              iconClassName={r.favorite ? "fill-current" : undefined}
+              aria-pressed={!!r.favorite}
+              label={t(
+                r.favorite ? "settings.resources.favoriteRemove" : "settings.resources.favoriteAdd",
+                { name: r.name },
+              )}
+              onClick={() => void toggleFavorite(r)}
+            />
             <LinkButton
               variant="secondary"
               icon="calendar"

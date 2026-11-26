@@ -82,11 +82,22 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   icon: Glyph;
   variant?: "default" | "outline" | "danger";
   size?: number;
+  /** Extra class for the glyph (e.g. `fill-current` for a filled star). */
+  iconClassName?: string;
 }
 
 /** Square 44px icon-only button with an aria-label. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, icon, variant = "default", size = 20, className, type = "button", ...rest },
+  {
+    label,
+    icon,
+    variant = "default",
+    size = 20,
+    className,
+    iconClassName,
+    type = "button",
+    ...rest
+  },
   ref,
 ) {
   return (
@@ -102,7 +113,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       )}
       {...rest}
     >
-      <Icon glyph={icon} size={size} />
+      <Icon glyph={icon} size={size} className={iconClassName} />
     </button>
   );
 });

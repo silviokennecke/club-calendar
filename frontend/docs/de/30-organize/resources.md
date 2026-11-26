@@ -14,7 +14,7 @@ Eine Ressource ist ein Ort, den dein Verein nur einmal zur gleichen Zeit nutzen 
 
 ## Wo finde ich sie?
 
-Seitenleiste, unter **Verein** **Orte und Gruppen**, Tab **Ressourcen**.
+Seitenleiste, unter **Ressourcen** der Eintrag **Verwaltung**. Du kannst auch unter **Verein** **Orte und Gruppen** und dann den Tab **Ressourcen** öffnen.
 
 ![Liste der Ressourcen](shot:resources-list)
 
@@ -29,6 +29,10 @@ Seitenleiste, unter **Verein** **Orte und Gruppen**, Tab **Ressourcen**.
 ![Dialog zum Anlegen einer Ressource](shot:resources-form)
 
 Auch bei erlaubter Doppelbelegung werden Überschneidungen weiterhin als Warnung angezeigt.
+
+## Favoriten
+
+Wähle den Stern bei einer Ressource, um sie zum Favoriten zu machen. Favoriten sind persönlich: Nur du siehst sie. Sie erscheinen in der Seitenleiste unter **Ressourcen**, unterhalb von **Verwaltung**, und öffnen direkt den Kalender der Ressource. Wähle den Stern erneut, um einen Favoriten zu entfernen.
 
 ## Kalender der Ressource
 

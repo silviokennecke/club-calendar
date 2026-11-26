@@ -1748,6 +1748,9 @@
       "created": "Resource {{name}} created.",
       "deleted": "Resource {{name}} deleted.",
       "deleteFailed": "The resource {{name}} could not be deleted.",
+      "favoriteAdd": "Add {{name}} to favourites",
+      "favoriteRemove": "Remove {{name}} from favourites",
+      "favoriteFailed": "The favourite could not be saved.",
       "editLabel": "Edit resource {{name}}",
       "deleteLabel": "Delete resource {{name}}",
       "delete": {
@@ -1931,7 +1934,8 @@
     "groups": {
       "events": "Events",
       "setup": "Set up calendar",
-      "club": "Club"
+      "club": "Club",
+      "resources": "Resources"
     },
     "nav": {
       "calendar": "Calendar",
@@ -1941,7 +1945,9 @@
       "feeds": "Publish",
       "club": "Manage club",
       "clubSettings": "Places and audiences",
-      "myClub": "My club"
+      "myClub": "My club",
+      "resources": "Resources",
+      "resourcesManage": "Manage"
     },
     "profile": "My profile",
     "profileSettings": "Profile settings",

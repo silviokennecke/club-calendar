@@ -14,7 +14,7 @@ A resource is a location your club can only use once at a time, for example a ha
 
 ## Where do I find them?
 
-In the sidebar under **Club**, open **Places and audiences**, then the **Resources** tab.
+In the sidebar under **Resources**, choose **Manage**. You can also open **Places and audiences** under **Club** and then the **Resources** tab.
 
 ![List of resources](shot:resources-list)
 
@@ -29,6 +29,10 @@ In the sidebar under **Club**, open **Places and audiences**, then the **Resourc
 ![Dialog for creating a resource](shot:resources-form)
 
 Even when double booking is allowed, overlaps are still shown as a warning.
+
+## Favourites
+
+Choose the star next to a resource to make it a favourite. Favourites are personal: only you see them. They appear in the sidebar under **Resources**, below the link **Manage**, and open the calendar of the resource directly. Choose the star again to remove a favourite.
 
 ## Calendar of a resource
 

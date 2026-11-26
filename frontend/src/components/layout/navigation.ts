@@ -12,6 +12,8 @@ export type NavKey =
   | "settings"
   | "feeds"
   | "clubSettings"
+  | "resources"
+  | "resource"
   | "club"
   | "me"
   | "profile"
@@ -23,8 +25,16 @@ export interface NavItem {
   key: NavKey;
   /** i18n key of the label. */
   labelKey: string;
+  /** Literal label (user data such as a resource name); wins over `labelKey`. */
+  label?: string;
   href: string;
   icon: Glyph;
+}
+
+/** Favourite resource shown in the sidebar. */
+export interface NavFavorite {
+  id: string;
+  name: string;
 }
 
 export interface NavGroup {
@@ -38,6 +48,10 @@ export interface TabItem {
   labelKey: string;
   href: string;
   icon: Glyph;
+}
+
+export function resourceCalendarPath(clubId: string, resourceId: string) {
+  return `/clubs/${clubId}/resources/${resourceId}/calendar`;
 }
 
 export function calendarBase(clubId: string, calendarId: string) {
@@ -63,6 +77,8 @@ export function buildNavGroups(
   calendarId: string | null,
   /** Role of the signed-in user: viewers (and an unknown role) get no import and no feeds; a member only "Mein Verein". */
   role?: ClubRole,
+  /** Favourite resources of the user (section "Ressourcen"; staff only). */
+  favorites: NavFavorite[] = [],
 ): NavGroup[] {
   const myClub: NavItem = {
     key: "me",
@@ -103,6 +119,24 @@ export function buildNavGroups(
       ],
     },
     {
+      titleKey: "shell.groups.resources",
+      items: [
+        {
+          key: "resources",
+          labelKey: "shell.nav.resourcesManage",
+          href: clubSettings.resources,
+          icon: "layers",
+        },
+        ...favorites.map((f): NavItem => ({
+          key: "resource",
+          label: f.name,
+          labelKey: "",
+          href: resourceCalendarPath(clubId, f.id),
+          icon: "star",
+        })),
+      ],
+    },
+    {
       titleKey: "shell.groups.club",
       items: [
         myClub,
@@ -123,10 +157,11 @@ export function buildNavGroups(
   ];
   // A member with a calendar permission: the calendar's own pages and Mein Verein, nothing club-wide.
   const hidden: NavKey[] = isPlainMember(role)
-    ? ["feeds", "clubSettings", "club"]
+    ? ["feeds", "clubSettings", "club", "resources", "resource"]
     : canEdit
       ? []
       : ["feeds"];
+  if (!roleAtLeast(role, "viewer")) hidden.push("resources", "resource");
   return groups
     .map((g) => ({ ...g, items: g.items.filter((i) => !hidden.includes(i.key)) }))
     .filter((g) => g.items.length > 0);
@@ -175,6 +210,8 @@ export function activeNavKey(
   if (path === `/clubs/${clubId}/me`) return "me";
   // Club settings (locations, target groups, feeds) have no calendar in the URL.
   const clubSettings = clubSettingsRoutes(clubId);
+  if (path.startsWith(`/clubs/${clubId}/resources/`)) return "resource";
+  if (path === clubSettings.resources) return "resources";
   if (path.startsWith(clubSettings.feeds)) return "feeds";
   if (path === clubSettings.base || path.startsWith(`${clubSettings.base}/`)) return "clubSettings";
   if (!calendarId) return null;

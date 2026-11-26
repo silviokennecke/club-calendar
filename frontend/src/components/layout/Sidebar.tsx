@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Icon, IconButton, Logo, StatusBadge, Tooltip } from "@/components/ui/shared";
 import { cn } from "@/lib/utils";
-import { isPlainMember } from "@/lib/club/permissions";
+import { isPlainMember, roleAtLeast } from "@/lib/club/permissions";
+import { apiGet } from "@/lib/api";
+import type { Resource } from "@/lib/types";
 import { HelpCenterLink } from "@/docs/HelpCenterLink";
 import { UserMenu } from "./UserMenu";
 import { ContextMenu } from "./ContextMenu";
@@ -19,7 +22,7 @@ export const SIDEBAR_ID = "app-sidebar";
  * help, user menu (profile, sign out). The collapsed state is stored per browser.
  */
 export function Sidebar({ data }: { data: ShellData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState<"club" | "calendar" | null>(null);
   const [collapsed, setCollapsed] = useSidebarCollapsed();
@@ -35,6 +38,16 @@ export function Sidebar({ data }: { data: ShellData }) {
   const unavailable = data.contextState === "unavailable";
   // A plain member without any calendar permission only has Mein Verein.
   const member = isPlainMember(club?.role) && !navCalendarId;
+  // Same query as the resources page, so a star toggled there updates the sidebar. Staff only.
+  const staff = roleAtLeast(club?.role, "viewer") && !!navCalendarId;
+  const resources = useQuery<Resource[]>({
+    queryKey: ["resources", data.clubId],
+    queryFn: () => apiGet<Resource[]>(`/api/clubs/${data.clubId}/resources`),
+    enabled: staff,
+  });
+  const favorites = (resources.data ?? [])
+    .filter((r) => r.favorite)
+    .sort((a, b) => a.name.localeCompare(b.name, i18n.language, { sensitivity: "base" }));
   const fallback = unavailable ? t("shell.unavailable") : t("common.loading");
 
   return (
@@ -118,23 +131,30 @@ export function Sidebar({ data }: { data: ShellData }) {
 
       {(navCalendarId || member) && (
         <nav className="ap-navgroup" aria-label={t("shell.navLabel")}>
-          {buildNavGroups(data.clubId, navCalendarId, club?.role).map((group) => (
+          {buildNavGroups(data.clubId, navCalendarId, club?.role, favorites).map((group) => (
             <div key={group.titleKey} className="ap-navgroup">
               <div className={cn("ap-navtitle", collapsed && "ap-navtitle--rail")}>
                 {t(group.titleKey)}
               </div>
-              {group.items.map((item) => (
-                <Tooltip key={item.key} label={t(item.labelKey)} disabled={!collapsed}>
-                  <Link
-                    className="ap-navlink"
-                    to={item.href}
-                    aria-current={active === item.key ? "page" : undefined}
-                  >
-                    <Icon glyph={item.icon} size={20} />
-                    <span className={collapsed ? "ap-sr" : undefined}>{t(item.labelKey)}</span>
-                  </Link>
-                </Tooltip>
-              ))}
+              {group.items.map((item) => {
+                const label = item.label ?? t(item.labelKey);
+                const current =
+                  item.key === "resource"
+                    ? pathname.replace(/\/+$/, "") === item.href
+                    : active === item.key;
+                return (
+                  <Tooltip key={item.href} label={label} disabled={!collapsed}>
+                    <Link
+                      className="ap-navlink"
+                      to={item.href}
+                      aria-current={current ? "page" : undefined}
+                    >
+                      <Icon glyph={item.icon} size={20} />
+                      <span className={collapsed ? "ap-sr" : undefined}>{label}</span>
+                    </Link>
+                  </Tooltip>
+                );
+              })}
             </div>
           ))}
         </nav>

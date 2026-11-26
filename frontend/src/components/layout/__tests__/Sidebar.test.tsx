@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Sidebar } from "../Sidebar";
 import { Tabbar } from "../Tabbar";
 import type { ShellData } from "../shellTypes";
@@ -27,11 +28,28 @@ function data(overrides: Partial<ShellData> = {}): ShellData {
   };
 }
 
+const apiGet = vi.fn();
+vi.mock("@/lib/api", () => ({ apiGet: (...a: unknown[]) => apiGet(...a) }));
+
+let favorites: { id: string; name: string; favorite?: boolean }[] = [];
+
+beforeEach(() => {
+  favorites = [];
+  apiGet
+    .mockReset()
+    .mockImplementation((path: string) =>
+      Promise.resolve(path === "/api/clubs/c1/resources" ? favorites : []),
+    );
+});
+
 function renderAt(path: string, d = data()) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Sidebar data={d} />
-    </MemoryRouter>,
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <Sidebar data={d} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -81,6 +99,42 @@ describe("Sidebar navigation", () => {
       "href",
       "/clubs/c1/general",
     );
+  });
+
+  it("shows the Ressourcen section with management link and favourites only", async () => {
+    favorites = [
+      { id: "r2", name: "Raum", favorite: false },
+      { id: "r1", name: "Halle", favorite: true },
+    ];
+    renderAt("/clubs/c1/resources/r1/calendar");
+    expect(await screen.findByRole("link", { name: "Halle" })).toHaveAttribute(
+      "href",
+      "/clubs/c1/resources/r1/calendar",
+    );
+    expect(screen.queryByRole("link", { name: "Raum" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Verwaltung" })).toHaveAttribute(
+      "href",
+      "/clubs/c1/settings/resources",
+    );
+    expect(current()).toEqual(["Halle"]);
+  });
+
+  it("marks the management link as current on the resources page", () => {
+    renderAt("/clubs/c1/settings/resources");
+    expect(current()).toEqual(["Verwaltung"]);
+  });
+
+  it("hides the Ressourcen section for a plain member", () => {
+    renderAt(
+      "/clubs/c1/me",
+      data({
+        clubs: [
+          { id: "c1", name: "Schützenverein Waldblick", timezone: "Europe/Berlin", role: "member" },
+        ],
+      }),
+    );
+    expect(screen.queryByRole("link", { name: "Verwaltung" })).not.toBeInTheDocument();
+    expect(apiGet).not.toHaveBeenCalledWith("/api/clubs/c1/resources");
   });
 
   it("links the logo to the home page", () => {

@@ -1748,6 +1748,9 @@
       "created": "Ressource {{name}} angelegt.",
       "deleted": "Ressource {{name}} gelöscht.",
       "deleteFailed": "Die Ressource {{name}} konnte nicht gelöscht werden.",
+      "favoriteAdd": "{{name}} zu den Favoriten hinzufügen",
+      "favoriteRemove": "{{name}} aus den Favoriten entfernen",
+      "favoriteFailed": "Der Favorit konnte nicht gespeichert werden.",
       "editLabel": "Ressource {{name}} bearbeiten",
       "deleteLabel": "Ressource {{name}} löschen",
       "delete": {
@@ -1931,7 +1934,8 @@
     "groups": {
       "events": "Termine",
       "setup": "Kalender einrichten",
-      "club": "Verein"
+      "club": "Verein",
+      "resources": "Ressourcen"
     },
     "nav": {
       "calendar": "Kalender",
@@ -1941,7 +1945,9 @@
       "feeds": "Veröffentlichen",
       "club": "Verein verwalten",
       "clubSettings": "Orte und Gruppen",
-      "myClub": "Mein Verein"
+      "myClub": "Mein Verein",
+      "resources": "Ressourcen",
+      "resourcesManage": "Verwaltung"
     },
     "profile": "Mein Profil",
     "profileSettings": "Profileinstellungen",

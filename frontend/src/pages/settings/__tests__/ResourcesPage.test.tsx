@@ -10,12 +10,14 @@ const apiGet = vi.fn();
 const apiPost = vi.fn();
 const apiPatch = vi.fn();
 const apiDelete = vi.fn();
+const apiPut = vi.fn();
 
 vi.mock("@/lib/api", () => ({
   apiGet: (...a: unknown[]) => apiGet(...a),
   apiPost: (...a: unknown[]) => apiPost(...a),
   apiPatch: (...a: unknown[]) => apiPatch(...a),
   apiDelete: (...a: unknown[]) => apiDelete(...a),
+  apiPut: (...a: unknown[]) => apiPut(...a),
 }));
 
 const route = `${CLUB_PATTERN}/settings/resources`;
@@ -56,6 +58,7 @@ beforeEach(() => {
   apiPost.mockReset().mockResolvedValue({});
   apiPatch.mockReset().mockResolvedValue({});
   apiDelete.mockReset().mockResolvedValue({ ok: true });
+  apiPut.mockReset().mockResolvedValue(undefined);
   resources = [res];
 });
 
@@ -69,6 +72,33 @@ describe("ResourcesPage", () => {
       "aria-current",
       "page",
     );
+  });
+
+  it("toggles a favourite optimistically and calls PUT then DELETE", async () => {
+    setup("viewer");
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Große Halle zu den Favoriten hinzufügen" }),
+    );
+    expect(apiPut).toHaveBeenCalledWith("/api/clubs/c1/resources/r1/favorite", {});
+    const off = await screen.findByRole("button", {
+      name: "Große Halle aus den Favoriten entfernen",
+    });
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    await user.click(off);
+    expect(apiDelete).toHaveBeenCalledWith("/api/clubs/c1/resources/r1/favorite");
+  });
+
+  it("rolls the favourite back when saving fails", async () => {
+    apiPut.mockRejectedValue(new Error("x"));
+    setup("viewer");
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Große Halle zu den Favoriten hinzufügen" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Große Halle zu den Favoriten hinzufügen" }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 
   it("creates a resource from a free location with the buffer converted to minutes", async () => {
