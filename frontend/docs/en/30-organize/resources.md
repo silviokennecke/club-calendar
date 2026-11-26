@@ -46,6 +46,8 @@ Use **Switch resource** above the calendar to search for another resource and op
 - Members without further rights only see when the resource is **Busy**, with the calendar and time, and only for resources that are visible to all members.
 - The calendar is for looking things up. If you may create events, choose **Create event** here, or a day in the month view: you pick the calendar (skipped when only one fits), then the event form opens with the location of the resource already filled in.
 
+![Question asking which calendar the event is created in](shot:resources-create-event-dialog)
+
 ## When a resource is already booked
 
 When you create or change an event, the form shows below the location whether the resource is already booked:

@@ -46,6 +46,8 @@ Mit **Ressource wechseln** über dem Kalender suchst du eine andere Ressource un
 - Mitglieder ohne weitere Rechte sehen nur, wann die Ressource **Belegt** ist, mit Kalender und Uhrzeit, und nur bei Ressourcen, die für alle Mitglieder sichtbar sind.
 - Der Kalender dient zum Nachschauen. Wenn du Termine anlegen darfst, legst du hier mit **Termin anlegen** oder über einen Tag im Monat einen Termin an: Du wählst den Kalender (gibt es nur einen passenden, entfällt die Frage), danach öffnet sich das Terminformular mit dem Ort der Ressource schon eingetragen.
 
+![Frage, für welchen Kalender der Termin angelegt wird](shot:resources-create-event-dialog)
+
 ## Wenn eine Ressource belegt ist
 
 Beim Anlegen oder Ändern eines Termins zeigt das Formular unter dem Ort, ob die Ressource schon belegt ist:

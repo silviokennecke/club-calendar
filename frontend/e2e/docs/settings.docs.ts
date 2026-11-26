@@ -98,9 +98,12 @@ for (const lang of LANGS) {
       await shot(page, lang, "calendars-list");
 
       await page.goto(`/clubs/${s.clubId}/calendars/${s.calendarId}/settings`);
-      await expect(page.getByRole("switch")).toBeVisible();
+      await expect(page.getByRole("switch").first()).toBeVisible();
       await expect(page.getByText(/\d\d:\d\d/).first()).toBeVisible();
+      // Tall enough to show the "Standard-Ort" field below the simplified-management toggle.
+      await page.setViewportSize({ width: 1280, height: 960 });
       await shot(page, lang, "calendar-settings-general");
+      await page.setViewportSize({ width: 1280, height: 800 });
 
       await page.goto(`/clubs/${s.clubId}/members`);
       await expect(page.getByText("anna.beispiel@example.com").first()).toBeVisible();

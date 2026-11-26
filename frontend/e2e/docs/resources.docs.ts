@@ -29,8 +29,7 @@ for (const lang of LANGS) {
     async function open(
       page: import("@playwright/test").Page,
       height?: number,
-      target: (ids: { clubId: string; hallResourceId: string }) => string = (ids) =>
-        `/clubs/${ids.clubId}/settings/resources`,
+      calendarOf?: "hall",
     ) {
       await prepare(page, lang, height);
       const email = await createVerifiedUser(page.request, "Max Mustermann");
@@ -100,8 +99,19 @@ for (const lang of LANGS) {
         visibility: "staff",
         allowDoubleBooking: true,
       });
+      await post("calendars", { name: "Jugendabteilung" });
+      const fav = await page.request.put(
+        `${API}/api/clubs/${clubId}/resources/${hallResource.id}/favorite`,
+        { headers },
+      );
+      expect(fav.ok(), await fav.text()).toBeTruthy();
       await signIn(page, lang, email);
-      await page.goto(target({ clubId, hallResourceId: hallResource.id }));
+      await page.goto(`/clubs/${clubId}/settings/resources`);
+      // A direct visit of the resource calendar has no club context for a fresh user: go through the sidebar.
+      if (calendarOf) {
+        await page.getByRole("link", { name: "Schützenhaus Waldblick" }).first().click();
+        await page.waitForURL(/\/resources\/.+\/calendar/);
+      }
     }
 
     test("resources-list", async ({ page }) => {
@@ -111,13 +121,20 @@ for (const lang of LANGS) {
     });
 
     test("resources-calendar", async ({ page }) => {
-      await open(
-        page,
-        undefined,
-        (ids) => `/clubs/${ids.clubId}/resources/${ids.hallResourceId}/calendar`,
-      );
+      await open(page, undefined, "hall");
       await expect(page.getByText(/Training Luftgewehr/).first()).toBeVisible();
       await shot(page, lang, "resources-calendar");
+    });
+
+    test("resources-create-event-dialog", async ({ page }) => {
+      await open(page, undefined, "hall");
+      await expect(page.getByText(/Training Luftgewehr/).first()).toBeVisible();
+      await page
+        .getByRole("button", { name: t(lang, "resourceCalendar.create.button") })
+        .first()
+        .click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await shot(page, lang, "resources-create-event-dialog");
     });
 
     test("resources-form", async ({ page }) => {
