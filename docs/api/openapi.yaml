@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.12'
+  version: '1.13'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -2705,7 +2705,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       tags: [Calendars]
-      summary: Rename a calendar or change its zone
+      summary: Rename a calendar, change its zone or settings
       description: >-
         Denied (403) for archived calendars, which are read-only. Deleting and duplicating an archived
         calendar stays allowed on purpose, as do archive and unarchive.
@@ -2719,6 +2719,8 @@ paths:
               properties:
                 name: { type: string, minLength: 1, maxLength: 255 }
                 timezone: { type: [string, 'null'] }
+                simplified: { type: boolean, description: 'UI hint "simplified management"; no server-side effect. Not a boolean is 400.' }
+                defaultLocationId: { type: [string, 'null'], description: 'Default location, a location of the same club (else 422 `unknown_reference`); null or "" clears it. Deleting the location clears it too.' }
       responses:
         '200':
           description: The updated calendar.
@@ -2729,6 +2731,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenWrite' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
     delete:
       tags: [Calendars]
       summary: Delete a calendar with all its data
@@ -6155,13 +6158,15 @@ components:
         archivedAt: { type: [string, 'null'], format: date-time }
     Calendar:
       type: object
-      required: [id, clubId, name, timezone, archivedAt, eventCount, templateCount, feedCount, exclusiveFeedCount]
+      required: [id, clubId, name, timezone, archivedAt, simplified, defaultLocationId, eventCount, templateCount, feedCount, exclusiveFeedCount]
       properties:
         id: { type: string }
         clubId: { type: string }
         name: { type: string }
         timezone: { type: [string, 'null'], description: Null = the club's zone. }
         archivedAt: { type: [string, 'null'], format: date-time }
+        simplified: { type: boolean, description: 'UI hint "simplified management" (default false).' }
+        defaultLocationId: { type: [string, 'null'], description: 'Default location of the calendar (same club), or null.' }
         eventCount: { type: integer }
         templateCount: { type: integer }
         feedCount: { type: integer, description: Number of feeds of the club that select this calendar. }

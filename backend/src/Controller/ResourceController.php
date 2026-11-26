@@ -9,6 +9,7 @@ use App\Enum\ClubRole;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
 use App\Service\ResourceCalendarService;
+use App\Service\ResourceFavoriteService;
 use App\Service\ResourceService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,6 +24,7 @@ class ResourceController extends AbstractApiController
     public function __construct(
         private readonly ResourceService $resourceService,
         private readonly ResourceCalendarService $calendarService,
+        private readonly ResourceFavoriteService $favorites,
         private readonly CurrentUserResolver $userResolver,
     ) {
     }
@@ -35,12 +37,32 @@ class ResourceController extends AbstractApiController
     #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
     public function list(#[MapEntity(id: 'clubId')] Club $club): JsonResponse
     {
-        $role = $this->calendarService->role($club, $this->userResolver->resolve());
+        $user = $this->userResolver->resolve();
+        $role = $this->calendarService->role($club, $user);
         if (null === $role || !$role->atLeast(ClubRole::VIEWER)) {
-            return new JsonResponse($this->resourceService->listForMember($club));
+            return new JsonResponse($this->resourceService->listForMember($club, $user));
         }
 
-        return new JsonResponse($this->resourceService->list($club));
+        return new JsonResponse($this->resourceService->list($club, $user));
+    }
+
+    /** Own favourite flag; idempotent. Same visibility as the list (else 404 `resource_not_found`). */
+    #[Route('/{resourceId}/favorite', methods: ['PUT'])]
+    #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
+    public function addFavorite(#[MapEntity(id: 'clubId')] Club $club, string $resourceId): Response
+    {
+        $this->favorites->add($club, $resourceId, $this->userResolver->resolve());
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    #[Route('/{resourceId}/favorite', methods: ['DELETE'])]
+    #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
+    public function removeFavorite(#[MapEntity(id: 'clubId')] Club $club, string $resourceId): Response
+    {
+        $this->favorites->remove($club, $resourceId, $this->userResolver->resolve());
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
     /** Events at the resource's location (all calendars); `from`, `to` required. Busy-only items for plain members. */

@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Club;
 use App\Entity\Location;
 use App\Entity\Resource;
+use App\Entity\User;
 use App\Enum\ResourceType;
 use App\Enum\ResourceVisibility;
 use App\Exception\ApiProblemException;
@@ -21,19 +22,23 @@ readonly class ResourceService
     public function __construct(
         private EntityManagerInterface $em,
         private Quota $quota,
+        private ResourceFavoriteService $favorites,
     ) {
     }
 
-    public function list(Club $club): array
+    /** With `$user` every item carries `favorite` (one extra query); without it (MCP) the list is unchanged. */
+    public function list(Club $club, ?User $user = null): array
     {
         $items = $this->em->getRepository(Resource::class)->findBy(['club' => $club], ['name' => 'ASC', 'id' => 'ASC']);
+        $favorites = null === $user ? null : $this->favorites->idsOf($club, $user);
 
-        return array_map($this->serialize(...), $items);
+        return array_map(fn (Resource $r) => $this->serialize($r) + (null === $favorites ? [] : ['favorite' => isset($favorites[$r->getId()])]), $items);
     }
 
     /** Plain members: only `members` resources, minimal fields (no settings of the booking rules). */
-    public function listForMember(Club $club): array
+    public function listForMember(Club $club, User $user): array
     {
+        $favorites = $this->favorites->idsOf($club, $user);
         $items = $this->em->getRepository(Resource::class)->findBy(['club' => $club, 'visibility' => ResourceVisibility::MEMBERS], ['name' => 'ASC', 'id' => 'ASC']);
 
         return array_map(fn (Resource $r) => [
@@ -41,6 +46,7 @@ readonly class ResourceService
             'name' => $r->getName(),
             'type' => $r->getType()->value,
             'locationId' => $r->getLocation()->getId(),
+            'favorite' => isset($favorites[$r->getId()]),
         ], $items);
     }
 

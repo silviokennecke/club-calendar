@@ -32,6 +32,7 @@ readonly class ClubService
         private readonly ClubCreationPolicy $creationPolicy,
         private readonly FeedMemberService $feedMembers,
         private readonly MemberSubscriptionService $subscriptions,
+        private readonly ResourceFavoriteService $resourceFavorites,
         private readonly CalendarMemberService $calendarMembers,
     ) {
     }
@@ -254,6 +255,7 @@ readonly class ClubService
             }
             $this->feedMembers->removeAllOfUserInClub($club, $cu->getUser());
             $this->subscriptions->removeAllOfUserInClub($club, $cu->getUser());
+            $this->resourceFavorites->removeAllOfUserInClub($club, $cu->getUser());
             $this->calendarMembers->removeAllOfUserInClub($club, $cu->getUser());
             $this->em->remove($cu);
             $this->em->flush();

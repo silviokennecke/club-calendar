@@ -48,6 +48,7 @@ class Quota
     public const EVENTS_PER_CALENDAR = 'eventsPerCalendar';
     public const LOCATIONS_PER_CLUB = 'locationsPerClub';
     public const RESOURCES_PER_CLUB = 'resourcesPerClub';
+    public const RESOURCE_FAVORITES_PER_USER_AND_CLUB = 'resourceFavoritesPerUserAndClub';
     public const TEMPLATES_PER_CALENDAR = 'templatesPerCalendar';
     public const PROPERTIES_PER_CALENDAR = 'propertiesPerCalendar';
     public const FEATURES_PER_CALENDAR = 'featuresPerCalendar';
@@ -68,6 +69,7 @@ class Quota
         self::EVENTS_PER_CALENDAR => 20000,
         self::LOCATIONS_PER_CLUB => 2000,
         self::RESOURCES_PER_CLUB => 500,
+        self::RESOURCE_FAVORITES_PER_USER_AND_CLUB => 100, // counted by ResourceFavoriteService (per user and club)
         self::TEMPLATES_PER_CALENDAR => 500,
         self::PROPERTIES_PER_CALENDAR => 500,
         self::FEATURES_PER_CALENDAR => 500,

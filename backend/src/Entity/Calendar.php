@@ -32,6 +32,14 @@ class Calendar implements UpdateAudited
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
+    /** UI hint "simplified management"; no server-side behaviour. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $simplified = false;
+
+    #[ORM\ManyToOne(targetEntity: Location::class)]
+    #[ORM\JoinColumn(name: 'default_location_id', nullable: true, onDelete: 'SET NULL')]
+    private ?Location $defaultLocation = null;
+
     /** Changes with every change of the calendar's feed output; only ever written by CalendarVersionBumper. */
     #[ORM\Column(length: 36)]
     private string $contentVersion;
@@ -113,6 +121,30 @@ class Calendar implements UpdateAudited
     public function setArchivedAt(?\DateTimeImmutable $archivedAt): static
     {
         $this->archivedAt = $archivedAt;
+
+        return $this;
+    }
+
+    public function isSimplified(): bool
+    {
+        return $this->simplified;
+    }
+
+    public function setSimplified(bool $simplified): static
+    {
+        $this->simplified = $simplified;
+
+        return $this;
+    }
+
+    public function getDefaultLocation(): ?Location
+    {
+        return $this->defaultLocation;
+    }
+
+    public function setDefaultLocation(?Location $defaultLocation): static
+    {
+        $this->defaultLocation = $defaultLocation;
 
         return $this;
     }

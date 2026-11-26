@@ -34,6 +34,7 @@ use App\Entity\PasswordReset;
 use App\Entity\Property;
 use App\Entity\RefreshToken;
 use App\Entity\Resource;
+use App\Entity\ResourceFavorite;
 use App\Entity\SecurityEvent;
 use App\Entity\StepUpCode;
 use App\Entity\TargetGroup;
@@ -77,6 +78,7 @@ class UserDataExportService
         ClubUser::class => 'exported:memberships',
         FeedMember::class => 'exported:feedAccess',
         CalendarMember::class => 'exported:calendarAccess',
+        ResourceFavorite::class => 'exported:favoriteResources',
         MemberSubscription::class => 'exported:subscription',
         MemberSubscriptionFeed::class => 'exported:subscription',
         MemberSubscriptionTargetGroup::class => 'exported:subscription',
@@ -142,6 +144,7 @@ class UserDataExportService
         $w->key('feedAccess')->value($this->feedAccess($uid));
         $w->key('calendarAccess')->value($this->calendarAccess($uid));
         $w->key('subscription')->value($this->subscriptions($uid));
+        $w->key('favoriteResources')->value($this->favoriteResources($uid));
         yield $w->flush();
 
         $w->key('signInMethods')->value($this->signInMethods($user));
@@ -213,6 +216,23 @@ class UserDataExportService
         return array_map(static fn (array $r) => [
             'feedId' => $r['feed_id'], 'feedName' => $r['name'], 'clubId' => $r['club_id'],
             'source' => $r['source'], 'createdAt' => self::utc($r['created_at']),
+        ], $rows);
+    }
+
+    /** Resources the user marked as favourite (only those they may still see). @return list<array<string, mixed>> */
+    private function favoriteResources(string $uid): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT r.id AS resource_id, r.name, r.club_id, c.name AS club_name, f.created_at FROM resource_favorite f
+             INNER JOIN resource r ON r.id = f.resource_id INNER JOIN club c ON c.id = r.club_id
+             INNER JOIN club_user cu ON cu.club_id = r.club_id AND cu.user_id = f.user_id
+             WHERE f.user_id = :u AND (r.visibility = 'members' OR cu.role != 'member') ORDER BY c.name, r.name, f.id",
+            ['u' => $uid],
+        );
+
+        return array_map(static fn (array $r) => [
+            'resourceId' => $r['resource_id'], 'resourceName' => $r['name'],
+            'clubId' => $r['club_id'], 'clubName' => $r['club_name'], 'createdAt' => self::utc($r['created_at']),
         ], $rows);
     }
 

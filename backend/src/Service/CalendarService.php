@@ -13,6 +13,7 @@ use App\Entity\EventTemplateFeature;
 use App\Entity\EventTemplateProperty;
 use App\Entity\EventTemplateTargetGroup;
 use App\Entity\Feature;
+use App\Entity\Location;
 use App\Entity\Property;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -23,6 +24,7 @@ class CalendarService
         private readonly EntityManagerInterface $em,
         private readonly UsageCounts $counts,
         private readonly Quota $quota,
+        private readonly CalendarReferences $references,
     ) {
     }
 
@@ -91,6 +93,12 @@ class CalendarService
         if (array_key_exists('timezone', $data)) {
             $calendar->setTimezone(Input::timezone($data, 'timezone'));
         }
+        if (array_key_exists('simplified', $data)) {
+            $calendar->setSimplified(Input::bool($data, 'simplified'));
+        }
+        if (array_key_exists('defaultLocationId', $data)) {
+            $calendar->setDefaultLocation($this->references->find(Location::class, $calendar->getClub(), $data['defaultLocationId'], 'defaultLocationId'));
+        }
         $this->em->flush();
 
         return $this->serializeCalendar($calendar);
@@ -142,6 +150,8 @@ class CalendarService
         $newCal->setClub($source->getClub());
         $newCal->setName($name ?? mb_substr('Copy of '.$source->getName(), 0, 255));
         $newCal->setTimezone($source->getTimezone());
+        $newCal->setSimplified($source->isSimplified());
+        $newCal->setDefaultLocation($source->getDefaultLocation());
         $this->em->persist($newCal);
 
         // Properties and features are calendar-level: the copy gets its own (old id => new entity)
@@ -222,6 +232,8 @@ class CalendarService
             'name' => $cal->getName(),
             'timezone' => $cal->getTimezone(),
             'archivedAt' => $cal->getArchivedAt()?->format(\DateTimeInterface::ATOM),
+            'simplified' => $cal->isSimplified(),
+            'defaultLocationId' => $cal->getDefaultLocation()?->getId(),
             'eventCount' => $counts['events'][$id] ?? 0,
             'templateCount' => $counts['templates'][$id] ?? 0,
             'feedCount' => $counts['feeds'][$id] ?? 0,
