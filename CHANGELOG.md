@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Added
 
+- **Resource favourites:** staff can star resources; the sidebar group "Ressourcen" lists "Verwaltung" and the favourites, and the resource calendar has a resource switcher and can create events at the resource (calendar choice, location prefilled). `PUT|DELETE /api/clubs/{id}/resources/{rid}/favorite`, `favorite` flag on the resource list, up to 100 per user and club; data export section `favoriteResources`.
+- **Calendar settings:** `simplified` hides audiences, extras and badges in the UI (data stays) and `defaultLocationId` preselects a location for new events; duplicating a calendar copies both.
+- **Admin guide:** new page "Privacy and data overview" (stored data, retention periods).
 - **Docker build:** the image workflow can be started manually (`workflow_dispatch`) with optional PHP, Node.js and Caddy base image versions (build args `PHP_VERSION`, `NODE_VERSION`, `CADDY_VERSION`); manual runs are tagged `manual-<run number>` or a chosen tag, never `latest`.
 - **Notices ("Hinweise"):** short all-day messages (one or several days, optional note and audiences, no time, location, badges or extras) next to events, created with "Create notice" next to "Create event". Shown as banners in the calendar month and week view, in the event list (tag and filter), on the web page of feeds and "My subscription", and in the PDF export (quarter overview, month grid, agenda). Not part of calendar subscriptions (ICS). AI assistants can create notice drafts (`create_event_draft` with `type: notice`) and see them in `list_events`. Help page "Notices".
 - **Resources:** club admins manage bookable places ("Ressourcen", one per location) with visibility (staff or all members), optional double booking and a buffer time. Saving an event at a resource shows warnings (overlap with a draft, buffer) and blocks overlaps with published events unless double booking is allowed (`resource_conflict`; the event can still be saved as a draft); the check also covers publishing, bulk publish, series, event templates and import. A resource calendar (month/week) shows all events at the place across the club's calendars; plain members see busy times only. Help page "Resources".
@@ -48,6 +51,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Fixed
 
+- **Resource calendar:** loading its URL directly keeps the app shell (sidebar and top bar).
 - **Telemetry example collector:** `deltatocumulative` now keeps its state for a year (`max_stale: 8760h`, `max_streams: 100000`) so rare counters (MCP calls, sign-ins) no longer vanish from `increase()` after quiet periods; operators with their own collector should set the same values.
 - **Search clear button:** the calendar search shows the app's own clear button instead of the browser's blue X.
 - **Telemetry in MCP calls:** MCP tool calls no longer log the warning "Access to not initialized OpenTelemetry context in fiber" (the metric and log recording now never touch the OpenTelemetry context inside a fiber).
