@@ -39,7 +39,7 @@ For a short all-day message without a time or location, create a [notice](help:e
 
 **Location**
 
-Pick an existing location. If it is missing, use **Create new location** to add one right away. If the location has a position, you see it on the map. More under [Locations](help:organize/locations).
+Pick an existing location. If the calendar has a [default place](help:settings/calendar-settings), it is already filled in; you can change or remove it. If it is missing, use **Create new location** to add one right away. If the location has a position, you see it on the map. More under [Locations](help:organize/locations).
 
 If the location is a [resource](help:organize/resources), the app checks right away whether it is already booked at that time and shows the result below the location field:
 

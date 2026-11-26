@@ -6,7 +6,7 @@ description: Name und Zeitzone eines Kalenders ändern, Standard-Ort und vereinf
 
 # Einstellungen eines Kalenders
 
-Hier änderst du den Namen und die Zeitzone des Kalenders, in dem du gerade arbeitest.
+Hier änderst du Name, Zeitzone, Standard-Ort und vereinfachte Verwaltung des Kalenders, in dem du gerade arbeitest.
 
 :::note
 Ändern dürfen das nur **Admins**. Alle anderen sehen die Angaben nur. Bei einem archivierten Kalender ist alles gesperrt, bis er wiederhergestellt ist, siehe [Kalender verwalten](help:settings/calendars).

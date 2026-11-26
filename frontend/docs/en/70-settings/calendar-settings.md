@@ -6,7 +6,7 @@ description: Change the name and time zone of a calendar, default place and simp
 
 # Calendar settings
 
-Here you change the name and time zone of the calendar you are working in.
+Here you change the name, time zone, default place and simplified management of the calendar you are working in.
 
 :::note
 Only **Admins** can change these. Everyone else can only view them. For an archived calendar everything is locked until it is restored, see [Managing calendars](help:settings/calendars).

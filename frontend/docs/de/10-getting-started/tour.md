@@ -24,6 +24,7 @@ Auf dem Smartphone steckt beides in einem Wechsler in der oberen Leiste.
 - **Termine**: **Kalender**, **Alle Termine** und **Vorlagen**.
 - **Kalender einrichten**: **Einstellungen** des Kalenders und **Veröffentlichen**.
 - **Verein**: **Verein verwalten** (Mitglieder, Kalender) und **Orte und Gruppen**.
+- **Ressourcen** (Bearbeiter und Admins): **Verwalten** und deine favorisierten [Ressourcen](help:organize/resources), die direkt ihren Kalender öffnen.
 
 Am Computer kannst du die Seitenleiste mit dem Pfeil-Knopf oben auf eine schmale Symbolleiste verkleinern und genauso wieder öffnen. Fahre mit der Maus über ein Symbol, um seinen Namen zu sehen. Deine Wahl merkt sich dieser Browser.
 

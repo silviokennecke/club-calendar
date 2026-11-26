@@ -39,7 +39,7 @@ Für eine kurze ganztägige Mitteilung ohne Uhrzeit und Ort legst du stattdessen
 
 **Ort**
 
-Wähle einen vorhandenen Ort aus. Fehlt er, legst du mit **Neuen Ort anlegen** direkt einen an. Hat der Ort eine Position, siehst du ihn auf der Karte. Mehr dazu unter [Orte](help:organize/locations).
+Wähle einen vorhandenen Ort aus. Hat der Kalender einen [Standard-Ort](help:settings/calendar-settings), ist er schon eingetragen; du kannst ihn ändern oder entfernen. Fehlt er, legst du mit **Neuen Ort anlegen** direkt einen an. Hat der Ort eine Position, siehst du ihn auf der Karte. Mehr dazu unter [Orte](help:organize/locations).
 
 Ist der Ort eine [Ressource](help:organize/resources), prüft die App sofort, ob sie zu dieser Zeit schon belegt ist, und zeigt das unter dem Ortsfeld an:
 
