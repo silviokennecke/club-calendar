@@ -272,6 +272,7 @@ function Import() {
               importing={importing}
               blocked={resources.loading || resources.failed}
               canCreateClubData={page.roleCanManageClub}
+              simplified={page.calendar?.simplified}
               onBack={back}
               onImport={runImport}
             />

@@ -79,6 +79,10 @@ export interface Calendar {
   name: string;
   timezone?: string | null;
   archivedAt?: string | null;
+  /** Hides audiences, extras and badges (missing for plain members' minimal club shape = false). */
+  simplified?: boolean;
+  /** Location preselected for new events. */
+  defaultLocationId?: string | null;
   /** Counters of the calendar list and the single GET. */
   eventCount?: number;
   templateCount?: number;

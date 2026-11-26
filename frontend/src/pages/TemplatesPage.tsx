@@ -185,36 +185,38 @@ export default function TemplatesPage() {
                   />
                 )}
               </div>
-              <div className="ap-stack ap-stack--sm">
-                <div className="ap-row" style={{ gap: "var(--space-2)" }}>
-                  <span className="t-label">{t("templates.audiences")}</span>
-                  {tpl.targetGroups.length > 0 ? (
-                    <span className="cc-tags">
-                      {sortTargetGroupRefs(tpl.targetGroups).map(({ targetGroup }) => (
-                        <Tag key={targetGroup.id} tone={toneOf(targetGroup.id)}>
-                          {targetGroup.name}
-                        </Tag>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="t-sm t-muted">{t("templates.everyone")}</span>
-                  )}
+              {!page.calendar?.simplified && (
+                <div className="ap-stack ap-stack--sm">
+                  <div className="ap-row" style={{ gap: "var(--space-2)" }}>
+                    <span className="t-label">{t("templates.audiences")}</span>
+                    {tpl.targetGroups.length > 0 ? (
+                      <span className="cc-tags">
+                        {sortTargetGroupRefs(tpl.targetGroups).map(({ targetGroup }) => (
+                          <Tag key={targetGroup.id} tone={toneOf(targetGroup.id)}>
+                            {targetGroup.name}
+                          </Tag>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="t-sm t-muted">{t("templates.everyone")}</span>
+                    )}
+                  </div>
+                  <div className="ap-row" style={{ gap: "var(--space-2)" }}>
+                    <span className="t-label">{t("templates.extras")}</span>
+                    {extras.length > 0 ? (
+                      <span className="cc-tags">
+                        {extras.map((x) => (
+                          <Tag key={x.id} emoji={x.icon}>
+                            {x.name}
+                          </Tag>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="t-sm t-muted">{t("templates.noExtras")}</span>
+                    )}
+                  </div>
                 </div>
-                <div className="ap-row" style={{ gap: "var(--space-2)" }}>
-                  <span className="t-label">{t("templates.extras")}</span>
-                  {extras.length > 0 ? (
-                    <span className="cc-tags">
-                      {extras.map((x) => (
-                        <Tag key={x.id} emoji={x.icon}>
-                          {x.name}
-                        </Tag>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="t-sm t-muted">{t("templates.noExtras")}</span>
-                  )}
-                </div>
-              </div>
+              )}
               <div className="ap-actions">
                 {!readOnly && (
                   <LinkButton

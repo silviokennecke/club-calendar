@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import {
   Banner,
@@ -16,15 +16,18 @@ import {
 import { SettingsLayout } from "@/components/settings/SettingsLayout";
 import { useSettingsPage } from "@/components/settings/useSettingsPage";
 import { useLocale } from "@/components/calendar/useLocale";
-import { apiPatch } from "@/lib/api";
+import { apiGet, apiPatch } from "@/lib/api";
+import { locationName } from "@/lib/events/format";
 import { formatClock, timeZoneList } from "@/lib/settings";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
-import type { Calendar } from "@/lib/types";
+import type { Calendar, Location } from "@/lib/types";
 
 interface FormValues {
   name: string;
   useClub: boolean;
   zone: string;
+  simplified: boolean;
+  defaultLocationId: string;
 }
 
 /** Re-renders every 30 seconds so the time zone check stays current. */
@@ -66,8 +69,10 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
       name: calendar.name,
       useClub: !calendar.timezone,
       zone: calendar.timezone || clubZone || "Europe/Berlin",
+      simplified: !!calendar.simplified,
+      defaultLocationId: calendar.defaultLocationId ?? "",
     }),
-    [calendar.name, calendar.timezone, clubZone],
+    [calendar.name, calendar.timezone, calendar.simplified, calendar.defaultLocationId, clubZone],
   );
   const [draft, setDraft] = useState<FormValues | null>(null);
   const values = draft ?? saved;
@@ -75,6 +80,8 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
     draft !== null &&
     (draft.name.trim() !== saved.name ||
       draft.useClub !== saved.useClub ||
+      draft.simplified !== saved.simplified ||
+      draft.defaultLocationId !== saved.defaultLocationId ||
       (!draft.useClub && draft.zone !== saved.zone));
   const guard = useUnsavedChanges(dirty);
 
@@ -84,6 +91,11 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
   const [failed, setFailed] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const now = useNow();
+  const locations = useQuery<Location[]>({
+    queryKey: ["locations", clubId],
+    queryFn: () => apiGet<Location[]>(`/api/clubs/${clubId}/locations`),
+    enabled: !!clubId,
+  });
 
   function change(patch: Partial<FormValues>) {
     setDraft({ ...values, ...patch });
@@ -109,6 +121,8 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
       const updated = await apiPatch<Calendar>(`/api/clubs/${clubId}/calendars/${calendarId}`, {
         name: values.name.trim(),
         timezone: values.useClub ? null : values.zone,
+        simplified: values.simplified,
+        defaultLocationId: values.defaultLocationId || null,
       });
       qc.setQueryData(["calendar", clubId, calendarId], updated);
       await qc.invalidateQueries({ queryKey: ["calendars", clubId] });
@@ -200,6 +214,37 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
               <p className="t-sm t-muted">{t("settings.general.clockHint")}</p>
             </div>
           )}
+        </section>
+
+        <section className="ap-panel ap-form" aria-labelledby="gen-events-h">
+          <h2 className="t-h3" id="gen-events-h">
+            {t("settings.general.events")}
+          </h2>
+          <Toggle
+            label={t("settings.general.simplified")}
+            hint={t("settings.general.simplifiedHint")}
+            checked={values.simplified}
+            disabled={readOnly}
+            onChange={(on) => change({ simplified: on })}
+          />
+          <Field
+            id="gen-location"
+            label={t("settings.general.defaultLocation")}
+            hint={t("settings.general.defaultLocationHint")}
+          >
+            <NativeSelect
+              value={values.defaultLocationId}
+              disabled={readOnly}
+              onChange={(e) => change({ defaultLocationId: e.target.value })}
+            >
+              <option value="">{t("settings.general.noDefaultLocation")}</option>
+              {(locations.data ?? []).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {locationName(l)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
         </section>
 
         {!readOnly && (

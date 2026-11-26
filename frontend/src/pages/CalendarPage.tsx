@@ -289,13 +289,15 @@ export default function CalendarPage() {
     return loc ? loc.name || formatAddress(loc) : null;
   };
   const tagsOf = (item: CalItem): EventItemTag[] =>
-    sortTargetGroupRefs((item.source as CalendarEvent).targetGroups ?? []).map(
-      ({ targetGroup }) => ({
-        id: targetGroup.id,
-        label: targetGroup.name,
-        tone: audienceTone(targetGroups.findIndex((g) => g.id === targetGroup.id)),
-      }),
-    );
+    calendar?.simplified
+      ? []
+      : sortTargetGroupRefs((item.source as CalendarEvent).targetGroups ?? []).map(
+          ({ targetGroup }) => ({
+            id: targetGroup.id,
+            label: targetGroup.name,
+            tone: audienceTone(targetGroups.findIndex((g) => g.id === targetGroup.id)),
+          }),
+        );
 
   // ——— Content by state ———
   let content: ReactNode;
@@ -433,7 +435,7 @@ export default function CalendarPage() {
             placeholder={t("calendar.search.placeholderAll")}
           />
         }
-        groups={targetGroups.map((g) => ({ id: g.id, label: g.name }))}
+        groups={calendar?.simplified ? [] : targetGroups.map((g) => ({ id: g.id, label: g.name }))}
         selectedGroups={selectedGroups}
         onToggleGroup={(id) =>
           setSelectedGroups((prev) =>

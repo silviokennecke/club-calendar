@@ -50,6 +50,8 @@ interface ImportReviewProps {
   blocked: boolean;
   /** False for calendar members: new places and audiences are club data they cannot create. Default true. */
   canCreateClubData?: boolean;
+  /** Simplified calendar: no audiences, extras and badges. */
+  simplified?: boolean;
   onBack: () => void;
   onImport: () => void;
 }
@@ -74,6 +76,7 @@ export function ImportReview({
   importing,
   blocked,
   canCreateClubData = true,
+  simplified,
   onBack,
   onImport,
 }: ImportReviewProps) {
@@ -312,6 +315,7 @@ export function ImportReview({
             }}
             onChange={(field, ids) => bulkIds(field, ids)}
             canCreateTargetGroups={canCreateClubData}
+            simplified={simplified}
             targetGroupsHint={t("import.review.bulk.targetGroupsHint")}
           />
         </fieldset>
@@ -389,6 +393,7 @@ export function ImportReview({
           resources={resources}
           recent={recent}
           canCreateClubData={canCreateClubData}
+          simplified={simplified}
           onClose={() => setEditing(null)}
           onSubmit={(update) => {
             onItemsChange(update);

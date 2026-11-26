@@ -65,7 +65,7 @@ describe("CalendarSettingsPage", () => {
     renderRoute(route, url, <CalendarSettingsPage />);
     const name = await screen.findByLabelText(/^Kalendername/);
     await user.clear(name);
-    await user.click(screen.getByRole("switch"));
+    await user.click(screen.getByRole("switch", { name: "Zeitzone des Vereins verwenden" }));
     await user.click(screen.getByRole("button", { name: "Einstellungen speichern" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Bitte einen Kalendernamen eingeben.");
@@ -81,6 +81,8 @@ describe("CalendarSettingsPage", () => {
       expect(apiPatch).toHaveBeenCalledWith(calPath, {
         name: "Winterprogramm",
         timezone: "Europe/London",
+        simplified: false,
+        defaultLocationId: null,
       }),
     );
   });
@@ -97,6 +99,38 @@ describe("CalendarSettingsPage", () => {
       expect(apiPatch).toHaveBeenCalledWith(calPath, {
         name: "Schießbetrieb 2026",
         timezone: null,
+        simplified: false,
+        defaultLocationId: null,
+      }),
+    );
+  });
+
+  it("saves simplified management and a default place, and clears the place", async () => {
+    calendar = { ...calendar, defaultLocationId: "l2" };
+    mockApiGet(apiGet, (path: string) => {
+      if (path === calPath) return Promise.resolve(calendar);
+      if (path.endsWith("/locations"))
+        return Promise.resolve([
+          { id: "l1", name: "Schützenhaus" },
+          { id: "l2", name: "Gasthof Linde" },
+        ]);
+      return Promise.resolve([]);
+    });
+    const user = userEvent.setup();
+    renderRoute(route, url, <CalendarSettingsPage />);
+    const place = await screen.findByLabelText("Standard-Ort");
+    await waitFor(() => expect(place).toHaveValue("l2"));
+    const toggle = screen.getByRole("switch", { name: "Vereinfachte Verwaltung" });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    await user.selectOptions(place, "");
+    await user.click(screen.getByRole("button", { name: "Einstellungen speichern" }));
+    await waitFor(() =>
+      expect(apiPatch).toHaveBeenCalledWith(calPath, {
+        name: "Schießbetrieb 2026",
+        timezone: null,
+        simplified: true,
+        defaultLocationId: null,
       }),
     );
   });

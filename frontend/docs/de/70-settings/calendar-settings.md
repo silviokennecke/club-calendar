@@ -1,7 +1,7 @@
 ---
 title: Einstellungen eines Kalenders
 order: 120
-description: Name und Zeitzone eines Kalenders ändern.
+description: Name und Zeitzone eines Kalenders ändern, Standard-Ort und vereinfachte Verwaltung.
 ---
 
 # Einstellungen eines Kalenders
@@ -30,6 +30,14 @@ Zur Kontrolle zeigt dir die Seite die aktuelle Uhrzeit in der gewählten Zeitzon
 :::tip
 Die Darstellung der Uhrzeit (zum Beispiel 24-Stunden-Format) stellst du persönlich in deinem Profil ein, nicht pro Kalender. Siehe [Persönliche Einstellungen](help:settings/preferences).
 :::
+
+## Vereinfachte Verwaltung
+
+Brauchst du in einem Kalender keine Gruppen, Zusatzangebote und Besonderheiten, schaltest du **Vereinfachte Verwaltung** ein. Diese Felder verschwinden dann in diesem Kalender, zum Beispiel im Termin-Formular, in Vorlagen, beim Import und bei den Filtern. Bereits vergebene Angaben bleiben erhalten und lassen sich wieder einblenden, wenn du den Schalter ausschaltest.
+
+## Standard-Ort
+
+Unter **Standard-Ort** wählst du einen Ort aus deiner Ortsliste. Bei jedem neuen Termin ist er dann schon eingetragen. Im Termin kannst du ihn ändern oder entfernen. Für Hinweise und für Termine aus einer Vorlage mit eigenem Ort gilt er nicht.
 
 ## Duplizieren, archivieren, löschen
 

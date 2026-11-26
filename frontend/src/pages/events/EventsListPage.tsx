@@ -112,6 +112,7 @@ export default function EventsListPage() {
   const hasNotices = all.some((e) => e.type === "notice");
   const canEdit = page.canEdit;
   const selectedEvents = shown.filter((e) => selected.has(e.id));
+  const simplified = !!page.calendar?.simplified;
   const groupList = groups.data ?? [];
   const toneOf = (id: string) => audienceTone(groupList.findIndex((g) => g.id === id));
   // Event dialogs open above this list (with its tab, search and filter).
@@ -296,6 +297,7 @@ export default function EventsListPage() {
           sort={sort}
           onSort={pickSort}
           resetKey={`${tab}|${query}|${groupIds.join(",")}`}
+          simplified={simplified}
         />
       </div>
     );
@@ -367,7 +369,7 @@ export default function EventsListPage() {
             placeholder={t("events.list.searchPlaceholder")}
           />
         </div>
-        {groupList.length > 0 && (
+        {!simplified && groupList.length > 0 && (
           <FilterPillGroup
             label={t("events.list.groupFilter")}
             hideLabel
@@ -500,27 +502,29 @@ export default function EventsListPage() {
                 </ul>
               )}
             </MenuButton>
-            <MenuButton
-              label={t("events.list.bulk.assign.label")}
-              icon="tag"
-              placement="up"
-              disabled={busy}
-              className="ap-menubtn--wide"
-            >
-              {(close) => (
-                <BulkAssignPanel
-                  targetGroups={groupList}
-                  features={
-                    selectedEvents.some((e) => e.type === "notice") ? [] : (features.data ?? [])
-                  }
-                  properties={
-                    selectedEvents.some((e) => e.type === "notice") ? [] : (properties.data ?? [])
-                  }
-                  busy={busy}
-                  onApply={(a) => void bulkAssign(a, close)}
-                />
-              )}
-            </MenuButton>
+            {!simplified && (
+              <MenuButton
+                label={t("events.list.bulk.assign.label")}
+                icon="tag"
+                placement="up"
+                disabled={busy}
+                className="ap-menubtn--wide"
+              >
+                {(close) => (
+                  <BulkAssignPanel
+                    targetGroups={groupList}
+                    features={
+                      selectedEvents.some((e) => e.type === "notice") ? [] : (features.data ?? [])
+                    }
+                    properties={
+                      selectedEvents.some((e) => e.type === "notice") ? [] : (properties.data ?? [])
+                    }
+                    busy={busy}
+                    onApply={(a) => void bulkAssign(a, close)}
+                  />
+                )}
+              </MenuButton>
+            )}
             <Button
               variant="danger"
               icon="trash"

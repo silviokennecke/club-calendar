@@ -1,7 +1,7 @@
 ---
 title: Calendar settings
 order: 120
-description: Change the name and time zone of a calendar.
+description: Change the name and time zone of a calendar, default place and simplified management.
 ---
 
 # Calendar settings
@@ -30,6 +30,14 @@ As a check, the page shows the current time in the selected time zone: "Current 
 :::tip
 How times are displayed (for example the 24-hour format) is a personal setting in your profile, not per calendar. See [Personal preferences](help:settings/preferences).
 :::
+
+## Simplified management
+
+If a calendar does not need audiences, extras and badges, turn on **Simplified management**. These fields then disappear in this calendar, for example in the event form, in templates, in the import and in the filters. Values already assigned are kept and come back when you turn the switch off again.
+
+## Default place
+
+Under **Default place** you pick a place from your list of places. It is then already filled in for every new event. In the event you can change or remove it. It does not apply to notices or to events from a template that has its own place.
 
 ## Duplicate, archive, delete
 

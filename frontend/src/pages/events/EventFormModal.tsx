@@ -203,7 +203,10 @@ export default function EventFormModal() {
       ? emptyNoticeValues(presetDate)
       : template
         ? valuesFromTemplate(template, presetDate)
-        : emptyEventValues(presetDate)
+        : {
+            ...emptyEventValues(presetDate),
+            locationId: page.calendar?.defaultLocationId ?? "",
+          }
     : valuesFromEvent(eventQuery.data!);
 
   return (
@@ -647,20 +650,22 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
             </section>
           )}
 
-          <section className="ap-panel ap-form-section" aria-labelledby="sec-tags">
-            <h2 className="t-h2" id="sec-tags">
-              {isNotice ? t("events.notice.sectionTags") : t("events.form.sections.tags")}
-            </h2>
-            <AssignmentFields
-              resources={res}
-              value={values}
-              onChange={(field, ids) => set(field, ids)}
-              readOnly={readOnly}
-              canCreateTargetGroups={page.roleCanManageClub}
-              recent={recentSel.recent}
-              audiencesOnly={isNotice}
-            />
-          </section>
+          {!page.calendar?.simplified && (
+            <section className="ap-panel ap-form-section" aria-labelledby="sec-tags">
+              <h2 className="t-h2" id="sec-tags">
+                {isNotice ? t("events.notice.sectionTags") : t("events.form.sections.tags")}
+              </h2>
+              <AssignmentFields
+                resources={res}
+                value={values}
+                onChange={(field, ids) => set(field, ids)}
+                readOnly={readOnly}
+                canCreateTargetGroups={page.roleCanManageClub}
+                recent={recentSel.recent}
+                audiencesOnly={isNotice}
+              />
+            </section>
+          )}
 
           <section className="ap-panel ap-form-section" aria-labelledby="sec-note">
             <h2 className="t-h2" id="sec-note">

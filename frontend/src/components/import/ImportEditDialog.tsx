@@ -49,6 +49,7 @@ interface ImportEditDialogProps {
   onClose: () => void;
   /** False for calendar members: no new audiences from the dialog (club data). */
   canCreateClubData?: boolean;
+  simplified?: boolean;
   /** Applies the change to the items. */
   onSubmit: (update: (items: ImportItem[]) => ImportItem[]) => void;
 }
@@ -89,6 +90,7 @@ export function ImportEditDialog({
   resources,
   onClose,
   canCreateClubData = true,
+  simplified,
   recent,
   onSubmit,
 }: ImportEditDialogProps) {
@@ -330,6 +332,7 @@ export function ImportEditDialog({
           value={values}
           onChange={(field, ids) => set(field, ids)}
           canCreateTargetGroups={canCreateClubData}
+          simplified={simplified}
         />
       </FormDialog>
       <UnsavedChangesDialog {...unsaved.dialog} />

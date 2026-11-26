@@ -29,6 +29,8 @@ interface AssignmentFieldsProps {
   audiencesOnly?: boolean;
   /** Ids in order of last use per type (combobox variant). */
   recent?: AssignmentRecent;
+  /** Simplified calendar: audiences, extras and badges are hidden (values stay untouched). */
+  simplified?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export function AssignmentFields({
   targetGroupsHint,
   audiencesOnly,
   recent,
+  simplified,
 }: AssignmentFieldsProps) {
   const { t } = useTranslation();
 
@@ -56,6 +59,8 @@ export function AssignmentFields({
       throw err;
     }
   }
+
+  if (simplified) return null;
 
   return (
     <>

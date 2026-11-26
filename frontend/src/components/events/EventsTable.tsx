@@ -33,6 +33,8 @@ interface EventsTableProps {
   onSort?: (next: SortState) => void;
   /** The window shrinks back to the first chunk whenever this changes (filters, search). */
   resetKey?: string;
+  /** Simplified calendar: no audience and extras columns. */
+  simplified?: boolean;
 }
 
 /** Rows rendered at first and added by each "show more" (lists can hold up to 5000 events). */
@@ -54,13 +56,14 @@ export function EventsTable({
   sort = DEFAULT_SORT,
   onSort,
   resetKey = "",
+  simplified,
 }: EventsTableProps) {
   const { t } = useTranslation();
   const locale = useLocale();
   const selectable = !!selected && !!onToggle;
   const allChecked = selectable && events.length > 0 && events.every((e) => selected.has(e.id));
   const someChecked = selectable && !allChecked && events.some((e) => selected.has(e.id));
-  const columns = selectable ? 8 : 7;
+  const columns = (selectable ? 8 : 7) - (simplified ? 2 : 0);
   // Incremental rendering: select-all and bulk actions still cover every event (props), only the DOM rows are windowed.
   const [shown, setShown] = useState(EVENTS_PAGE_SIZE);
   const windowKey = `${resetKey}|${sort.key}|${sort.dir}`;
@@ -134,8 +137,12 @@ export function EventsTable({
             {sortTh("date", t("events.list.col.date"))}
             <th scope="col">{t("events.list.col.time")}</th>
             {sortTh("place", t("events.list.col.place"))}
-            <th scope="col">{t("events.list.col.audiences")}</th>
-            <th scope="col">{t("events.list.col.features")}</th>
+            {!simplified && (
+              <>
+                <th scope="col">{t("events.list.col.audiences")}</th>
+                <th scope="col">{t("events.list.col.features")}</th>
+              </>
+            )}
             {sortTh("status", t("events.list.col.status"))}
           </tr>
         </thead>
@@ -214,31 +221,35 @@ export function EventsTable({
                   <td data-label={t("events.list.col.place")}>
                     {ev.location ? locationName(ev.location) : <Empty />}
                   </td>
-                  <td data-label={t("events.list.col.audiences")}>
-                    {ev.targetGroups.length > 0 ? (
-                      <div className="cc-tags">
-                        {sortTargetGroupRefs(ev.targetGroups).map(({ targetGroup }) => (
-                          <Tag key={targetGroup.id} tone={toneOf(targetGroup.id)}>
-                            {targetGroup.name}
-                          </Tag>
-                        ))}
-                      </div>
-                    ) : (
-                      <Empty />
-                    )}
-                  </td>
-                  <td data-label={t("events.list.col.features")}>
-                    {ev.features.length > 0 ? (
-                      ev.features.map((f, i) => (
-                        <Fragment key={f.feature.id}>
-                          {i > 0 && ", "}
-                          {f.feature.name}
-                        </Fragment>
-                      ))
-                    ) : (
-                      <Empty />
-                    )}
-                  </td>
+                  {!simplified && (
+                    <>
+                      <td data-label={t("events.list.col.audiences")}>
+                        {ev.targetGroups.length > 0 ? (
+                          <div className="cc-tags">
+                            {sortTargetGroupRefs(ev.targetGroups).map(({ targetGroup }) => (
+                              <Tag key={targetGroup.id} tone={toneOf(targetGroup.id)}>
+                                {targetGroup.name}
+                              </Tag>
+                            ))}
+                          </div>
+                        ) : (
+                          <Empty />
+                        )}
+                      </td>
+                      <td data-label={t("events.list.col.features")}>
+                        {ev.features.length > 0 ? (
+                          ev.features.map((f, i) => (
+                            <Fragment key={f.feature.id}>
+                              {i > 0 && ", "}
+                              {f.feature.name}
+                            </Fragment>
+                          ))
+                        ) : (
+                          <Empty />
+                        )}
+                      </td>
+                    </>
+                  )}
                   <td data-label={t("events.list.col.status")}>
                     <StatusBadge status={ev.isDraft ? "draft" : "published"} />
                   </td>
