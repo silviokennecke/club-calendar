@@ -43,3 +43,11 @@ Every member has one personal calendar subscription per club. It shows the event
 - The subscription is removed when the member leaves the club or is removed from it. The link then stops working.
 
 Nothing needs to be configured for this. Renewing a link is limited to 10 times per hour per user (see [Protection mechanisms](security.md#rate-limits)).
+
+## Calendar settings and resources
+
+Club admins and calendar admins set these in the app; nothing is configured on the server:
+
+- **Calendar settings:** a calendar can use a simplified mode (it only hides audiences, extras and badges in the screens; nothing is deleted and the data stays stored) and have a default location that new events start with. Deleting that location only clears the default.
+- **Resources:** a club admin can mark a location as a bookable resource. The app then warns about, or (when double booking is off) blocks, overlapping events at that location. Members see resources only as busy times if the admin allows it. Each user can mark resources as favourites for quick access; these are personal and removed with the account.
+- **Calendar permissions:** admins can let a single member work on one calendar without giving them a staff role in the club.

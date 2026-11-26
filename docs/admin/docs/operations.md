@@ -50,6 +50,9 @@ Day-to-day tasks: updating, backups, the worker and scheduled jobs, command-line
 
     Keep your `.env.local` and the `config/jwt/` keys outside the release folder (or copy them over); they are not part of a release. Deploy the build with its `backend/index.html.tpl` file as well, otherwise the page title falls back to the built default. Restart PHP-FPM and the worker and scheduler services afterwards (`systemctl restart club-calendar-worker club-calendar-scheduler`, see [Hosting without Docker](hosting-without-docker.md#background-jobs-and-the-worker)); they keep the old code in memory until restarted.
 
+!!! note "Upgrading to calendar defaults and favourite resources"
+    The update adds two small database changes: two optional calendar settings (simplified mode and a default location) and a list of the resources each user marked as a favourite. They run with the usual migration step above and need no setting from you. Existing calendars keep working as before. The favourites are personal data of the user: they are part of the personal data download and are deleted with the account, see [Privacy and data overview](privacy-data-overview.md).
+
 !!! note "Upgrading to the member role and joining through feeds"
     The update adds the club role **Member** and the club setting **Joining through feeds**. The database changes run with the usual migration step above. Existing members keep their roles. Existing clubs start with **Joining through feeds** set to club-internal feeds only. Check that setting in each club and set it to **Off** if people should only join by invitation, especially with `RESTRICT_REGISTRATION=true`. See [Clubs and members](clubs.md).
 

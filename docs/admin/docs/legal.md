@@ -110,7 +110,7 @@ For each accepted document, the app stores:
 - the IP address of the user
 - the user agent (the browser or app text the user sent)
 
-Your privacy policy must describe this. Users can see their own consent history in their profile.
+Your privacy policy must describe this; the stored consent records are kept until the account is deleted (see [Privacy and data overview](privacy-data-overview.md)). Users can see their own consent history in their profile.
 
 ## What the security log stores
 

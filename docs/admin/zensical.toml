@@ -24,6 +24,7 @@ nav = [
   ] },
   { "Security" = [
     { "Protection mechanisms" = "security.md" },
+    { "Privacy and data overview" = "privacy-data-overview.md" },
   ] },
   { "Clubs and members" = "clubs.md" },
   { "Legal documents" = "legal.md" },

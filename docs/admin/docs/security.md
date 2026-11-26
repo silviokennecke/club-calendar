@@ -1,5 +1,7 @@
 # Protection mechanisms
 
+For an overview of the personal data the app stores and its retention periods, see [Privacy and data overview](privacy-data-overview.md).
+
 This page lists what the app does to keep accounts and data safe, and what you, as the admin, need to set up or keep an eye on. Most protections work out of the box.
 
 ## Overview
@@ -73,7 +75,7 @@ Each entry has the time, the IP address, the approximate city and country, the b
 
 - Failed attempts are merged: repeated failures from the same address within the same clock hour (UTC) count up in one entry. There are at most 50 failure entries per account and day.
 - Entries older than **one year** are deleted by a daily scheduled job (see [Operations](operations.md#scheduled-tasks-and-the-worker)). They are also deleted when the account is deleted.
-- **Your privacy policy must say that this log exists**, what it contains and how long it is kept. The [legal documents](legal.md#what-the-security-log-stores) page lists the details.
+- **Your privacy policy must say that this log exists**, what it contains and how long it is kept. The [legal documents](legal.md#what-the-security-log-stores) page lists the details; the whole picture is in the [Privacy and data overview](privacy-data-overview.md).
 
 Users also get a mail when there are **three failed sign-in attempts within one hour** on their account. The app sends at most one such mail per day. Three failed confirmations of a sensitive action within an hour (which can only happen inside a signed-in session) get their own mail with different wording: someone who is signed in failed to confirm, so the user should sign out everywhere and change the password.
 
