@@ -226,6 +226,7 @@ class CalendarMemberTest extends WebTestCase
         'GET /api/clubs/{clubId}/my-subscription', 'PUT /api/clubs/{clubId}/my-subscription', 'POST /api/clubs/{clubId}/my-subscription/rotate-secret',
         'GET /api/clubs/{clubId}/my-feeds', 'GET /api/clubs/{clubId}/my-events', 'GET /api/clubs/{clubId}/my-events/{eventId}',
         'GET /api/clubs/{clubId}/resources', 'GET /api/clubs/{clubId}/resources/{id}/events',
+        'PUT /api/clubs/{clubId}/resources/{resourceId}/favorite', 'DELETE /api/clubs/{clubId}/resources/{resourceId}/favorite',
         'GET /api/clubs/{clubId}/calendars', 'GET /api/clubs/{clubId}/calendars/{calendarId}',
         'GET /api/clubs/{clubId}/locations', 'GET /api/clubs/{clubId}/target-groups',
         'GET /api/calendars/{calendarId}/events.ics', 'GET /api/calendars/{calendarId}/events.pdf',
@@ -316,6 +317,22 @@ class CalendarMemberTest extends WebTestCase
         $cal = '/api/calendars/'.$this->cal->getId();
         $this->assertSame(200, $this->req($this->member, 'GET', $cal.'/events')['status']);
         $this->assertSame(403, $this->req($this->member, 'POST', $cal.'/events', ['name' => 'x', 'date' => '2026-07-01'])['status']);
+    }
+
+    public function testCalendarMemberSeesSimplifiedSettings(): void
+    {
+        $loc = TestHelper::createLocation(self::$em, $this->club);
+        $club = '/api/clubs/'.$this->club->getId();
+        $this->req($this->admin, 'PATCH', $club.'/calendars/'.$this->cal->getId(), ['simplified' => true, 'defaultLocationId' => $loc->getId()]);
+        $this->grant($this->member);
+
+        $one = $this->req($this->member, 'GET', $club.'/calendars/'.$this->cal->getId());
+        $this->assertTrue($one['body']['simplified']);
+        $this->assertSame($loc->getId(), $one['body']['defaultLocationId']);
+        $list = $this->req($this->member, 'GET', $club.'/calendars');
+        $this->assertTrue($list['body'][0]['simplified']);
+        $this->assertSame($loc->getId(), $list['body'][0]['defaultLocationId']);
+        $this->assertSame(200, $this->req($this->member, 'GET', $club.'/locations')['status']);
     }
 
     public function testClubAndCalendarListsForCalendarMembers(): void
