@@ -13,7 +13,7 @@ Every person in a club has one of four roles. Club admins assign them when they 
 | Editor | Everything a viewer does, plus creates and changes events, series, templates, locations, audiences, badges, extras and holiday calendars. |
 | Admin | Everything an editor does, plus manages calendars, members, invitations and the club settings. |
 
-A club can have up to 5,000 members. At most 500 of them can hold a staff role (viewer, editor or admin); the others are plain members.
+A club can have up to 5,000 members.
 
 ## Joining through feeds
 

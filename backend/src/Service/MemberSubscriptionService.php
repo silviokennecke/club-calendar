@@ -113,7 +113,7 @@ readonly class MemberSubscriptionService
         $sub = $this->em->getRepository(MemberSubscription::class)->findOneBy(['club' => $club, 'user' => $user]);
         $selectable = $this->selectable($user, $club);
         $selected = null === $sub ? [] : array_flip($this->selectedFeedIds($sub, $selectable['feeds']));
-        $staff = $this->policy->role($user, $club)?->isStaff() ?? false;
+        $staff = $this->policy->hasPrivateAccess($user, $club);
         $sources = $staff ? [] : $this->feedSources($user, $club);
 
         $feeds = [];

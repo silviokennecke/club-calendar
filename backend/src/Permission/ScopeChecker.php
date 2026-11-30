@@ -40,6 +40,11 @@ final class ScopeChecker implements ResetInterface
         return $this->effective($user, $club)->hasClub($scope);
     }
 
+    public function canDeleteClub(User|string $user, Club|string $club): bool
+    {
+        return $this->effective($user, $club)->canDeleteClub();
+    }
+
     public function hasCalendarScope(User|string $user, Calendar $calendar, Scope $scope): bool
     {
         return $this->effective($user, $calendar->getClub())->hasCalendar($calendar->getId(), $scope);
@@ -76,7 +81,9 @@ final class ScopeChecker implements ResetInterface
         $add = static function (Scope $scope, ?string $entityId) use (&$grants): void {
             $grants[$scope->level()->value][$entityId ?? ''][] = $scope;
         };
-        $addSystem = static function (SystemRole $role) use ($add): void {
+        $canDelete = false;
+        $addSystem = static function (SystemRole $role) use ($add, &$canDelete): void {
+            $canDelete = $canDelete || $role->canDeleteClub();
             foreach ($role->scopes() as $scope) {
                 $add($scope, null);
             }
@@ -150,6 +157,7 @@ final class ScopeChecker implements ResetInterface
             $this->perEntity($grants['resource'] ?? []),
             static fn (): array => array_map('strval', $connection->fetchFirstColumn('SELECT id FROM calendar WHERE club_id = ?', [$clubId])),
             static fn (): array => array_map('strval', $connection->fetchFirstColumn('SELECT id FROM resource WHERE club_id = ?', [$clubId])),
+            $canDelete,
         );
     }
 

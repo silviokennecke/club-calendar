@@ -27,6 +27,8 @@ class ClubMemberVoter extends Voter
     public const string CLUB_EDITOR = 'CLUB_EDITOR';
     public const string CLUB_ADMIN = 'CLUB_ADMIN';
     public const string CLUB_CALENDAR_ACCESS = 'CLUB_CALENDAR_ACCESS';
+    /** Deleting the club: system role Admin only, no scope. */
+    public const string CLUB_DELETE = 'CLUB_DELETE';
 
     private const array REQUIRED = [
         self::CLUB_ANY_MEMBER => null,
@@ -34,6 +36,7 @@ class ClubMemberVoter extends Voter
         self::CLUB_EDITOR => Scope::ClubLocationsManage,
         self::CLUB_ADMIN => Scope::ClubPermissionsManage,
         self::CLUB_CALENDAR_ACCESS => Scope::CalendarRead,
+        self::CLUB_DELETE => null,
     ];
 
     public function __construct(private readonly ScopeChecker $scopes)
@@ -53,6 +56,9 @@ class ClubMemberVoter extends Voter
         }
 
         $effective = $this->scopes->effective($user, $subject);
+        if (self::CLUB_DELETE === $attribute) {
+            return $effective->canDeleteClub();
+        }
         $scope = self::REQUIRED[$attribute];
         if (null === $scope) {
             return $effective->isMember();

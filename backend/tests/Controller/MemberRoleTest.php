@@ -6,11 +6,9 @@ namespace App\Tests\Controller;
 
 use App\Entity\Calendar;
 use App\Entity\Club;
-use App\Entity\ClubInvitation;
 use App\Entity\ClubUser;
 use App\Entity\User;
 use App\Enum\ClubRole;
-use App\Service\Quota;
 use App\Service\TokenService;
 use App\Tests\Helper\DatabaseResetter;
 use App\Tests\Helper\TestHelper;
@@ -193,39 +191,5 @@ class MemberRoleTest extends WebTestCase
 
         $r = $this->req($this->admin, 'PATCH', "/api/clubs/{$this->club->getId()}/members/{$viewer->getId()}", ['role' => 'nope']);
         $this->assertSame('invalid_role', $r['body']['code']);
-    }
-
-    public function testStaffQuotaOnRoleChangeAndAccept(): void
-    {
-        $limit = Quota::LIMITS[Quota::STAFF_PER_CLUB];
-        $conn = self::$em->getConnection();
-        $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0');
-        $clubId = $this->club->getId();
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
-        for ($i = 1; $i < $limit; ++$i) {
-            $conn->insert('club_user', ['club_id' => $clubId, 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'role' => 'viewer', 'updated_at' => $now]);
-        }
-        $conn->executeStatement('SET FOREIGN_KEY_CHECKS=1');
-        // admin + 499 viewers = 500 staff: promoting the member is refused
-        $r = $this->req($this->admin, 'PATCH', "/api/clubs/{$clubId}/members/{$this->member->getId()}", ['role' => 'viewer']);
-        $this->assertSame(422, $r['status']);
-        $this->assertSame('quota_exceeded', $r['body']['code']);
-        $this->assertSame(Quota::STAFF_PER_CLUB, $r['body']['resource']);
-        $this->assertSame($limit, $r['body']['limit']);
-
-        // an invitation as plain member is not counted as staff
-        $invitee = TestHelper::createUser(self::$em, self::$hasher, 'invitee@example.com');
-        $staffInvite = (new ClubInvitation($this->club, $this->admin, 'invitee@example.com', str_repeat('a', 64), new \DateTimeImmutable()))->setRole(ClubRole::EDITOR);
-        self::$em->persist($staffInvite);
-        self::$em->flush();
-        $r = $this->req($invitee, 'POST', "/api/invitations/{$staffInvite->getId()}/accept");
-        $this->assertSame('quota_exceeded', $r['body']['code']);
-        $this->assertSame(Quota::STAFF_PER_CLUB, $r['body']['resource']);
-
-        $staffInvite = self::$em->find(ClubInvitation::class, $staffInvite->getId());
-        $staffInvite->setRole(ClubRole::MEMBER);
-        self::$em->flush();
-        $r = $this->req($invitee, 'POST', "/api/invitations/{$staffInvite->getId()}/accept");
-        $this->assertSame(200, $r['status']);
     }
 }

@@ -276,9 +276,6 @@ readonly class ClubService
             if (ClubRole::ADMIN === $cu->getRole() && ClubRole::ADMIN !== $role && $this->countAdmins($club) <= 1) {
                 throw new ApiProblemException(422, 'The last admin cannot be demoted', self::LAST_ADMIN_CODE);
             }
-            if ($role->isStaff() && !$cu->getRole()->isStaff()) {
-                $this->quota->assertRoom(Quota::STAFF_PER_CLUB, $club);
-            }
             $cu->setRole($role);
             $this->em->flush();
 

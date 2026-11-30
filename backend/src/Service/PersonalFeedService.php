@@ -8,9 +8,10 @@ use App\Entity\Club;
 use App\Entity\Event;
 use App\Entity\EventTargetGroup;
 use App\Entity\User;
-use App\Enum\ClubRole;
 use App\EventListener\FeedResponseHeadersListener;
 use App\Ics\IcsEventReader;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use App\Repository\HolidayEventRepository;
 use App\Security\Secret\SecretCipher;
 use Doctrine\DBAL\Types\Types;
@@ -39,6 +40,7 @@ class PersonalFeedService
         private readonly HolidayEventRepository $holidays,
         private readonly RequestStack $requestStack,
         private readonly SecretCipher $cipher,
+        private readonly ScopeChecker $scopes,
     ) {
     }
 
@@ -268,17 +270,24 @@ class PersonalFeedService
     private function selection(array $row): PersonalSelection
     {
         $conn = $this->em->getConnection();
-        $staff = ClubRole::tryFrom((string) $row['role'])?->isStaff() ?? false;
         $feedRows = $conn->fetchAllAssociative(
-            "SELECT f.id, f.name, f.visibility, f.shared_secret, f.updated_at
+            'SELECT f.id, f.name, f.visibility, f.shared_secret, f.updated_at,
+                    EXISTS (SELECT 1 FROM feed_member fm WHERE fm.feed_id = f.id AND fm.user_id = :uid) AS assigned
              FROM member_subscription_feed msf
              JOIN calendar_feed f ON f.id = msf.feed_id
              WHERE msf.subscription_id = :sid AND f.club_id = :club
-               AND (f.visibility <> 'PRIVATE' OR :staff = 1
-                    OR EXISTS (SELECT 1 FROM feed_member fm WHERE fm.feed_id = f.id AND fm.user_id = :uid))
-             ORDER BY f.id",
-            ['sid' => $row['id'], 'club' => $row['club_id'], 'staff' => $staff ? 1 : 0, 'uid' => $row['user_id']],
+             ORDER BY f.id',
+            ['sid' => $row['id'], 'club' => $row['club_id'], 'uid' => $row['user_id']],
         );
+        // The scope lookup (extra queries) is only needed for a PRIVATE feed without an assignment.
+        $privateAccess = null;
+        $feedRows = array_values(array_filter($feedRows, function (array $f) use (&$privateAccess, $row): bool {
+            if ('PRIVATE' !== $f['visibility'] || $f['assigned']) {
+                return true;
+            }
+
+            return $privateAccess ??= $this->scopes->hasClubScope((string) $row['user_id'], (string) $row['club_id'], Scope::ClubFeedsPrivateAccess);
+        }));
         $related = $conn->fetchAllAssociative(
             "SELECT 'cal' AS k, fc.feed_id AS a, c.id AS b, c.content_version AS v
                FROM member_subscription_feed msf

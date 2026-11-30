@@ -14,7 +14,7 @@ class InviteMemberDto
     #[Assert\Length(max: 254)]
     public string $email = '';
 
-    /** member, viewer, editor (default) or admin. */
+    /** member, viewer, editor or admin; null = editor with `club.permissions.manage`, else member. */
     #[Assert\Choice(callback: [ClubRole::class, 'values'])]
-    public string $role = 'editor';
+    public ?string $role = null;
 }

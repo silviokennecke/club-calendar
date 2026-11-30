@@ -327,21 +327,21 @@ class FeedSignupTest extends WebTestCase
         return "/api/clubs/{$this->club->getId()}/feeds/{$feed->getId()}/members{$suffix}";
     }
 
-    public function testOnlyEditorsAndAdminsManageAssignments(): void
+    public function testOnlyAdminsManageAssignments(): void
     {
         $feed = $this->feed(FeedVisibility::PRIVATE);
         $viewer = $this->user('v@example.com', ClubRole::VIEWER);
         $member = $this->user('m@example.com', ClubRole::MEMBER);
         $editor = $this->user('e@example.com', ClubRole::EDITOR);
-        foreach ([$viewer, $member] as $who) {
+        foreach ([$viewer, $member, $editor] as $who) {
             $this->assertSame(403, $this->req($who, 'GET', $this->membersUri($feed))['status']);
             $this->assertSame(403, $this->req($who, 'POST', $this->membersUri($feed), ['userIds' => []])['status']);
             $this->assertSame(403, $this->req($who, 'POST', $this->membersUri($feed, '/by-email'), ['emails' => []])['status']);
             $this->assertSame(403, $this->req($who, 'POST', $this->membersUri($feed, '/bulk-delete'), ['userIds' => []])['status']);
             $this->assertSame(403, $this->req($who, 'DELETE', $this->membersUri($feed, '/'.$member->getId()))['status']);
         }
-        $this->assertSame(200, $this->req($editor, 'GET', $this->membersUri($feed))['status']);
-        $this->assertSame(200, $this->req($editor, 'POST', $this->membersUri($feed), ['userIds' => [$member->getId()]])['status']);
+        $this->assertSame(200, $this->req($this->admin, 'GET', $this->membersUri($feed))['status']);
+        $this->assertSame(200, $this->req($this->admin, 'POST', $this->membersUri($feed), ['userIds' => [$member->getId()]])['status']);
     }
 
     public function testAssignListSearchAndRemove(): void

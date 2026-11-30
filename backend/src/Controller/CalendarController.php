@@ -51,9 +51,9 @@ class CalendarController extends AbstractApiController
     }
 
     #[Route('', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function create(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubCalendarsManage, $club);
         try {
             $dto = $this->serializer->deserialize($request->getContent(), CreateCalendarDto::class, 'json');
         } catch (SerializerException $e) {
@@ -94,41 +94,43 @@ class CalendarController extends AbstractApiController
     }
 
     #[Route('/{calendarId}', methods: ['DELETE'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function delete(
         #[MapEntity(id: 'clubId')] Club $club,
         #[MapEntity(expr: 'repository.findByIdAndClubId(calendarId, clubId)')] Calendar $calendar,
     ): JsonResponse {
+        $this->requireScope(Scope::ClubCalendarsManage, $club);
         $this->calendarService->deleteCalendar($calendar);
 
         return new JsonResponse(['ok' => true]);
     }
 
     #[Route('/{calendarId}/archive', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function archive(
         #[MapEntity(id: 'clubId')] Club $club,
         #[MapEntity(expr: 'repository.findByIdAndClubId(calendarId, clubId)')] Calendar $calendar,
     ): JsonResponse {
+        $this->requireScope(Scope::ClubCalendarsManage, $club);
+
         return new JsonResponse($this->calendarService->archiveCalendar($calendar));
     }
 
     #[Route('/{calendarId}/unarchive', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function unarchive(
         #[MapEntity(id: 'clubId')] Club $club,
         #[MapEntity(expr: 'repository.findByIdAndClubId(calendarId, clubId)')] Calendar $calendar,
     ): JsonResponse {
+        $this->requireScope(Scope::ClubCalendarsManage, $club);
+
         return new JsonResponse($this->calendarService->unarchiveCalendar($calendar));
     }
 
     #[Route('/{calendarId}/duplicate', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function duplicate(
         #[MapEntity(id: 'clubId')] Club $club,
         #[MapEntity(expr: 'repository.findByIdAndClubId(calendarId, clubId)')] Calendar $calendar,
         Request $request,
     ): JsonResponse {
+        $this->requireScope(Scope::ClubCalendarsManage, $club);
         // Optional body {name}: the client sends the localized name of the copy
         $data = '' === trim($request->getContent()) ? [] : $this->decodeJson($request);
         $name = array_key_exists('name', $data) && null !== $data['name'] ? Input::string($data, 'name') : null;

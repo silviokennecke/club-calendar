@@ -31,12 +31,19 @@ final class EffectiveScopes
         private readonly array $resourceEntity,
         private readonly \Closure $loadCalendarIds,
         private readonly \Closure $loadResourceIds,
+        private readonly bool $canDeleteClub = false,
     ) {
     }
 
     public function isMember(): bool
     {
         return $this->member;
+    }
+
+    /** Deleting the club is a flag of the system role Admin, not a scope. */
+    public function canDeleteClub(): bool
+    {
+        return $this->member && $this->canDeleteClub;
     }
 
     public function hasClub(Scope $scope): bool

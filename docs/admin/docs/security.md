@@ -295,7 +295,7 @@ Fixed limits keep a single account from filling the database. Exceeding one show
 |---|---|
 | Clubs per user | 50 |
 | Calendars per club | 100 |
-| Members per club | 5,000 (of which at most 500 with a staff role: viewer, editor, admin) |
+| Members per club | 5,000 |
 | Open invitations per club | 200 |
 | Events per calendar | 20,000 |
 | Locations per club | 2,000 |

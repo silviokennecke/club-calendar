@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ## [Unreleased]
 
+### Changed
+
+- **Permissions:** club-wide routes (settings, calendars, members, invitations, locations, audiences, resources, feeds) now check named scopes; the standard roles keep their rights with two exceptions. Editors can no longer manage who has access to a private feed (assigned members; admins only, they still see feeds and secrets). Anyone who may invite but not manage permissions can only invite as plain member; an invitation without a role is now a plain member unless the inviter manages permissions (then editor as before). Deleting a club stays reserved to admins.
+
+### Removed
+
+- **Quota `staffPerClub`** (500 members with a staff role per club); the limit of 5000 members per club remains.
+
 ### Added
 
 - **Audit log (foundation):** a new append-only log records changes of permissions and confirmed double bookings in the same step as the change. It is only written for now, there is no screen to read it. `AUDIT_RETENTION_DAYS` (default 180) sets the retention, `0` switches it off and deletes existing entries; the nightly job `prune-audit` (03:15 UTC) deletes old entries. Entries a user caused are part of their personal data download.

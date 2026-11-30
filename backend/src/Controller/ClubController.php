@@ -8,6 +8,7 @@ use App\Dto\Club\CreateClubDto;
 use App\Entity\Club;
 use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
+use App\Permission\Scope;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
 use App\Service\ClubService;
@@ -64,16 +65,16 @@ class ClubController extends AbstractApiController
     }
 
     #[Route('/{clubId}', methods: ['PATCH'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function update(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubSettingsEdit, $club);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->clubService->updateClub($club, $data));
     }
 
     #[Route('/{clubId}', methods: ['DELETE'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
+    #[IsGranted(ClubMemberVoter::CLUB_DELETE, subject: 'club')]
     public function delete(#[MapEntity(id: 'clubId')] Club $club): JsonResponse
     {
         $this->clubService->deleteClub($club);
@@ -82,9 +83,9 @@ class ClubController extends AbstractApiController
     }
 
     #[Route('/{clubId}/members', methods: ['GET'])]
-    #[IsGranted(ClubMemberVoter::CLUB_MEMBER, subject: 'club')]
     public function listMembers(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubMembersRead, $club);
         $query = $request->query->all();
         foreach (['page', 'perPage', 'q', 'role'] as $key) {
             if (isset($query[$key]) && !is_string($query[$key])) {
@@ -112,16 +113,20 @@ class ClubController extends AbstractApiController
     #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
     public function removeMember(#[MapEntity(id: 'clubId')] Club $club, string $userId): JsonResponse
     {
-        $this->clubService->removeMember($club, $userId, $this->userResolver->resolve());
+        $user = $this->userResolver->resolve();
+        if ($user->getId() !== $userId && !$this->hasScope(Scope::ClubPermissionsManage, $club)) {
+            throw new ApiProblemException(403, 'Only club admins can do this', ClubService::FORBIDDEN_CODE);
+        }
+        $this->clubService->removeMember($club, $userId, $user);
 
         return new JsonResponse(['ok' => true]);
     }
 
     /** Admins only (the service re-checks under the club lock): `{role: member|viewer|editor|admin}`. */
     #[Route('/{clubId}/members/{userId}', methods: ['PATCH'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function changeRole(#[MapEntity(id: 'clubId')] Club $club, string $userId, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubPermissionsManage, $club);
         $data = $this->decodeJson($request);
         $role = ClubRole::tryFrom((string) ($data['role'] ?? ''));
         if (null === $role) {

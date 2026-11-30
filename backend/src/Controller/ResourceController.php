@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Club;
 use App\Enum\ClubRole;
+use App\Permission\Scope;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
 use App\Service\ResourceCalendarService;
@@ -76,23 +77,25 @@ class ResourceController extends AbstractApiController
     }
 
     #[Route('', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function create(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubResourcesManage, $club);
+
         return new JsonResponse($this->resourceService->create($club, $this->decodeJson($request)), Response::HTTP_CREATED);
     }
 
     #[Route('/{id}', methods: ['PATCH'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function update(#[MapEntity(id: 'clubId')] Club $club, string $id, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubResourcesManage, $club);
+
         return new JsonResponse($this->resourceService->update($id, $club, $this->decodeJson($request)));
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     public function delete(#[MapEntity(id: 'clubId')] Club $club, string $id): JsonResponse
     {
+        $this->requireScope(Scope::ClubResourcesManage, $club);
         $this->resourceService->delete($id, $club);
 
         return new JsonResponse(['ok' => true]);

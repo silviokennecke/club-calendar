@@ -79,7 +79,7 @@ readonly class FeedClaimService
                 $this->em->persist($cu);
                 $joined = true;
             }
-            if (FeedVisibility::PRIVATE === $feed->getVisibility() && !$cu->getRole()->isStaff()
+            if (FeedVisibility::PRIVATE === $feed->getVisibility() && !$this->policy->hasPrivateAccess($user, $club)
                 && !$this->policy->hasFeedMember($user, $feed)) {
                 $this->quota->assertRoom(Quota::FEED_MEMBERS_PER_FEED, $feed);
                 $this->em->persist(new FeedMember($feed, $user, FeedMember::CLAIMED, $user));

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.17'
+  version: '1.18'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -71,7 +71,13 @@ info:
       creates, changes and deletes events, series, templates, locations, badges (properties), extras (features), audiences (target groups) and
       holiday calendars (import, bulk and series included) and reads the feeds of the club (their addresses
       and secrets); *admin* also changes and deletes the club, creates/changes/archives/duplicates/deletes
-      calendars, manages feeds, invitations, members and roles. A role too low is 403 (`Forbidden`). Anyone, a plain member and a viewer included, may
+      calendars, manages feeds, invitations, members and roles. A role too low is 403 (`Forbidden`). The club-wide
+      routes check scopes: `club.settings.edit` (club settings), `club.calendars.manage` (create, duplicate, archive,
+      delete calendars), `club.members.read`, `club.members.invite` (invitations; roles above `member` also need
+      `club.permissions.manage`), `club.permissions.manage` (change role, remove others), `club.locations.manage`,
+      `club.groups.manage`, `club.resources.manage`, `club.feeds.read|secret|manage` (feed members need `manage`;
+      editors no longer have it) and `club.feeds.private_access` (open PRIVATE feeds without an assignment);
+      deleting a club is reserved to the system role Admin. Anyone, a plain member and a viewer included, may
       leave a club (`DELETE …/members/{ownId}`). A club never has zero members or zero admins: the last admin can
       neither be demoted, removed nor leave (`422 last_admin`) and cannot delete the account
       (`422 last_admin_of_club`) while other members remain. Writes to an **archived** calendar are 403 (reads
@@ -323,7 +329,6 @@ info:
     | `clubsPerUser` | 50 clubs a user is a member of (create club) |
     | `calendarsPerClub` | 100 calendars per club (create, duplicate; archived ones count) |
     | `membersPerClub` | 5000 members per club in total (also checked when an invitation is accepted) |
-    | `staffPerClub` | 500 members with a staff role (viewer, editor, admin) per club; checked when a staff invitation is accepted and when a `member` is promoted |
     | `pendingInvitationsPerClub` | 200 open (pending or expired, not yet answered) invitations per club |
     | `eventsPerCalendar` | 20000 events per calendar (create, from-template, series create/rule change, import) |
     | `locationsPerClub` | 2000 locations per club (also those an import creates) |
@@ -2279,7 +2284,7 @@ paths:
       tags: [Clubs]
       summary: Update a club
       description: >-
-        Admins only. `feedSignup` is the club setting for self-join through feeds (see `FeedSignup`); an unknown
+        Needs the scope `club.settings.edit` (admins by default; 403 otherwise). `feedSignup` is the club setting for self-join through feeds (see `FeedSignup`); an unknown
         value is 400 `validation_failed` (field `feedSignup`). The response carries `feedSignup`.
       operationId: updateClub
       requestBody:
@@ -2305,7 +2310,7 @@ paths:
     delete:
       tags: [Clubs]
       summary: Delete a club with all calendars
-      description: Admins only.
+      description: Only the system role Admin (deleting a club is not a scope and cannot be granted; 403 otherwise).
       operationId: deleteClub
       responses:
         '200': { $ref: '#/components/responses/Ok' }
@@ -2354,8 +2359,8 @@ paths:
       summary: Open and expired invitations of a club
       description: >-
         Newest first. `status` is `pending` (valid) or `expired` (older than 7 days and unanswered). Accepted,
-        declined and revoked invitations are not listed. Only admins may read, create, re-send and revoke
-        invitations.
+        declined and revoked invitations are not listed. Reading, creating, re-sending and revoking need the scope `club.members.invite`
+        (403 otherwise).
       operationId: listClubInvitations
       responses:
         '200':
@@ -2395,6 +2400,12 @@ paths:
               required: [email]
               properties:
                 email: { type: string, format: email, maxLength: 254 }
+                role:
+                  type: string
+                  enum: [member, viewer, editor, admin]
+                  description: >-
+                    Role of the invitee. Without it `editor` for callers with `club.permissions.manage`, else `member`.
+                    Every role above `member` needs `club.permissions.manage` (403 `forbidden` otherwise).
       responses:
         '204': { description: Accepted (same answer for every address). }
         '400': { $ref: '#/components/responses/InvalidRequest' }
@@ -2592,7 +2603,7 @@ paths:
       tags: [Clubs]
       summary: Change the role of a member
       description: >-
-        Admins only (`403`, checked again under the club lock). Demoting the last admin is `422 last_admin`;
+        Needs `club.permissions.manage` (admins by default; `403` otherwise, checked again under the club lock). Demoting the last admin is `422 last_admin`;
         an unknown role is `422 invalid_role` (field `role`). An id that is no member is `404 member_not_found`.
       operationId: changeMemberRole
       requestBody:
@@ -3877,7 +3888,7 @@ paths:
       tags: [Resources]
       summary: Create a resource
       description: >-
-        Admins only. Makes a club location a resource (one resource per location). `locationId` must be a
+        Needs `club.resources.manage` (admins by default). Makes a club location a resource (one resource per location). `locationId` must be a
         location of this club (422 `unknown_reference`) that is not a resource yet (422 `duplicate_resource`).
       operationId: createResource
       requestBody:
@@ -3908,7 +3919,7 @@ paths:
     patch:
       tags: [Resources]
       summary: Update a resource
-      description: Admins only. Only the sent fields change; the location of a resource cannot be changed (a `locationId` is ignored).
+      description: Needs `club.resources.manage` (admins by default). Only the sent fields change; the location of a resource cannot be changed (a `locationId` is ignored).
       operationId: updateResource
       requestBody:
         required: true
@@ -3928,7 +3939,7 @@ paths:
     delete:
       tags: [Resources]
       summary: Delete a resource (the location stays)
-      description: Admins only. Deleting the location deletes its resource too.
+      description: Needs `club.resources.manage` (admins by default). Deleting the location deletes its resource too.
       operationId: deleteResource
       responses:
         '200': { $ref: '#/components/responses/Ok' }
@@ -4014,8 +4025,8 @@ paths:
       tags: [Feeds]
       summary: Feeds of a club
       description: >-
-        Editors and admins only (a viewer is 403: the addresses and secrets). Without `includeSecret` the feeds
-        carry no `sharedSecret`.
+        Needs `club.feeds.read` (editors and admins by default). Without `includeSecret`, or without `club.feeds.secret`
+        (silently, no 403), the feeds carry no `sharedSecret`.
       operationId: listFeeds
       parameters:
         - { $ref: '#/components/parameters/IncludeSecret' }
@@ -4068,7 +4079,7 @@ paths:
     get:
       tags: [Feeds]
       summary: One feed
-      description: Editors and admins. A feed of another club is 404 like an unknown id.
+      description: Needs `club.feeds.read` (editors and admins by default). The secret needs `club.feeds.secret` as well. A feed of another club is 404 like an unknown id.
       operationId: getFeed
       parameters:
         - { $ref: '#/components/parameters/IncludeSecret' }
@@ -4159,7 +4170,7 @@ paths:
       tags: [Feeds]
       summary: People with access to a feed (paginated, searchable)
       description: >-
-        Editors and admins. Ordered by name, then id; the body is a plain list of one page, the number of all matches
+        Needs `club.feeds.manage` (admins by default; editors no longer). Ordered by name, then id; the body is a plain list of one page, the number of all matches
         is in `X-Total-Count`. `q` matches name or e-mail (case-insensitive, at most 100 characters). Works for any
         feed (rows that remain after a visibility change stay listed and removable); rows only matter while the feed
         is `PRIVATE`, and are kept if it is switched to another visibility.
@@ -4187,7 +4198,7 @@ paths:
       tags: [Feeds]
       summary: Give club members access to a PRIVATE feed
       description: >-
-        Editors and admins. `userIds` (at most 500) must all be members of the club (422 `unknown_reference`, nothing
+        Needs `club.feeds.manage` (admins by default). `userIds` (at most 500) must all be members of the club (422 `unknown_reference`, nothing
         written). Idempotent; the source becomes `assigned` (a `claimed` row is upgraded). Only for `PRIVATE` feeds
         (422 `invalid_request` otherwise). Quota `feedMembersPerFeed`. `added` counts people newly assigned or upgraded.
       operationId: addFeedMembers
@@ -4224,7 +4235,7 @@ paths:
       tags: [Feeds]
       summary: Give club members access to a PRIVATE feed by e-mail address
       description: >-
-        Editors and admins. `emails` (at most 500) are normalized; only addresses of existing members of the club are
+        Needs `club.feeds.manage` (admins by default). `emails` (at most 500) are normalized; only addresses of existing members of the club are
         added, the others are returned in `unknown` and ignored (staff can see member addresses anyway). Same rules as
         `POST …/members`.
       operationId: addFeedMembersByEmail
@@ -4261,7 +4272,7 @@ paths:
     post:
       tags: [Feeds]
       summary: Remove the access of several people
-      description: Editors and admins. `userIds` (at most 500); ids without a stored access are ignored. Staff keep reading through their role.
+      description: Needs `club.feeds.manage` (admins by default). `userIds` (at most 500); ids without a stored access are ignored. Staff keep reading through their role.
       operationId: bulkDeleteFeedMembers
       requestBody:
         required: true
@@ -4295,7 +4306,7 @@ paths:
     delete:
       tags: [Feeds]
       summary: Remove the access of one person
-      description: Editors and admins. Idempotent (no stored access is fine).
+      description: Needs `club.feeds.manage` (admins by default). Idempotent (no stored access is fine).
       operationId: deleteFeedMember
       responses:
         '200': { $ref: '#/components/responses/Ok' }

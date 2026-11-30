@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Club;
+use App\Permission\Scope;
 use App\Security\ClubMemberVoter;
 use App\Service\LocationService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -30,27 +31,27 @@ class LocationController extends AbstractApiController
     }
 
     #[Route('', methods: ['POST'])]
-    #[IsGranted(ClubMemberVoter::CLUB_EDITOR, subject: 'club')]
     public function create(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubLocationsManage, $club);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->locationService->create($club, $data), Response::HTTP_CREATED);
     }
 
     #[Route('/{id}', methods: ['PATCH'])]
-    #[IsGranted(ClubMemberVoter::CLUB_EDITOR, subject: 'club')]
     public function update(#[MapEntity(id: 'clubId')] Club $club, string $id, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::ClubLocationsManage, $club);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->locationService->update($id, $club, $data));
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
-    #[IsGranted(ClubMemberVoter::CLUB_EDITOR, subject: 'club')]
     public function delete(#[MapEntity(id: 'clubId')] Club $club, string $id): JsonResponse
     {
+        $this->requireScope(Scope::ClubLocationsManage, $club);
         $this->locationService->delete($id, $club);
 
         return new JsonResponse(['ok' => true]);
