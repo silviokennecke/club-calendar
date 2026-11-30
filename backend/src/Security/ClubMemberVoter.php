@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Entity\CalendarMember;
 use App\Entity\Club;
-use App\Entity\ClubUser;
 use App\Entity\User;
-use App\Enum\ClubRole;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -31,20 +29,20 @@ class ClubMemberVoter extends Voter
     public const string CLUB_CALENDAR_ACCESS = 'CLUB_CALENDAR_ACCESS';
 
     private const array REQUIRED = [
-        self::CLUB_ANY_MEMBER => ClubRole::MEMBER,
-        self::CLUB_MEMBER => ClubRole::VIEWER,
-        self::CLUB_EDITOR => ClubRole::EDITOR,
-        self::CLUB_ADMIN => ClubRole::ADMIN,
-        self::CLUB_CALENDAR_ACCESS => ClubRole::VIEWER,
+        self::CLUB_ANY_MEMBER => null,
+        self::CLUB_MEMBER => Scope::ClubMembersRead,
+        self::CLUB_EDITOR => Scope::ClubLocationsManage,
+        self::CLUB_ADMIN => Scope::ClubPermissionsManage,
+        self::CLUB_CALENDAR_ACCESS => Scope::CalendarRead,
     ];
 
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private readonly ScopeChecker $scopes)
     {
     }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return isset(self::REQUIRED[$attribute]) && $subject instanceof Club;
+        return \array_key_exists($attribute, self::REQUIRED) && $subject instanceof Club;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -54,20 +52,13 @@ class ClubMemberVoter extends Voter
             return false;
         }
 
-        $clubUser = $this->em->getRepository(ClubUser::class)->findOneBy([
-            'club' => $subject,
-            'user' => $user,
-        ]);
-
-        if (null === $clubUser) {
-            return false;
-        }
-        if ($clubUser->getRole()->atLeast(self::REQUIRED[$attribute])) {
-            return true;
+        $effective = $this->scopes->effective($user, $subject);
+        $scope = self::REQUIRED[$attribute];
+        if (null === $scope) {
+            return $effective->isMember();
         }
 
-        return self::CLUB_CALENDAR_ACCESS === $attribute && (int) $this->em->createQuery(
-            'SELECT COUNT(m.id) FROM '.CalendarMember::class.' m JOIN m.calendar c WHERE m.user = :user AND c.club = :club',
-        )->setParameter('user', $user)->setParameter('club', $subject)->getSingleScalarResult() > 0;
+        // Transition mapping (see backend/AGENTS.md "Scope checker"); club-level scopes stand in for the old roles.
+        return self::CLUB_CALENDAR_ACCESS === $attribute ? $effective->hasAnyCalendar($scope) : $effective->hasClub($scope);
     }
 }

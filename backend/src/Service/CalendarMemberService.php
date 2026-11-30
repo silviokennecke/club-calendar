@@ -10,6 +10,7 @@ use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\User;
 use App\Enum\ClubRole;
+use App\Permission\ScopeChecker;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -19,6 +20,7 @@ readonly class CalendarMemberService
     public function __construct(
         private EntityManagerInterface $em,
         private Quota $quota,
+        private ScopeChecker $scopes,
     ) {
     }
 
@@ -104,6 +106,7 @@ readonly class CalendarMemberService
             ->setParameter('calendar', $calendar)
             ->setParameter('user', $userId)
             ->execute();
+        $this->scopes->reset();
     }
 
     /** A person who leaves or is removed from the club loses all calendar permissions of that club. */
@@ -113,6 +116,7 @@ readonly class CalendarMemberService
             ->setParameter('user', $user)
             ->setParameter('club', $club)
             ->execute();
+        $this->scopes->reset();
     }
 
     public function hasAccessInClub(Club $club, User $user): bool

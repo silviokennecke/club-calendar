@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
-use App\Entity\ClubUser;
 use App\Entity\User;
-use App\Enum\ClubRole;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -30,22 +28,18 @@ class CalendarMemberVoter extends Voter
     public const string CALENDAR_STAFF_EDITOR = 'CALENDAR_STAFF_EDITOR';
 
     private const array REQUIRED = [
-        self::CALENDAR_MEMBER => ClubRole::VIEWER,
-        self::CALENDAR_EDITOR => ClubRole::EDITOR,
-        self::CALENDAR_ADMIN => ClubRole::ADMIN,
-        self::CALENDAR_STAFF_EDITOR => ClubRole::EDITOR,
+        self::CALENDAR_MEMBER => Scope::CalendarRead,
+        self::CALENDAR_EDITOR => Scope::CalendarEventsWrite,
+        self::CALENDAR_STAFF_EDITOR => Scope::CalendarHolidaysManage,
     ];
 
-    /** Attributes a CalendarMember row grants. */
-    private const array GRANTED_BY_ROW = [self::CALENDAR_MEMBER, self::CALENDAR_EDITOR];
-
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private readonly ScopeChecker $scopes)
     {
     }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return isset(self::REQUIRED[$attribute]) && $subject instanceof Calendar;
+        return (isset(self::REQUIRED[$attribute]) || self::CALENDAR_ADMIN === $attribute) && $subject instanceof Calendar;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -55,22 +49,11 @@ class CalendarMemberVoter extends Voter
             return false;
         }
 
-        /** @var Calendar $calendar */
-        $calendar = $subject;
-
-        $clubUser = $this->em->getRepository(ClubUser::class)->findOneBy([
-            'club' => $calendar->getClub(),
-            'user' => $user,
-        ]);
-
-        if (null === $clubUser) {
-            return false;
-        }
-        if ($clubUser->getRole()->atLeast(self::REQUIRED[$attribute])) {
-            return true;
+        // Transition mapping (see backend/AGENTS.md "Scope checker"): admin = manage calendars (club level).
+        if (self::CALENDAR_ADMIN === $attribute) {
+            return $this->scopes->hasClubScope($user, $subject->getClub(), Scope::ClubCalendarsManage);
         }
 
-        return in_array($attribute, self::GRANTED_BY_ROW, true)
-            && null !== $this->em->getRepository(CalendarMember::class)->findOneBy(['calendar' => $calendar, 'user' => $user]);
+        return $this->scopes->hasCalendarScope($user, $subject, self::REQUIRED[$attribute]);
     }
 }
