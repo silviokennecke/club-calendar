@@ -11,6 +11,17 @@ enum SystemRole: string
     case Viewer = 'viewer';
     case Member = 'member';
 
+    /** Fixed id of the system role row (created by the migration and the test resetter). */
+    public function id(): string
+    {
+        return match ($this) {
+            self::Admin => '00000000-0000-7000-8000-000000000001',
+            self::Editor => '00000000-0000-7000-8000-000000000002',
+            self::Viewer => '00000000-0000-7000-8000-000000000003',
+            self::Member => '00000000-0000-7000-8000-000000000004',
+        };
+    }
+
     /** Only the system role Admin may delete the club (not a grantable scope). */
     public function canDeleteClub(): bool
     {

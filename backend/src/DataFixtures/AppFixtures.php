@@ -11,13 +11,21 @@ use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\User;
 use App\Enum\FeedVisibility;
+use App\Permission\SystemRoleSeeder;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(private readonly SystemRoleSeeder $systemRoles)
+    {
+    }
+
     public function load(ObjectManager $manager): void
     {
+        // The purger empties the role table before loading
+        $this->systemRoles->seed();
+
         $user = new User();
         $user->setName('Admin');
         $user->setEmail('admin@example.com');

@@ -35,6 +35,7 @@ use App\Entity\Property;
 use App\Entity\RefreshToken;
 use App\Entity\Resource;
 use App\Entity\ResourceFavorite;
+use App\Entity\Role;
 use App\Entity\SecurityEvent;
 use App\Entity\StepUpCode;
 use App\Entity\TargetGroup;
@@ -103,6 +104,7 @@ class UserDataExportService
         TargetGroup::class => 'exported:clubContent',
         Location::class => 'exported:clubContent',
         Resource::class => 'excluded:club configuration; the only user link is the audit stamp of the last editor (not exposed in the API)',
+        Role::class => 'excluded:club configuration without personal data; the only user link is the audit stamp of the last editor (not exposed in the API)',
         HolidayCalendar::class => 'exported:clubContent',
         HolidayEvent::class => 'exported:clubContent',
         PasswordReset::class => 'excluded:secret reset token',
