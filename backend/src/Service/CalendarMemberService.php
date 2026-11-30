@@ -10,6 +10,7 @@ use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\User;
 use App\Enum\ClubRole;
+use App\Permission\ClubRoleReader;
 use App\Permission\ScopeChecker;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,19 +31,19 @@ readonly class CalendarMemberService
     public function list(Calendar $calendar): array
     {
         $rows = $this->em->createQueryBuilder()
-            ->select('u.id AS userId', 'u.name AS name', 'u.email AS email', 'cu.role AS clubRole', 'm.createdAt AS createdAt')
+            ->select('u.id AS userId', 'u.name AS name', 'u.email AS email', 'm.createdAt AS createdAt')
             ->from(CalendarMember::class, 'm')
             ->join('m.user', 'u')
-            ->join(ClubUser::class, 'cu', 'WITH', 'cu.user = u AND cu.club = :club')
             ->where('m.calendar = :calendar')
             ->setParameter('calendar', $calendar)
-            ->setParameter('club', $calendar->getClub())
             ->orderBy('u.name', 'ASC')
             ->addOrderBy('u.id', 'ASC')
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(static fn (array $r) => self::item($r), $rows);
+        $roles = new ClubRoleReader($this->em->getConnection())->rolesInClub($calendar->getClub(), array_column($rows, 'userId'));
+
+        return array_map(static fn (array $r) => self::item($r + ['clubRole' => $roles[$r['userId']] ?? ClubRole::MEMBER]), $rows);
     }
 
     /**
@@ -74,7 +75,7 @@ readonly class CalendarMemberService
             return [
                 'item' => self::item([
                     'userId' => $user->getId(), 'name' => $user->getName(), 'email' => $user->getEmail(),
-                    'clubRole' => $cu->getRole(), 'createdAt' => $row->getCreatedAt(),
+                    'clubRole' => new ClubRoleReader($this->em->getConnection())->role($club, $user) ?? ClubRole::MEMBER, 'createdAt' => $row->getCreatedAt(),
                 ]),
                 'created' => $created,
             ];
@@ -129,7 +130,7 @@ readonly class CalendarMemberService
 
     public function role(Club $club, User $user): ?ClubRole
     {
-        return $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user])?->getRole();
+        return new ClubRoleReader($this->em->getConnection())->role($club, $user);
     }
 
     /** @return list<string> ids of the calendars of the club the user holds a permission for */

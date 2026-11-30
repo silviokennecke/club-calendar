@@ -8,13 +8,12 @@ use App\Entity\Calendar;
 use App\Entity\Club;
 use App\Entity\Resource;
 use App\Entity\User;
-use App\Enum\ClubRole;
 use Doctrine\DBAL\Connection;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Computes the effective scopes of a user in a club: union over the implicit Member role, assigned system and
- * custom roles and the legacy bridge (additive only). Cached per (user, club) until reset().
+ * custom roles (club_user_role) and the legacy calendar_member bridge (additive only). Cached per (user, club) until reset().
  */
 final class ScopeChecker implements ResetInterface
 {
@@ -67,12 +66,12 @@ final class ScopeChecker implements ResetInterface
 
     private function compute(string $userId, string $clubId): EffectiveScopes
     {
-        $legacyRole = $this->connection->fetchOne(
-            'SELECT role FROM club_user WHERE club_id = ? AND user_id = ?',
+        $isMember = false !== $this->connection->fetchOne(
+            'SELECT 1 FROM club_user WHERE club_id = ? AND user_id = ?',
             [$clubId, $userId],
         );
         $none = static fn (): array => [];
-        if (false === $legacyRole) {
+        if (!$isMember) {
             return new EffectiveScopes(false, [], [], [], [], [], $none, $none);
         }
 
@@ -90,10 +89,6 @@ final class ScopeChecker implements ResetInterface
         };
 
         $addSystem(SystemRole::Member);
-        $bridged = ClubRole::tryFrom((string) $legacyRole);
-        if (null !== $bridged && null !== ($system = LegacyAccessBridge::systemRole($bridged))) {
-            $addSystem($system);
-        }
 
         $rows = $this->connection->fetchAllAssociative(
             'SELECT r.club_id AS role_club, r.system_key, rs.scope, rs.entity_id

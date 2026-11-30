@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Club;
-use App\Entity\ClubUser;
 use App\Entity\Resource;
 use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Enum\ResourceVisibility;
 use App\Exception\ApiProblemException;
+use App\Permission\ClubRoleReader;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,7 +31,7 @@ readonly class ResourceCalendarService
 
     public function role(Club $club, User $user): ?ClubRole
     {
-        return $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user])?->getRole();
+        return new ClubRoleReader($this->em->getConnection())->role($club, $user);
     }
 
     /**

@@ -44,6 +44,7 @@ use App\Entity\User;
 use App\Entity\UserConsent;
 use App\Entity\UserTotp;
 use App\OAuth\RedirectUriPolicy;
+use App\Permission\ClubRoleSql;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Clock\ClockInterface;
 
@@ -203,7 +204,7 @@ class UserDataExportService
     private function memberships(string $uid): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT cu.club_id, c.name, cu.role, cu.last_calendar_id FROM club_user cu INNER JOIN club c ON c.id = cu.club_id
+            'SELECT cu.club_id, c.name, '.ClubRoleSql::expr('cu').' AS role, cu.last_calendar_id FROM club_user cu INNER JOIN club c ON c.id = cu.club_id
              WHERE cu.user_id = :u ORDER BY c.name, c.id',
             ['u' => $uid],
         );
@@ -235,7 +236,7 @@ class UserDataExportService
             "SELECT r.id AS resource_id, r.name, r.club_id, c.name AS club_name, f.created_at FROM resource_favorite f
              INNER JOIN resource r ON r.id = f.resource_id INNER JOIN club c ON c.id = r.club_id
              INNER JOIN club_user cu ON cu.club_id = r.club_id AND cu.user_id = f.user_id
-             WHERE f.user_id = :u AND (r.visibility = 'members' OR cu.role != 'member') ORDER BY c.name, r.name, f.id",
+             WHERE f.user_id = :u AND (r.visibility = 'members' OR (".ClubRoleSql::expr('cu').") != 'member') ORDER BY c.name, r.name, f.id",
             ['u' => $uid],
         );
 

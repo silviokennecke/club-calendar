@@ -6,6 +6,7 @@ namespace App\Doctrine;
 
 use App\Entity\CalendarFeedCalendar;
 use App\Entity\CalendarFeedTargetGroup;
+use App\Entity\ClubUserRole;
 use App\Entity\EventFeature;
 use App\Entity\EventProperty;
 use App\Entity\EventTargetGroup;
@@ -42,6 +43,7 @@ final class UpdateAuditListener
         CalendarFeedCalendar::class => 'getFeed',
         CalendarFeedTargetGroup::class => 'getFeed',
         FeedMember::class => 'getFeed',
+        ClubUserRole::class => 'getClubUser',
         MemberSubscriptionFeed::class => 'getSubscription',
         MemberSubscriptionTargetGroup::class => 'getSubscription',
     ];

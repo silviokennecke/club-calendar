@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Calendar;
-use App\Entity\ClubUser;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
+use App\Permission\ClubRoleReader;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -44,9 +44,8 @@ readonly class ResourceConflictService
         if (!$user instanceof User) {
             return true;
         }
-        $cu = $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $clubId, 'user' => $user]);
 
-        return null !== $cu && $cu->getRole()->atLeast(ClubRole::VIEWER);
+        return new ClubRoleReader($this->em->getConnection())->role($clubId, $user)?->atLeast(ClubRole::VIEWER) ?? false;
     }
 
     /**

@@ -147,7 +147,7 @@ class QuotaTest extends WebTestCase
         $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0');
         $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
         for ($i = 1; $i < $limit; ++$i) {
-            $conn->insert('club_user', ['club_id' => $club->getId(), 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'role' => 'member', 'updated_at' => $now]);
+            $conn->insert('club_user', ['club_id' => $club->getId(), 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'updated_at' => $now]);
         }
         $conn->executeStatement('SET FOREIGN_KEY_CHECKS=1');
         self::$em->persist(new ClubInvitation($club, $owner, 'extra@example.com', str_repeat('a', 64), new \DateTimeImmutable()));

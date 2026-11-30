@@ -11,6 +11,8 @@ use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Enum\FeedSignup;
 use App\Exception\ApiProblemException;
+use App\Permission\ClubRoleReader;
+use App\Permission\ClubRoleSql;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -34,6 +36,7 @@ readonly class ClubService
         private readonly MemberSubscriptionService $subscriptions,
         private readonly ResourceFavoriteService $resourceFavorites,
         private readonly CalendarMemberService $calendarMembers,
+        private readonly ClubRoleReader $roleReader,
     ) {
     }
 
@@ -43,24 +46,25 @@ readonly class ClubService
     public function listClubs(User $user, bool $staffOnly = false): array
     {
         $qb = $this->em->createQueryBuilder()
-            ->select('c', 'cal.id AS lastCalendarId', 'cu.role AS role')
+            ->select('c', 'cal.id AS lastCalendarId')
             ->from(Club::class, 'c')
             ->join(ClubUser::class, 'cu', 'ON', 'cu.club = c')
             // The remembered calendar counts only while it exists and still belongs to this club.
             ->leftJoin(Calendar::class, 'cal', 'ON', 'cal.id = cu.lastCalendarId AND cal.club = c')
             ->where('cu.user = :user')
             ->setParameter('user', $user);
-        if ($staffOnly) {
-            $qb->andWhere('cu.role != :memberRole')->setParameter('memberRole', ClubRole::MEMBER);
-        }
-        /** @var list<array{0: Club, lastCalendarId: ?string, role: ClubRole}> $rows */
+        /** @var list<array{0: Club, lastCalendarId: ?string}> $rows */
         $rows = $qb->getQuery()->getResult();
+        $allRoles = $this->roleReader->rolesOfUser($user);
+        if ($staffOnly) {
+            $rows = array_values(array_filter($rows, fn (array $row) => ClubRole::MEMBER !== ($allRoles[$row[0]->getId()] ?? ClubRole::MEMBER)));
+        }
         $clubs = array_map(fn (array $row) => $row[0], $rows);
         $lastCalendars = [];
         $roles = [];
         foreach ($rows as $row) {
             $lastCalendars[$row[0]->getId()] = $row['lastCalendarId'];
-            $roles[$row[0]->getId()] = $row['role'];
+            $roles[$row[0]->getId()] = $allRoles[$row[0]->getId()] ?? ClubRole::MEMBER;
         }
 
         $ids = array_map(fn (Club $c) => $c->getId(), $clubs);
@@ -141,8 +145,8 @@ readonly class ClubService
     public function getClub(Club $club, User $viewer): array
     {
         $id = $club->getId();
-        $membership = $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $viewer]);
-        if (ClubRole::MEMBER === $membership?->getRole()) {
+        $role = $this->roleReader->role($club, $viewer);
+        if (ClubRole::MEMBER === $role) {
             return $this->serializeClub($club) + [
                 'role' => ClubRole::MEMBER->value,
                 'calendars' => $this->calendarMembers->calendarsByClub($viewer, [$id])[$id] ?? [],
@@ -152,7 +156,7 @@ readonly class ClubService
 
         return $this->serializeClub($club) + [
             'feedSignup' => $club->getFeedSignup()->value,
-            'role' => $membership?->getRole()->value,
+            'role' => $role?->value,
             'calendarCount' => $cals['active'],
             'archivedCalendarCount' => $cals['archived'],
             'memberCount' => $this->counts->membersByClub([$id])[$id] ?? 0,
@@ -198,34 +202,32 @@ readonly class ClubService
      */
     public function listMembers(Club $club, int $page = 1, int $perPage = self::MEMBERS_DEFAULT_PER_PAGE, ?string $search = null, ?ClubRole $role = null): array
     {
-        $qb = $this->em->createQueryBuilder()
-            ->from(ClubUser::class, 'cu')
-            ->join('cu.user', 'u')
-            ->where('cu.club = :club')
-            ->setParameter('club', $club);
+        $conn = $this->em->getConnection();
+        $roleExpr = ClubRoleSql::expr('cu');
+        $where = 'cu.club_id = :club';
+        $params = ['club' => $club->getId()];
         if (null !== $role) {
-            $qb->andWhere('cu.role = :role')->setParameter('role', $role);
+            $where .= ' AND ('.$roleExpr.') = :role';
+            $params['role'] = $role->value;
         }
         if (null !== $search && '' !== $search) {
-            $qb->andWhere('(LOWER(u.name) LIKE :q OR LOWER(u.email) LIKE :q)')
-                ->setParameter('q', '%'.addcslashes(mb_strtolower($search), '%_\\').'%');
+            $where .= ' AND (LOWER(u.name) LIKE :q OR LOWER(u.email) LIKE :q)';
+            $params['q'] = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
         }
+        $from = 'FROM club_user cu JOIN user u ON u.id = cu.user_id WHERE '.$where;
 
-        $total = (int) (clone $qb)->select('COUNT(u.id)')->getQuery()->getSingleScalarResult();
-        $rows = $qb->select('u.id AS id', 'u.name AS name', 'u.email AS email', 'cu.role AS role')
-            ->orderBy('u.name', 'ASC')
-            ->addOrderBy('u.id', 'ASC')
-            ->setFirstResult(($page - 1) * $perPage)
-            ->setMaxResults($perPage)
-            ->getQuery()
-            ->getArrayResult();
+        $total = (int) $conn->fetchOne('SELECT COUNT(*) '.$from, $params);
+        $rows = $conn->fetchAllAssociative(
+            'SELECT u.id AS id, u.name AS name, u.email AS email, '.$roleExpr.' AS role '.$from.' ORDER BY u.name ASC, u.id ASC LIMIT '.(int) $perPage.' OFFSET '.(int) (($page - 1) * $perPage),
+            $params,
+        );
 
         return [
             'items' => array_map(static fn (array $r) => [
                 'id' => $r['id'],
                 'name' => $r['name'],
                 'email' => $r['email'],
-                'role' => $r['role'] instanceof ClubRole ? $r['role']->value : (string) $r['role'],
+                'role' => (string) $r['role'],
             ], $rows),
             'total' => $total,
         ];
@@ -250,7 +252,7 @@ readonly class ClubService
             if ($this->countMembers($club) <= 1) {
                 throw new ApiProblemException(422, 'The last member cannot be removed from a club', self::LAST_MEMBER_CODE);
             }
-            if (ClubRole::ADMIN === $cu->getRole() && $this->countAdmins($club) <= 1) {
+            if (ClubRole::ADMIN === $this->roleReader->role($club, $memberId) && $this->countAdmins($club) <= 1) {
                 throw new ApiProblemException(422, 'The last admin cannot be removed from a club', self::LAST_ADMIN_CODE);
             }
             $this->feedMembers->removeAllOfUserInClub($club, $cu->getUser());
@@ -273,7 +275,7 @@ readonly class ClubService
             $this->em->lock($club, LockMode::PESSIMISTIC_WRITE);
             $this->assertAdmin($club, $actor);
             $cu = $this->findMembership($club, $memberId);
-            if (ClubRole::ADMIN === $cu->getRole() && ClubRole::ADMIN !== $role && $this->countAdmins($club) <= 1) {
+            if (ClubRole::ADMIN === $this->roleReader->role($club, $memberId) && ClubRole::ADMIN !== $role && $this->countAdmins($club) <= 1) {
                 throw new ApiProblemException(422, 'The last admin cannot be demoted', self::LAST_ADMIN_CODE);
             }
             $cu->setRole($role);
@@ -283,7 +285,7 @@ readonly class ClubService
                 'id' => $cu->getUser()->getId(),
                 'name' => $cu->getUser()->getName(),
                 'email' => $cu->getUser()->getEmail(),
-                'role' => $cu->getRole()->value,
+                'role' => $role->value,
             ];
         });
     }
@@ -295,8 +297,7 @@ readonly class ClubService
         if (null === $cu) {
             throw new ApiProblemException(403, 'Not a member of this club', self::FORBIDDEN_CODE);
         }
-        $this->em->refresh($cu);
-        if (ClubRole::ADMIN !== $cu->getRole()) {
+        if (ClubRole::ADMIN !== $this->roleReader->role($club, $actor)) {
             throw new ApiProblemException(403, 'Only club admins can do this', self::FORBIDDEN_CODE);
         }
     }
@@ -336,8 +337,7 @@ readonly class ClubService
             }
         }
         foreach ($clubs as $club) {
-            $own = $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user]);
-            if (ClubRole::ADMIN === $own?->getRole() && $this->countAdmins($club) <= 1) {
+            if (ClubRole::ADMIN === $this->roleReader->role($club, $user) && $this->countAdmins($club) <= 1) {
                 throw new ApiProblemException(422, 'You are the last admin of a club; promote another member or delete the club first', self::LAST_ADMIN_OF_CLUB_CODE);
             }
         }
@@ -352,10 +352,7 @@ readonly class ClubService
 
     private function countAdmins(Club $club): int
     {
-        return (int) $this->em->createQuery('SELECT COUNT(cu.user) FROM '.ClubUser::class.' cu WHERE cu.club = :club AND cu.role = :admin')
-            ->setParameter('club', $club)
-            ->setParameter('admin', ClubRole::ADMIN)
-            ->getSingleScalarResult();
+        return $this->roleReader->countAdmins($club);
     }
 
     private function serializeClub(Club $club): array

@@ -6,11 +6,11 @@ namespace App\Service;
 
 use App\Entity\CalendarFeed;
 use App\Entity\Club;
-use App\Entity\ClubUser;
 use App\Entity\FeedMember;
 use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Enum\FeedVisibility;
+use App\Permission\ClubRoleReader;
 use App\Permission\Scope;
 use App\Permission\ScopeChecker;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,7 +32,7 @@ readonly class FeedAccessPolicy
 
     public function role(User $user, Club $club): ?ClubRole
     {
-        return $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user])?->getRole();
+        return new ClubRoleReader($this->em->getConnection())->role($club, $user);
     }
 
     public function canAccess(User $user, CalendarFeed $feed): bool

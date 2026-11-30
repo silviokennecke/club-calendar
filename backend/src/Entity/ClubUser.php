@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\ClubRole;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Index(name: 'idx_club_user_club_role', columns: ['club_id', 'role'])]
 class ClubUser implements UpdateAudited
 {
     use Trait\HasUpdateAudit;
@@ -31,11 +32,25 @@ class ClubUser implements UpdateAudited
     private ?string $lastCalendarId = null;
 
     /**
-     * The member's role. The property default only keeps fixtures and tests working (they expect full rights);
-     * every production path (club creation, accepting an invitation) sets it explicitly.
+     * Role assignments (club_user_role): the only stored source of the member's system role. Member is implicit.
+     *
+     * @var Collection<int, ClubUserRole>
      */
-    #[ORM\Column(length: 10, enumType: ClubRole::class)]
-    private ClubRole $role = ClubRole::ADMIN;
+    #[ORM\OneToMany(targetEntity: ClubUserRole::class, mappedBy: 'clubUser', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $roleAssignments;
+
+    /**
+     * System role requested by setRole() and not yet written; ClubUserRoleListener turns it into the
+     * club_user_role row on flush. The constructor default only keeps fixtures and tests working (full rights);
+     * every production path sets the role explicitly.
+     */
+    private ?ClubRole $pendingRole = null;
+
+    public function __construct()
+    {
+        $this->roleAssignments = new ArrayCollection();
+        $this->pendingRole = ClubRole::ADMIN;
+    }
 
     public function getClub(): Club
     {
@@ -73,15 +88,42 @@ class ClubUser implements UpdateAudited
         return $this;
     }
 
+    /** Highest system role (Member when there is no system role row). */
     public function getRole(): ClubRole
     {
-        return $this->role;
+        if (null !== $this->pendingRole) {
+            return $this->pendingRole;
+        }
+        $best = ClubRole::MEMBER;
+        foreach ($this->roleAssignments as $assignment) {
+            $role = $assignment->getRole()->getSystemKey()?->clubRole();
+            if (null !== $role && $role->level() > $best->level()) {
+                $best = $role;
+            }
+        }
+
+        return $best;
     }
 
+    /** Replaces the system role only; other assigned roles stay. Written on the next flush. */
     public function setRole(ClubRole $role): static
     {
-        $this->role = $role;
+        $this->pendingRole = $role;
 
         return $this;
+    }
+
+    public function takePendingRole(): ?ClubRole
+    {
+        $role = $this->pendingRole;
+        $this->pendingRole = null;
+
+        return $role;
+    }
+
+    /** @return Collection<int, ClubUserRole> */
+    public function getRoleAssignments(): Collection
+    {
+        return $this->roleAssignments;
     }
 }

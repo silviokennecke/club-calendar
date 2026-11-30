@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Derives the role model from the legacy data (club_user.role, calendar_member, resource.visibility).
+ * Derives the role model from the legacy data (club_user.role while it exists, calendar_member, resource.visibility).
  * Idempotent; plain SQL so the migration can run it without entities.
  */
 class RoleBackfill
@@ -39,8 +39,12 @@ class RoleBackfill
         $this->backfillResourceVisibility();
     }
 
-    private function backfillClubRoles(): void
+    /** Assigns the admin/editor/viewer rows for members that lack them; a no-op once club_user.role is gone. */
+    public function backfillClubRoles(): void
     {
+        if (!$this->connection->createSchemaManager()->introspectTable('club_user')->hasColumn('role')) {
+            return;
+        }
         foreach ([SystemRole::Admin, SystemRole::Editor, SystemRole::Viewer] as $role) {
             $rows = $this->connection->fetchAllAssociative(
                 'SELECT cu.club_id, cu.user_id FROM club_user cu

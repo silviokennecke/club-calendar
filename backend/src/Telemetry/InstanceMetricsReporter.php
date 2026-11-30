@@ -7,6 +7,7 @@ namespace App\Telemetry;
 use App\Enum\ClubRole;
 use App\Enum\FeedVisibility;
 use App\Enum\ResourceVisibility;
+use App\Permission\ClubRoleSql;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 
@@ -96,7 +97,7 @@ class InstanceMetricsReporter
             ->record($this->scalar('SELECT COUNT(*) FROM calendar_member'));
 
         $gauge = $t->gauge('club_calendar.memberships', '{member}', 'Club memberships per role');
-        foreach ($this->grouped('SELECT role AS k, COUNT(*) AS n FROM club_user GROUP BY role', ClubRole::values()) as $k => $n) {
+        foreach ($this->grouped('SELECT '.ClubRoleSql::expr('cu').' AS k, COUNT(*) AS n FROM club_user cu GROUP BY k', ClubRole::values()) as $k => $n) {
             $gauge->record($n, ['role' => (string) $k]);
         }
     }
@@ -105,7 +106,7 @@ class InstanceMetricsReporter
     {
         $clubIds = $this->connection->fetchFirstColumn('SELECT id FROM club');
         $perRole = array_fill_keys($clubIds, array_fill_keys(ClubRole::values(), 0));
-        foreach ($this->connection->fetchAllAssociative('SELECT club_id, role, COUNT(*) AS n FROM club_user GROUP BY club_id, role') as $r) {
+        foreach ($this->connection->fetchAllAssociative('SELECT cu.club_id, '.ClubRoleSql::expr('cu').' AS role, COUNT(*) AS n FROM club_user cu GROUP BY cu.club_id, role') as $r) {
             if (isset($perRole[$r['club_id']][$r['role']])) {
                 $perRole[$r['club_id']][$r['role']] = (int) $r['n'];
             }

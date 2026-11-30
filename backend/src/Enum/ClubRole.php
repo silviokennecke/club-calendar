@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
+use App\Permission\SystemRole;
+
 /**
  * Role of a member within a club (security audit: roles / last admin). Each role includes the rights of the
  * ones below it: MEMBER only belongs to the club (sees it in the list, may leave; everything else is staff-only and
@@ -27,6 +29,16 @@ enum ClubRole: string
             self::VIEWER => 1,
             self::EDITOR => 2,
             self::ADMIN => 3,
+        };
+    }
+
+    public function systemRole(): SystemRole
+    {
+        return match ($this) {
+            self::MEMBER => SystemRole::Member,
+            self::VIEWER => SystemRole::Viewer,
+            self::EDITOR => SystemRole::Editor,
+            self::ADMIN => SystemRole::Admin,
         };
     }
 

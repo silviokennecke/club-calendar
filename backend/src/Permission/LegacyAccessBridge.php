@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Permission;
 
-use App\Enum\ClubRole;
-
 /**
- * Maps the legacy rights (club_user.role, calendar_member rows) onto scopes until the role model is the only
+ * Maps the legacy rights (calendar_member rows) onto scopes until the role model is the only
  * source. Will be removed in AP10.
  */
 final class LegacyAccessBridge
@@ -22,17 +20,6 @@ final class LegacyAccessBridge
         Scope::CalendarPropertiesManage,
         Scope::CalendarFeaturesManage,
     ];
-
-    /** Member is implicit, so it maps to null. */
-    public static function systemRole(ClubRole $role): ?SystemRole
-    {
-        return match ($role) {
-            ClubRole::ADMIN => SystemRole::Admin,
-            ClubRole::EDITOR => SystemRole::Editor,
-            ClubRole::VIEWER => SystemRole::Viewer,
-            ClubRole::MEMBER => null,
-        };
-    }
 
     /** @return list<Scope> granted on the one calendar of a calendar_member row */
     public static function calendarScopes(): array

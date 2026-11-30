@@ -305,12 +305,12 @@ class ScopeCheckerTest extends KernelTestCase
     {
         $user = $this->member();
         $this->assertFalse($this->has($user, Scope::ClubLocationsManage));
-        $this->conn->executeStatement('UPDATE club_user SET role = ? WHERE user_id = ?', ['editor', $user->getId()]);
+        $this->conn->executeStatement('INSERT INTO club_user_role (id, club_id, user_id, role_id) VALUES (UUID(), ?, ?, ?)', [$this->club->getId(), $user->getId(), SystemRole::Editor->id()]);
         $this->assertFalse($this->has($user, Scope::ClubLocationsManage), 'cached');
         $this->checker->invalidate($user->getId(), $this->club->getId());
         $this->assertTrue($this->has($user, Scope::ClubLocationsManage));
 
-        $this->conn->executeStatement('UPDATE club_user SET role = ? WHERE user_id = ?', ['member', $user->getId()]);
+        $this->conn->executeStatement('DELETE FROM club_user_role WHERE user_id = ?', [$user->getId()]);
         $this->checker->reset();
         $this->assertFalse($this->has($user, Scope::ClubLocationsManage));
     }

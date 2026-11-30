@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Permission;
 
+use App\Enum\ClubRole;
+
 enum SystemRole: string
 {
     case Admin = 'admin';
@@ -19,6 +21,16 @@ enum SystemRole: string
             self::Editor => '00000000-0000-7000-8000-000000000002',
             self::Viewer => '00000000-0000-7000-8000-000000000003',
             self::Member => '00000000-0000-7000-8000-000000000004',
+        };
+    }
+
+    public function clubRole(): ClubRole
+    {
+        return match ($this) {
+            self::Admin => ClubRole::ADMIN,
+            self::Editor => ClubRole::EDITOR,
+            self::Viewer => ClubRole::VIEWER,
+            self::Member => ClubRole::MEMBER,
         };
     }
 

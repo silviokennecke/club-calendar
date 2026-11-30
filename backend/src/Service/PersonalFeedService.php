@@ -51,7 +51,7 @@ class PersonalFeedService
     public function prepareIcs(string $subscriptionId, mixed $secret): PersonalIcsPlan
     {
         $row = $this->subscriptionRow('s.id = :id', ['id' => $subscriptionId]);
-        if (null === $row || !is_string($secret) || '' === $secret || !hash_equals($row['secret'], $secret) || null === $row['role']) {
+        if (null === $row || !is_string($secret) || '' === $secret || !hash_equals($row['secret'], $secret) || null === $row['member_id']) {
             throw new NotFoundHttpException('Subscription not found');
         }
         // Whatever the answer, a personal address is never indexable (the listener sends noindex without the attribute)
@@ -108,7 +108,7 @@ class PersonalFeedService
     public function forMember(User $user, Club $club): PersonalSelection
     {
         $row = $this->subscriptionRow('s.user_id = :user AND s.club_id = :club', ['user' => $user->getId(), 'club' => $club->getId()]);
-        if (null === $row || null === $row['role']) {
+        if (null === $row || null === $row['member_id']) {
             return new PersonalSelection(null, $club->getId(), $club->getName(), $club->getTimezone(), [], [], []);
         }
 
@@ -240,12 +240,12 @@ class PersonalFeedService
     /**
      * @param array<string, scalar> $params
      *
-     * @return array{id: string, secret: string, updated_at: string, user_id: string, club_id: string, club_name: string, timezone: string, role: ?string}|null
+     * @return array{id: string, secret: string, updated_at: string, user_id: string, club_id: string, club_name: string, timezone: string, member_id: ?string}|null
      */
     private function subscriptionRow(string $condition, array $params): ?array
     {
         $row = $this->em->getConnection()->fetchAssociative(
-            'SELECT s.id, s.secret, s.updated_at, s.user_id, s.club_id, c.name AS club_name, c.timezone, cu.role
+            'SELECT s.id, s.secret, s.updated_at, s.user_id, s.club_id, c.name AS club_name, c.timezone, cu.user_id AS member_id
              FROM member_subscription s
              JOIN club c ON c.id = s.club_id
              LEFT JOIN club_user cu ON cu.club_id = s.club_id AND cu.user_id = s.user_id

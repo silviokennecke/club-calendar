@@ -84,7 +84,7 @@ class FeedSignupTest extends WebTestCase
 
     private function role(User $user): ?ClubRole
     {
-        $role = self::$em->getConnection()->fetchOne('SELECT role FROM club_user WHERE club_id = ? AND user_id = ?', [$this->club->getId(), $user->getId()]);
+        $role = self::$em->getConnection()->fetchOne('SELECT '.\App\Permission\ClubRoleSql::expr('cu').' FROM club_user cu WHERE cu.club_id = ? AND cu.user_id = ?', [$this->club->getId(), $user->getId()]);
 
         return false === $role ? null : ClubRole::from($role);
     }
@@ -258,7 +258,7 @@ class FeedSignupTest extends WebTestCase
         $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0');
         $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
         for ($i = 1; $i < Quota::LIMITS[Quota::MEMBERS_PER_CLUB]; ++$i) {
-            $conn->insert('club_user', ['club_id' => $this->club->getId(), 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'role' => 'member', 'updated_at' => $now]);
+            $conn->insert('club_user', ['club_id' => $this->club->getId(), 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'updated_at' => $now]);
         }
         $conn->executeStatement('SET FOREIGN_KEY_CHECKS=1');
         $user = $this->user('late@example.com');
