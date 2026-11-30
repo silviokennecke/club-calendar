@@ -119,6 +119,27 @@ readonly class EventSeriesService
         ];
     }
 
+    /** Whether `POST …/events/series` creates published events (needs `calendar.events.publish`). */
+    public static function createsPublished(array $data): bool
+    {
+        $event = is_array($data['event'] ?? null) ? $data['event'] : [];
+
+        return false === (array_key_exists('isDraft', $data) ? $data['isDraft'] : ($event['isDraft'] ?? true));
+    }
+
+    /** Whether a rule change touches published events (deletes one or copies a published prototype). */
+    public function updateNeedsPublish(Calendar $calendar, string $id, array $data): bool
+    {
+        $plan = $this->planUpdate($calendar, $this->findSeries($calendar, $id), $data);
+        foreach ($plan['delete'] as $row) {
+            if (!$row['isDraft']) {
+                return true;
+            }
+        }
+
+        return [] !== $plan['create'] && false === $this->em->find(Event::class, $plan['prototype'])?->isDraft();
+    }
+
     /** `GET …/event-series/{id}`: rule, template and `eventCount`; a series of another calendar is 404. */
     public function get(Calendar $calendar, string $id): array
     {

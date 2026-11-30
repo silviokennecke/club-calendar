@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.15'
+  version: '1.16'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -194,6 +194,13 @@ info:
     - `PATCH …/events/{id}` with `scope: "this"` (default) changes only that event (it stays in the series);
       `scope: "all"` applies the sent fields to every event of the series, except `date`, `dateEnd`,
       `eventTemplateId` and `externalUid` (each event keeps its own day).
+    - Event scopes (403 `forbidden` without): writing needs `calendar.events.write`; anything that creates, changes,
+      deletes, publishes or unpublishes a **published** event needs `calendar.events.publish` as well, also creating
+      with `isDraft: false` (single, `from-template`, series, import entries), `PATCH`/`DELETE` of a published event
+      or with `scope: all` over a series that has published events, bulk `publish`/`draft` and bulk `delete`/`assign`
+      with a published event in the selection (all or nothing), and a series rule change that touches published
+      events. Drafts that stay drafts only need `write`. Import with new places (`locations`) needs
+      `club.locations.manage`. The default roles Editor and Admin hold both event scopes.
     - `DELETE …/events/{id}?scope=this|all`: one event, or the whole series with its events. A series without
       events is removed automatically (also after bulk deletes).
     - Changing the rule later (`PATCH …/event-series/{seriesId}`) only touches **future** events (date ≥ today
@@ -2827,7 +2834,9 @@ paths:
         1830 days (about five years) a 400 on `to`. At most `limit` (default and maximum 5000) events are returned
         per request; page with `offset`. The body stays a plain list, the number of all matches is in the
         `X-Total-Count` header. Without `from`/`to` the first 5000 events are returned. Draft events (`isDraft`) are
-        returned (and counted) only to editors and admins; for viewers they are left out everywhere, search included.
+        returned (and counted) only with the scope `calendar.drafts.read` (editors, admins, custom roles with it); for
+        everyone else they are left out everywhere, search included (`GET …/events/{id}` of a draft is a 404, the ICS
+        and PDF export ignore `includeDrafts`).
       operationId: listEvents
       parameters:
         - { name: from, in: query, schema: { type: string, format: date } }

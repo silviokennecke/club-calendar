@@ -250,9 +250,12 @@ readonly class EventService
         return $input;
     }
 
-    public function getEvent(string $id, Calendar $calendar): array
+    public function getEvent(string $id, Calendar $calendar, bool $includeDrafts = true): array
     {
         $event = $this->findEvent($id, $calendar);
+        if (!$includeDrafts && $event->isDraft()) {
+            throw new NotFoundHttpException('Event not found');
+        }
         $series = $event->getSeries();
 
         return $this->serializeEvent($event) + [
@@ -378,6 +381,74 @@ readonly class EventService
             }
             $this->removeEmptySeries($calendar);
         });
+    }
+
+    /**
+     * Whether PATCH needs `calendar.events.publish`: the event is published, the request publishes it, or `scope: all`
+     * reaches published events of its series. Draft edits that stay drafts only need `calendar.events.write`.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function updateNeedsPublish(string $id, Calendar $calendar, array $data): bool
+    {
+        $event = $this->findEvent($id, $calendar);
+        if (!$event->isDraft() || false === ($data['isDraft'] ?? null)) {
+            return true;
+        }
+
+        return 'all' === $this->scope($data['scope'] ?? null) && $this->seriesHasPublished($event->getSeries(), $calendar);
+    }
+
+    /** Whether DELETE needs `calendar.events.publish` (the event, or with `scope: all` any event of its series, is published). */
+    public function deleteNeedsPublish(string $id, Calendar $calendar, mixed $scope = null): bool
+    {
+        $event = $this->findEvent($id, $calendar);
+
+        return !$event->isDraft() || ('all' === $this->scope($scope) && $this->seriesHasPublished($event->getSeries(), $calendar));
+    }
+
+    /**
+     * Whether a bulk request needs `calendar.events.publish`: publish/draft always, delete and assign once a
+     * selected event is published. Malformed input is left to bulk() to reject.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function bulkNeedsPublish(Calendar $calendar, array $data): bool
+    {
+        $action = $data['action'] ?? null;
+        if ('publish' === $action || 'draft' === $action) {
+            return true;
+        }
+        $raw = $data['ids'] ?? null;
+        if (!in_array($action, self::BULK_ACTIONS, true) || !is_array($raw)) {
+            return false;
+        }
+        $ids = array_values(array_unique(array_map(fn ($id) => strtolower($id), array_filter($raw, fn ($id) => is_string($id) && '' !== $id && strlen($id) <= 36))));
+
+        return [] !== $ids && (int) $this->em->createQueryBuilder()
+            ->select('COUNT(e.id)')
+            ->from(Event::class, 'e')
+            ->where('e.calendar = :calendar')
+            ->andWhere('e.id IN (:ids)')
+            ->andWhere('e.isDraft = false')
+            ->setParameter('calendar', $calendar)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
+    }
+
+    private function seriesHasPublished(?EventSeries $series, Calendar $calendar): bool
+    {
+        return null !== $series && (int) $this->em->createQueryBuilder()
+            ->select('COUNT(e.id)')
+            ->from(Event::class, 'e')
+            ->where('e.series = :series')
+            ->andWhere('e.calendar = :calendar')
+            ->andWhere('e.isDraft = false')
+            ->setParameter('series', $series->getId())
+            ->setParameter('calendar', $calendar)
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
     }
 
     private function scope(mixed $scope): string

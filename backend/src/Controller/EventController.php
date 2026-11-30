@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Calendar;
-use App\Exception\ApiProblemException;
 use App\Pdf\PdfExportService;
 use App\Pdf\PdfHolidaySelection;
 use App\Pdf\PdfOptions;
+use App\Permission\Scope;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\AuthRateLimiter;
 use App\Security\CalendarMemberVoter;
@@ -51,7 +51,7 @@ class EventController extends AbstractApiController
     #[IsGranted(CalendarMemberVoter::CALENDAR_MEMBER, subject: 'calendar')]
     public function exportIcs(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): Response
     {
-        $query = $request->query->all();
+        $query = $this->withoutDraftsUnlessAllowed($calendar, $request->query->all());
         $pieces = $this->exportService->export(
             $calendar,
             $query['from'] ?? null,
@@ -80,7 +80,7 @@ class EventController extends AbstractApiController
         $user = $this->userResolver->resolve();
         $this->rateLimiter->assertPdfExportAllowed($request, $user->getId());
 
-        $query = $request->query->all();
+        $query = $this->withoutDraftsUnlessAllowed($calendar, $request->query->all());
         $filter = $this->exportService->filter(
             $calendar,
             $query['from'] ?? null,
@@ -117,7 +117,7 @@ class EventController extends AbstractApiController
      * Events of the calendar, sorted. `from`/`to` (YYYY-MM-DD, overlap, at most EventService::LIST_MAX_RANGE_DAYS
      * apart), `targetGroupIds` (comma-separated), `limit` (1..LIST_MAX_LIMIT, default LIST_MAX_LIMIT) and `offset`.
      * Body: plain list; `X-Total-Count`: number of all matches.
-     * Drafts are only returned to editors and admins; viewers never see them.
+     * Drafts are only returned with `calendar.drafts.read`.
      */
     #[Route('', methods: ['GET'])]
     #[IsGranted(CalendarMemberVoter::CALENDAR_MEMBER, subject: 'calendar')]
@@ -127,7 +127,7 @@ class EventController extends AbstractApiController
         if (is_array($query['targetGroupIds'] ?? null)) {
             throw Input::invalid('targetGroupIds', 'targetGroupIds must be a comma-separated string');
         }
-        $page = $this->eventService->listFromQuery($calendar, $query, $this->isGranted(CalendarMemberVoter::CALENDAR_EDITOR, $calendar));
+        $page = $this->eventService->listFromQuery($calendar, $query, $this->hasScope(Scope::CalendarDraftsRead, $calendar));
 
         // The body stays a plain list; the total of all matches (before limit/offset) is in a header
         return new JsonResponse($page['items'], 200, ['X-Total-Count' => (string) $page['total']]);
@@ -146,11 +146,16 @@ class EventController extends AbstractApiController
             throw Input::invalid('dates', 'dates is required (list of YYYY-MM-DD)');
         }
 
+        $overrides = (array) ($data['overrides'] ?? []);
+        if (false === ($overrides['isDraft'] ?? null)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
+
         $events = $this->eventService->createSeriesFromTemplate(
             $calendar,
             (string) $data['templateId'],
             (array) $data['dates'],
-            (array) ($data['overrides'] ?? []),
+            $overrides,
         );
 
         return new JsonResponse($events, Response::HTTP_CREATED);
@@ -177,7 +182,12 @@ class EventController extends AbstractApiController
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function createSeries(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
-        return new JsonResponse($this->seriesService->create($calendar, $this->decodeJson($request)), Response::HTTP_CREATED);
+        $data = $this->decodeJson($request);
+        if (EventSeriesService::createsPublished($data)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
+
+        return new JsonResponse($this->seriesService->create($calendar, $data), Response::HTTP_CREATED);
     }
 
     /**
@@ -202,9 +212,15 @@ class EventController extends AbstractApiController
     public function import(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
         $data = $this->decodeJson($request);
-        // new places are club-scoped writes: staff editors only (a calendar member may only reference existing ones)
-        if (!empty($data['locations']) && !$this->isGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, $calendar)) {
-            throw new ApiProblemException(Response::HTTP_FORBIDDEN, 'Editor role required to create locations', 'forbidden');
+        // new places are club-scoped writes (a calendar member may only reference existing ones)
+        if (!empty($data['locations'])) {
+            $this->requireScope(Scope::ClubLocationsManage, $calendar->getClub());
+        }
+        foreach (is_array($data['events'] ?? null) ? $data['events'] : [] as $entry) {
+            if (is_array($entry) && false === ($entry['isDraft'] ?? null)) {
+                $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+                break;
+            }
         }
 
         return new JsonResponse($this->importService->import($calendar, $data), Response::HTTP_CREATED);
@@ -221,7 +237,12 @@ class EventController extends AbstractApiController
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function bulk(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
-        return new JsonResponse($this->eventService->bulk($calendar, $this->decodeJson($request)));
+        $data = $this->decodeJson($request);
+        if ($this->eventService->bulkNeedsPublish($calendar, $data)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
+
+        return new JsonResponse($this->eventService->bulk($calendar, $data));
     }
 
     #[Route('/conflicts', methods: ['POST'])]
@@ -240,6 +261,9 @@ class EventController extends AbstractApiController
     public function create(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
         $data = $this->decodeJson($request);
+        if (false === ($data['isDraft'] ?? null)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
 
         return new JsonResponse($this->eventService->createEvent($calendar, $data), Response::HTTP_CREATED);
     }
@@ -248,7 +272,7 @@ class EventController extends AbstractApiController
     #[IsGranted(CalendarMemberVoter::CALENDAR_MEMBER, subject: 'calendar')]
     public function getOne(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $id): JsonResponse
     {
-        return new JsonResponse($this->eventService->getEvent($id, $calendar));
+        return new JsonResponse($this->eventService->getEvent($id, $calendar, $this->hasScope(Scope::CalendarDraftsRead, $calendar)));
     }
 
     /** Body may carry `scope: "this" | "all"` (series events, default `this`, see EventService::updateEvent). */
@@ -258,6 +282,9 @@ class EventController extends AbstractApiController
     public function update(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $id, Request $request): JsonResponse
     {
         $data = $this->decodeJson($request);
+        if ($this->eventService->updateNeedsPublish($id, $calendar, $data)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
 
         return new JsonResponse($this->eventService->updateEvent($id, $calendar, $data));
     }
@@ -268,8 +295,22 @@ class EventController extends AbstractApiController
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function delete(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $id, Request $request): JsonResponse
     {
-        $this->eventService->deleteEvent($id, $calendar, $request->query->all()['scope'] ?? null);
+        $scope = $request->query->all()['scope'] ?? null;
+        if ($this->eventService->deleteNeedsPublish($id, $calendar, $scope)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
+        $this->eventService->deleteEvent($id, $calendar, $scope);
 
         return new JsonResponse(['ok' => true]);
+    }
+
+    /** Without `calendar.drafts.read` a draft request is answered as if drafts did not exist (published only). */
+    private function withoutDraftsUnlessAllowed(Calendar $calendar, array $query): array
+    {
+        if (!$this->hasScope(Scope::CalendarDraftsRead, $calendar)) {
+            unset($query['includeDrafts']);
+        }
+
+        return $query;
     }
 }

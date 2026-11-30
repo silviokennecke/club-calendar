@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Calendar;
+use App\Permission\Scope;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\CalendarMemberVoter;
 use App\Service\EventSeriesService;
@@ -51,6 +52,11 @@ class EventSeriesController extends AbstractApiController
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function update(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $seriesId, Request $request): JsonResponse
     {
-        return new JsonResponse($this->seriesService->update($calendar, $seriesId, $this->decodeJson($request)));
+        $data = $this->decodeJson($request);
+        if ($this->seriesService->updateNeedsPublish($calendar, $seriesId, $data)) {
+            $this->requireScope(Scope::CalendarEventsPublish, $calendar);
+        }
+
+        return new JsonResponse($this->seriesService->update($calendar, $seriesId, $data));
     }
 }
