@@ -8,6 +8,7 @@ use App\Dto\Calendar\CreateCalendarDto;
 use App\Entity\Calendar;
 use App\Entity\Club;
 use App\Enum\ClubRole;
+use App\Permission\Scope;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\CalendarMemberVoter;
 use App\Security\ClubMemberVoter;
@@ -80,13 +81,13 @@ class CalendarController extends AbstractApiController
     // Archived calendars are read-only: renaming / changing the zone is denied (403). Deliberately NOT guarded:
     // DELETE, duplicate, archive and unarchive (an archived calendar may be deleted, copied and restored).
     #[Route('/{calendarId}', methods: ['PATCH'])]
-    #[IsGranted(ClubMemberVoter::CLUB_ADMIN, subject: 'club')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function update(
         #[MapEntity(id: 'clubId')] Club $club,
         #[MapEntity(expr: 'repository.findByIdAndClubId(calendarId, clubId)')] Calendar $calendar,
         Request $request,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarSettingsEdit, $calendar);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->calendarService->updateCalendar($calendar, $data));

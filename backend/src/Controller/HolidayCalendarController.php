@@ -11,6 +11,7 @@ use App\Entity\HolidayCalendar;
 use App\Enum\HolidaySource;
 use App\Enum\HolidayType;
 use App\Exception\ApiProblemException;
+use App\Permission\Scope;
 use App\Repository\HolidayCalendarRepository;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\AuthRateLimiter;
@@ -52,13 +53,13 @@ class HolidayCalendarController extends AbstractApiController
     }
 
     #[Route('', methods: ['POST'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function create(
         #[MapEntity(id: 'calendarId')] Calendar $calendar,
         Request $request,
         ValidatorInterface $validator,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarHolidaysManage, $calendar);
         $this->rateLimiter->assertHolidayFetchAllowed($this->userResolver->resolve()->getId());
         $data = $this->decodeJson($request);
         $dto = new CreateHolidayCalendarDto();
@@ -80,12 +81,12 @@ class HolidayCalendarController extends AbstractApiController
     }
 
     #[Route('/predefined', methods: ['POST'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function createPredefined(
         #[MapEntity(id: 'calendarId')] Calendar $calendar,
         Request $request,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarHolidaysManage, $calendar);
         $data = $this->decodeJson($request);
         $country = self::stringValue($data, 'country') ?? '';
         if (1 !== preg_match('/^[A-Za-z]{2}$/', $country)) {
@@ -123,7 +124,6 @@ class HolidayCalendarController extends AbstractApiController
     }
 
     #[Route('/{hcId}', methods: ['PATCH'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function update(
         #[MapEntity(id: 'calendarId')] Calendar $calendar,
@@ -131,6 +131,7 @@ class HolidayCalendarController extends AbstractApiController
         Request $request,
         ValidatorInterface $validator,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarHolidaysManage, $calendar);
         $hc = $this->find($calendar, $hcId);
 
         // Partial: only the sent keys change; at least one of them. Values are checked like on create (422).
@@ -162,12 +163,12 @@ class HolidayCalendarController extends AbstractApiController
     }
 
     #[Route('/{hcId}', methods: ['DELETE'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function delete(
         #[MapEntity(id: 'calendarId')] Calendar $calendar,
         string $hcId,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarHolidaysManage, $calendar);
         $hc = $this->find($calendar, $hcId);
 
         $this->em->remove($hc);
@@ -177,12 +178,12 @@ class HolidayCalendarController extends AbstractApiController
     }
 
     #[Route('/{hcId}/refresh', methods: ['POST'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_STAFF_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function refresh(
         #[MapEntity(id: 'calendarId')] Calendar $calendar,
         string $hcId,
     ): JsonResponse {
+        $this->requireScope(Scope::CalendarHolidaysManage, $calendar);
         $hc = $this->find($calendar, $hcId);
         $this->rateLimiter->assertHolidayFetchAllowed($this->userResolver->resolve()->getId());
 

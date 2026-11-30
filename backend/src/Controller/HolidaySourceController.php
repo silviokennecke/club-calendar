@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\ClubUser;
-use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use App\Security\CurrentUserResolver;
 use App\Service\OpenHolidaysClient;
 use App\Service\OpenHolidaysException;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Lists of the predefined holiday source (OpenHolidays) for club editors. */
+/** Lists of the predefined holiday source (OpenHolidays) for users who manage holiday calendars. */
 #[Route('/api/holiday-sources')]
 class HolidaySourceController extends AbstractApiController
 {
@@ -23,6 +24,7 @@ class HolidaySourceController extends AbstractApiController
         private readonly OpenHolidaysClient $client,
         private readonly CurrentUserResolver $userResolver,
         private readonly EntityManagerInterface $em,
+        private readonly ScopeChecker $scopeChecker,
     ) {
     }
 
@@ -48,19 +50,19 @@ class HolidaySourceController extends AbstractApiController
         }
     }
 
-    /** Editor (or admin) of at least one club; returns the language of the user (de|en). */
+    /** Needs `calendar.holidays.manage` on some calendar of any of the user's clubs; returns the user's language (de|en). */
     private function language(): string
     {
         $user = $this->userResolver->resolve();
-        $isEditor = false;
+        $allowed = false;
         foreach ($this->em->getRepository(ClubUser::class)->findBy(['user' => $user]) as $membership) {
-            if ($membership->getRole()->atLeast(ClubRole::EDITOR)) {
-                $isEditor = true;
+            if ($this->scopeChecker->effective($user, $membership->getClub())->hasAnyCalendar(Scope::CalendarHolidaysManage)) {
+                $allowed = true;
                 break;
             }
         }
-        if (!$isEditor) {
-            throw new ApiProblemException(Response::HTTP_FORBIDDEN, 'Editor role required', 'forbidden');
+        if (!$allowed) {
+            throw new ApiProblemException(Response::HTTP_FORBIDDEN, 'Holiday management permission required', 'forbidden');
         }
 
         return 'de' === $user->getLanguage() ? 'de' : 'en';

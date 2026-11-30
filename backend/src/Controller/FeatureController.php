@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Calendar;
+use App\Permission\Scope;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\CalendarMemberVoter;
 use App\Service\FeatureService;
@@ -31,30 +32,30 @@ class FeatureController extends AbstractApiController
     }
 
     #[Route('', methods: ['POST'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function create(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::CalendarFeaturesManage, $calendar);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->featureService->create($calendar, $data), Response::HTTP_CREATED);
     }
 
     #[Route('/{id}', methods: ['PATCH'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function update(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $id, Request $request): JsonResponse
     {
+        $this->requireScope(Scope::CalendarFeaturesManage, $calendar);
         $data = $this->decodeJson($request);
 
         return new JsonResponse($this->featureService->update($id, $calendar, $data));
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
-    #[IsGranted(CalendarMemberVoter::CALENDAR_EDITOR, subject: 'calendar')]
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function delete(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $id): JsonResponse
     {
+        $this->requireScope(Scope::CalendarFeaturesManage, $calendar);
         $this->featureService->delete($id, $calendar);
 
         return new JsonResponse(['ok' => true]);

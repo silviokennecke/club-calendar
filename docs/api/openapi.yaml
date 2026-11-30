@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.16'
+  version: '1.17'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -201,6 +201,14 @@ info:
       with a published event in the selection (all or nothing), and a series rule change that touches published
       events. Drafts that stay drafts only need `write`. Import with new places (`locations`) needs
       `club.locations.manage`. The default roles Editor and Admin hold both event scopes.
+    - Calendar reference data (403 `forbidden` without, plus 403 on an archived calendar): writing templates
+      (`POST|PATCH|DELETE …/templates`) needs `calendar.templates.manage` (using a template for events only needs
+      `calendar.events.write`), badges (`…/properties`) `calendar.properties.manage`, extras (`…/features`)
+      `calendar.features.manage`, holiday calendars (`…/holiday-calendars`, incl. `predefined` and `refresh`)
+      `calendar.holidays.manage`, calendar settings (`PATCH /api/clubs/{clubId}/calendars/{calendarId}`)
+      `calendar.settings.edit`. `club.calendars.manage` implies the last four on every calendar. Reads need
+      `calendar.read`. `/api/holiday-sources/*` need `calendar.holidays.manage` on at least one calendar of any
+      of the user's clubs. Editor and Admin keep their former rights (Editor: all except settings).
     - `DELETE …/events/{id}?scope=this|all`: one event, or the whole series with its events. A series without
       events is removed automatically (also after bulk deletes).
     - Changing the rule later (`PATCH …/event-series/{seriesId}`) only touches **future** events (date ≥ today
