@@ -91,6 +91,9 @@ parameters:
     env(FEED_ICS_MAX_EVENTS): '0'
     env(SITEMAP_EVENTS_FUTURE_MONTHS): '12'
 
+    # Audit log: days to keep entries, 0 = audit log off (existing entries are deleted by the next prune-audit run).
+    env(AUDIT_RETENTION_DAYS): '180'
+
     env(MAP_IMAGE_CACHE_TTL): '2592000'  # 30 days
     env(GEOCODER_CACHE_TTL): '3600'       # 1 hour
     env(MAPBOX_PROXY_CACHE_TTL): '2592000' # 30 days
@@ -153,6 +156,10 @@ services:
             $temporality: '%env(OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE)%'
             $logsExporter: '%env(OTEL_LOGS_EXPORTER)%'
             $logsLevel: '%env(OTEL_LOGS_LEVEL)%'
+
+    App\Audit\AuditConfig:
+        arguments:
+            $retentionDays: '%env(AUDIT_RETENTION_DAYS)%'
 
     App\Messenger\EncryptingSerializer:
         arguments:

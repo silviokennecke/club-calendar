@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.14'
+  version: '1.15'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -5766,7 +5766,7 @@ components:
         Complete personal data export. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). Secrets (password hash, TOTP
         secret, backup codes, passkey keys, tokens, feed and subscription addresses) and data of other people are
         never included; `meta.excluded` lists this in words.
-      required: [meta, account, memberships, feedAccess, calendarAccess, favoriteResources, subscription, signInMethods, consents, securityEvents, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
+      required: [meta, account, memberships, feedAccess, calendarAccess, favoriteResources, subscription, signInMethods, consents, securityEvents, auditLog, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
       properties:
         meta:
           type: object
@@ -5898,6 +5898,17 @@ components:
               browser: { type: [string, 'null'] }
               userAgent: { type: [string, 'null'] }
               createdAt: { type: string, format: date-time }
+        auditLog:
+          type: array
+          description: Audit log entries (changes of roles and permissions, confirmed double bookings) caused by the user, oldest first. No details (`context`) and no entries where the user is only the affected person.
+          items:
+            type: object
+            properties:
+              occurredAt: { type: string, format: date-time }
+              action: { type: string, description: 'Action name such as `role.created` or `event.double_booking_confirmed`.' }
+              entityType: { type: string }
+              entityId: { type: string }
+              source: { type: string, enum: [rest, mcp, cli, scheduler] }
         connectedApps:
           type: array
           description: Connected AI apps (MCP grants).

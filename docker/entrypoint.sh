@@ -15,6 +15,7 @@
 #            FEED_ICS_WINDOW_ENABLED, FEED_ICS_PAST_DAYS, FEED_ICS_FUTURE_MONTHS, FEED_ICS_MAX_EVENTS (public feed ICS window), FEED_RATE_LIMIT_PER_IP, FEED_RATE_LIMIT_PER_FEED (public feed rate limits), RUN_MIGRATIONS (default 1), MIGRATION_RETRIES (default 15), PORT (default 8080), LEGAL_DOCUMENTS_PATH
 #            STORAGE_SOURCE (storage.local default | storage.s3), STORAGE_LOCAL_PATH, S3_ENDPOINT, S3_REGION, S3_KEY, S3_SECRET, S3_BUCKET, S3_PREFIX, S3_USE_PATH_STYLE,
 #            S3_SSE_C_KEY, S3_SSE_C_KEY_PREVIOUS (file storage, see backend/.env.example)
+#            AUDIT_RETENTION_DAYS (days to keep audit log entries, default 180, 0 = audit log off)
 #            MAXMIND_ACCOUNT_ID, MAXMIND_LICENSE_KEY (offline GeoIP for security notices; the entrypoint stores GeoLite2-City in the file storage when it is missing or older than 3 days)
 # JWT keys:  JWT_PRIVATE_KEY / JWT_PUBLIC_KEY (paths; the image sets /data/config/*.pem, mount a volume at /data/config,
 #            otherwise a new keypair is generated on every container start).
@@ -52,6 +53,13 @@ if ! [[ "$MESSENGER_WORKERS" =~ ^[0-9]+$ ]] || [ "$MESSENGER_WORKERS" -lt 1 ] ||
     exit 1
 fi
 export MESSENGER_WORKERS
+
+AUDIT_RETENTION_DAYS="${AUDIT_RETENTION_DAYS:-180}"
+if ! [[ "$AUDIT_RETENTION_DAYS" =~ ^[0-9]{1,5}$ ]]; then
+    log "invalid AUDIT_RETENTION_DAYS '$AUDIT_RETENTION_DAYS' (integer >= 0; 0 = audit log off)"
+    exit 1
+fi
+export AUDIT_RETENTION_DAYS
 
 # Every role boots the same kernel, so all roles need the same core settings
 missing=()

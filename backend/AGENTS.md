@@ -129,6 +129,10 @@ A club member with a `CalendarMember` row (managed by club admins; row removed o
 
 `ClubService::listClubs/getClub` add `calendars` (id, name, timezone, archivedAt of the permitted calendars, possibly empty) for role `member` only (no `simplified`/`defaultLocationId`; the single-calendar route returns them). `ResourceConflictService::isStaff` decides from the real club role (not the voter) whether conflict details carry event id and title; the publish error `resource_conflict` follows the same rule.
 
+## Audit log
+
+`App\Audit\` (`AuditRecorder`, `AuditContext`, `AuditAction`, `AuditConfig`, `AuditPruner`), table `audit_entry` (`App\Entity\AuditEntry`). Call `AuditRecorder::record()` inside the business transaction (plain insert on the shared connection; a failure aborts the operation); bypass paths (DQL/SQL bulk, series, import) record explicitly, with a shared `AuditContext::beginBatch()` id. `AUDIT_RETENTION_DAYS` 0 = off (no query). A new `AuditAction` needs no migration. Entries where the user is the actor go to the data export (`auditLog`, no `context`). No read API in phase 1. Details: CLAUDE.md "Audit log". Tests: `tests/Audit/AuditLogTest.php`; `DatabaseResetter` truncates `audit_entry`.
+
 ## Security Pattern
 
 Controllers use `$this->denyAccessUnlessGranted(VoterConstant::ATTRIBUTE, $entity)` to enforce authorization.

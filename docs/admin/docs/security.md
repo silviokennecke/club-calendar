@@ -15,6 +15,7 @@ This page lists what the app does to keep accounts and data safe, and what you, 
 | SSO | Weak or reused passwords | Optional. See [SSO](configuration/sso.md). |
 | Passkeys | Phishing, password theft | Check the `WEBAUTHN_*` settings. |
 | Multi-factor authentication (MFA) | Stolen passwords | None. Users switch it on themselves. Lost devices: `app:user:disable-mfa`. |
+| Audit log | Untraceable permission changes | Keep `AUDIT_RETENTION_DAYS` above 0 and the cleanup job running. |
 | Security log and notices | Unnoticed misuse of an account | Mention the log in your privacy policy. Keep the cleanup job running. |
 | Trusted hosts | Forged `Host` headers, wrong links in mails | List extra host names in `TRUSTED_HOSTS`. |
 | Security headers and CSP | Script injection, clickjacking | nginx users must add them. Send HSTS from your TLS proxy. |
@@ -79,9 +80,19 @@ Each entry has the time, the IP address, the approximate city and country, the b
 
 Users also get a mail when there are **three failed sign-in attempts within one hour** on their account. The app sends at most one such mail per day. Three failed confirmations of a sensitive action within an hour (which can only happen inside a signed-in session) get their own mail with different wording: someone who is signed in failed to confirm, so the user should sign out everywhere and change the password.
 
+## Audit log
+
+Separate from the security log, the app keeps an audit log of changes that matter for who may do what: creating, changing and deleting roles and their permissions, assigning and removing roles of members, removing members, invitations and double bookings that a user confirmed on purpose. Each entry has the time, the kind of change, the object it concerns, the club, the account that did it (or "system" for operator commands) and how it was done (app, AI connection or command line). Details such as the name of a role or the bookings in conflict are stored as a snapshot. E-mail addresses are not stored.
+
+- The log is only written for now. There is no screen or interface to read it; look at the `audit_entry` table directly if you need it.
+- Entries are written in the same step as the change itself: if the change fails, no entry is left behind.
+- `AUDIT_RETENTION_DAYS` (default 180) sets how many days entries are kept; a daily job deletes older ones. When an account is deleted, its entries stay but lose the link to the account.
+- **`AUDIT_RETENTION_DAYS=0` switches the audit log off.** Nothing is recorded any more and the next nightly run deletes all existing entries. Changes of permissions and forced double bookings can then no longer be traced. Choose this only if data protection rules outweigh that. Changing from `0` back to a number starts recording from then on; nothing is added afterwards for the time in between. A shorter period takes effect at the next nightly run. A negative or non-numeric value stops the start with a clear message.
+- Users get the entries they caused in their personal data download. Mention the audit log in your privacy policy; see the [Privacy and data overview](privacy-data-overview.md).
+
 ## Personal data download
 
-Every user can download their own data in the profile (tab Privacy, "Download data"). The file holds the account, memberships, sign-in methods and history (including IP addresses), consents, connected apps and the club content the user created or last edited. Passwords, secrets and data of other people are not included. The user must confirm their identity first, and gets a notice mail after the download. The limits are in the [rate limit table](#rate-limits). The download is a security log entry and is kept one year like the others.
+Every user can download their own data in the profile (tab Privacy, "Download data"). The file holds the account, memberships, sign-in methods and history (including IP addresses), consents, the entries of the audit log that the user caused, connected apps and the club content the user created or last edited. Passwords, secrets and data of other people are not included. The user must confirm their identity first, and gets a notice mail after the download. The limits are in the [rate limit table](#rate-limits). The download is a security log entry and is kept one year like the others.
 
 A user whose e-mail address is not confirmed, or who has not yet accepted the current legal documents, cannot use the download. Such users have to ask you; use `app:user:export` (see [Operations](operations.md#users)). Mention the download in your privacy policy.
 

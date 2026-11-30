@@ -35,6 +35,7 @@ See [Protection mechanisms](security.md#e-mail-confirmation) for the confirmatio
 | What | Purpose | Where | Retention |
 |---|---|---|---|
 | Security log: time, event type, method, provider, IP address, approximate city and country, browser name and version, full user agent text (max. 512 characters, not shown anywhere) | Security notices and investigations | Database, not shown in the app | Deleted after **1 year** by a daily job (fixed); also deleted with the account. See [Security log](security.md#security-log). |
+| Audit log: time, kind of change (role changes, member removal, invitation, confirmed double booking), affected object and club, the acting account (cleared when the account is deleted), how the change was made, and a snapshot of details such as role names. No e-mail addresses, IP addresses or user agents | Trace who changed permissions or forced a double booking | Database, not shown in the app | Deleted after **180 days** by a daily job (`AUDIT_RETENTION_DAYS`; `0` = off and all entries deleted). The acting account is cleared when it is deleted. See [Audit log](security.md#audit-log). |
 | Consent records: accepted document version, time, **IP address**, **user agent** | Proof of consent to privacy policy and terms | Database, shown to the user in the profile | **No time limit**: kept until the account is deleted. The documents themselves stay as long as consent records point to them. See [Legal documents](legal.md#what-is-stored-when-a-user-accepts). |
 | Notice mails (new sign-in method, password change, failed sign-ins and others) | Tell the user about security events | Sent by mail | The app keeps no copy. They contain time, IP address, approximate location and browser name. Your mail server's own retention applies. |
 
@@ -59,7 +60,7 @@ Content that members entered (event texts, notes, venue addresses) can contain p
 
 - **Deleting an account** (profile, after confirming the identity): the account and everything linked to it is deleted from the database: sign-in methods, sessions, security log, consent records, memberships, personal subscription, favourites, connected AI apps. Entries the user created in a club stay with the club; only the "last editor" mark is cleared. The last member and the last admin of a club cannot delete their account until the club is deleted or another admin exists.
 - **Backups are not touched.** A deleted account stays in older database backups until those expire. Decide on a backup retention and mention it in your privacy policy. See [Operations](operations.md#backups).
-- **Personal data download:** every user can download their data in the profile; you can do it for a user with `app:user:export`. It includes the account, memberships and calendar permissions, access to private feeds, favourite resources, personal subscription settings, sign-in methods (no secrets), consents, security log, connected apps, sessions, invitations for the user's address and the club content the user last edited. It never includes passwords, secrets, tokens or data of other people. See [Personal data download](security.md#personal-data-download).
+- **Personal data download:** every user can download their data in the profile; you can do it for a user with `app:user:export`. It includes the account, memberships and calendar permissions, access to private feeds, favourite resources, personal subscription settings, sign-in methods (no secrets), consents, security log, audit log entries the user caused, connected apps, sessions, invitations for the user's address and the club content the user last edited. It never includes passwords, secrets, tokens or data of other people. See [Personal data download](security.md#personal-data-download).
 
 ## Queue, logs and AI apps
 
@@ -112,10 +113,11 @@ These are strictly necessary for the function the user asked for. Whether your j
 - [ ] Who is responsible (you, the clubs, or both) and how people reach you.
 - [ ] The data in the tables above that applies to you: account data, sign-in methods, sessions, security log, consent records with IP address and user agent, memberships, invitations (an address of a person who has no account yet), club content.
 - [ ] The purposes: running the calendar, security of accounts, proof of consent, sending mail.
-- [ ] Retention: account data until deletion; unconfirmed accounts 30 days; security log 1 year; consent records until the account is deleted; answered invitations 30 days; failed mails 30 days; sessions up to 30 days; backups and logs as you configured them.
+- [ ] Retention: account data until deletion; unconfirmed accounts 30 days; security log 1 year; audit log 180 days; consent records until the account is deleted; answered invitations 30 days; failed mails 30 days; sessions up to 30 days; backups and logs as you configured them.
 - [ ] Recipients and third countries: your hosting provider, mail provider, Mapbox (if used), SSO providers (if used), monitoring (if used), and where they are located.
 - [ ] Cookies and browser storage (the table above).
 - [ ] The rights of users: access and download (profile), correction (profile), deletion (profile), and how to contact you for the rest, including users who cannot sign in.
+- [ ] That the audit log of permission changes exists and how long it is kept ([Audit log](security.md#audit-log)).
 - [ ] That the security log exists, what it contains and how long it is kept ([Legal documents](legal.md#what-the-security-log-stores)).
 - [ ] That AI apps can be connected and what they can read, if you allow them (`MCP_ALLOWED_CLIENTS`).
 - [ ] Your backup retention and how deleted accounts are handled in backups.

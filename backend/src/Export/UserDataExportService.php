@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Export;
 
+use App\Entity\AuditEntry;
 use App\Entity\Calendar;
 use App\Entity\CalendarFeed;
 use App\Entity\CalendarMember;
@@ -64,6 +65,7 @@ class UserDataExportService
         'Password (hash) and the secret values of the sign-in methods (authenticator app secret, backup codes, passkey keys).',
         'Tokens, verification and reset codes, secret addresses of calendar feeds and of your personal subscription.',
         'Data of other people: member lists, invitees, other members of your clubs.',
+        'The details of the club audit log and entries in which you only appear as the person affected (they can contain data of other people).',
         'Internal technical data (session counters, rate limits, caches).',
         'Contents of clubs that you did not change yourself (events, locations etc. are listed only where you were the last editor).',
     ];
@@ -89,6 +91,7 @@ class UserDataExportService
         OAuthAccount::class => 'exported:signInMethods',
         UserConsent::class => 'exported:consents',
         SecurityEvent::class => 'exported:securityEvents',
+        AuditEntry::class => 'exported:auditLog',
         McpGrant::class => 'exported:connectedApps',
         RefreshToken::class => 'exported:sessions',
         ClubInvitation::class => 'exported:invitations',
@@ -155,6 +158,10 @@ class UserDataExportService
 
         $w->key('securityEvents')->beginArray();
         yield from $this->securityEvents($w, $uid);
+        $w->endArray();
+
+        $w->key('auditLog')->beginArray();
+        yield from $this->auditLog($w, $uid);
         $w->endArray();
 
         $w->key('connectedApps')->value($this->connectedApps($uid));
@@ -359,6 +366,32 @@ class UserDataExportService
             }
             $last = $rows[array_key_last($rows)];
             $cursor = ['c' => $last['created_at'], 'i' => $last['id']];
+        }
+    }
+
+    /** Entries where the user is the actor; no context (it can name other people). @return \Generator<int, string> */
+    private function auditLog(JsonStreamWriter $w, string $uid): \Generator
+    {
+        $sql = 'SELECT id, occurred_at, action, entity_type, entity_id, source
+                FROM audit_entry WHERE actor_id = :u AND (occurred_at > :c OR (occurred_at = :c AND id > :i))
+                ORDER BY occurred_at, id LIMIT '.self::BATCH_SIZE;
+        $cursor = ['c' => '1000-01-01 00:00:00', 'i' => ''];
+        while (true) {
+            $rows = $this->connection->executeQuery($sql, ['u' => $uid] + $cursor)->fetchAllAssociative();
+            foreach ($rows as $r) {
+                $w->value([
+                    'occurredAt' => self::utc($r['occurred_at']), 'action' => $r['action'], 'entityType' => $r['entity_type'],
+                    'entityId' => $r['entity_id'], 'source' => $r['source'],
+                ]);
+            }
+            if ([] !== $rows) {
+                yield $w->flush();
+            }
+            if (count($rows) < self::BATCH_SIZE) {
+                return;
+            }
+            $last = $rows[array_key_last($rows)];
+            $cursor = ['c' => $last['occurred_at'], 'i' => $last['id']];
         }
     }
 

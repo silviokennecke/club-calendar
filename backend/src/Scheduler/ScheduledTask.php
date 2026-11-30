@@ -14,6 +14,7 @@ enum ScheduledTask: string
     case PruneSecurityEvents = 'prune-security-events';
     case PruneAuthNonces = 'prune-auth-nonces';
     case PruneFailedMessages = 'prune-failed-messages';
+    case PruneAudit = 'prune-audit';
     case HolidaysRefresh = 'holidays-refresh';
     case GeoIpUpdate = 'geoip-update';
     case SitemapRefresh = 'sitemap-refresh';
@@ -32,6 +33,7 @@ enum ScheduledTask: string
             self::PruneSecurityEvents => '50 2 * * *',
             self::PruneAuthNonces => '0 3 * * *',
             self::PruneFailedMessages => '10 3 * * *',
+            self::PruneAudit => '15 3 * * *',
             self::HolidaysRefresh => '30 3 * * 0',
             self::GeoIpUpdate => '50 3 * * 0',
             self::SitemapRefresh => '20 */6 * * *',
@@ -52,6 +54,7 @@ enum ScheduledTask: string
             self::PruneSecurityEvents => 'Delete security log entries older than one year',
             self::PruneAuthNonces => 'Delete expired one-time sign-in values',
             self::PruneFailedMessages => 'Delete failed queue entries older than 30 days',
+            self::PruneAudit => 'Delete audit log entries older than AUDIT_RETENTION_DAYS (all of them when it is 0)',
             self::HolidaysRefresh => 'Refresh the predefined holiday calendars',
             self::GeoIpUpdate => 'Download a newer location database (needs MAXMIND_LICENSE_KEY)',
             self::SitemapRefresh => 'Rebuild the sitemap of public feeds',

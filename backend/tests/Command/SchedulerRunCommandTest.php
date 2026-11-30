@@ -42,6 +42,7 @@ class SchedulerRunCommandTest extends KernelTestCase
             $c->get(\App\Repository\SecurityEventRepository::class),
             $c->get(\App\Security\NonceStore::class),
             $c->get(\App\Service\FailedMessagePruner::class),
+            $c->get(\App\Audit\AuditPruner::class),
             $c->get(\App\Service\HolidayRefreshService::class),
             $c->get(\App\Service\GeoIpUpdater::class),
             $c->get(\App\Sitemap\SitemapGenerator::class),

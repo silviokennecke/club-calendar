@@ -87,6 +87,11 @@ class MainScheduleTest extends KernelTestCase
         }
     }
 
+    public function testPruneAuditRunsDailyAt0315(): void
+    {
+        $this->assertSame('15 3 * * *', ScheduledTask::PruneAudit->cron());
+    }
+
     public function testDisabledSchedulerYieldsAnEmptySchedule(): void
     {
         self::bootKernel();

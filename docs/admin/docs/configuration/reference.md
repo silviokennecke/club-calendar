@@ -20,6 +20,7 @@ All variables an admin can set. Variables marked **required** have no default. T
 | `MESSENGER_WORKERS` | `2` | Docker image only: number of workers per container that send mail and run jobs, 1 to 32. |
 | `INSTANCE_PRIVATE` | `true` | Keeps search engines away from everything except public feeds. `false` makes this a public instance. The Docker image reads it at start. See [Search engines](../security.md#search-engines-and-private-instance). |
 | `SCHEDULER_ENABLED` | `true` | `false` stops this container (or process) from starting scheduled jobs. |
+| `AUDIT_RETENTION_DAYS` | `180` | Days to keep entries of the audit log (changes of roles and permissions, forced double bookings). `0` switches the audit log off and deletes all existing entries at the next nightly run: role changes and forced double bookings can then no longer be traced. A negative or non-numeric value stops the start. See [Audit log](../security.md#audit-log). |
 | `MIGRATION_WAIT_RETRIES` | `90` | Docker image, `ROLE=worker` only: how often (2 s apart) the container checks that the database changes are done before it gives up. |
 
 

@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ## [Unreleased]
 
+### Added
+
+- **Audit log (foundation):** a new append-only log records changes of permissions and confirmed double bookings in the same step as the change. It is only written for now, there is no screen to read it. `AUDIT_RETENTION_DAYS` (default 180) sets the retention, `0` switches it off and deletes existing entries; the nightly job `prune-audit` (03:15 UTC) deletes old entries. Entries a user caused are part of their personal data download.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scheduler;
 
+use App\Audit\AuditPruner;
 use App\Repository\RefreshTokenRepository;
 use App\Repository\SecurityEventRepository;
 use App\Security\NonceStore;
@@ -39,6 +40,7 @@ final class RunScheduledTaskHandler
         private readonly SecurityEventRepository $securityEvents,
         private readonly NonceStore $nonces,
         private readonly FailedMessagePruner $failedMessages,
+        private readonly AuditPruner $audit,
         private readonly HolidayRefreshService $holidays,
         private readonly GeoIpUpdater $geoIp,
         private readonly SitemapGenerator $sitemap,
@@ -61,6 +63,7 @@ final class RunScheduledTaskHandler
             ),
             ScheduledTask::PruneAuthNonces => $this->nonces->prune(),
             ScheduledTask::PruneFailedMessages => $this->failedMessages->prune(),
+            ScheduledTask::PruneAudit => $this->audit->prune(),
             ScheduledTask::HolidaysRefresh => $this->refreshHolidays(),
             ScheduledTask::GeoIpUpdate => $this->updateGeoIp(),
             ScheduledTask::SitemapRefresh => $this->refreshSitemap(),

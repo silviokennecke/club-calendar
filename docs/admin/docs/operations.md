@@ -138,6 +138,7 @@ The times are fixed and in UTC (there is no setting per job). A job that was mis
 | Security log | Deletes security log entries older than one year. See [Protection mechanisms](security.md#security-log). | daily 02:50 |
 | One-time values | Deletes expired one-time sign-in values. | daily 03:00 |
 | Failed messages | Deletes failed queue entries older than 30 days. | daily 03:10 |
+| Audit log | Deletes audit log entries older than `AUDIT_RETENTION_DAYS` (all of them when it is `0`). See [Audit log](security.md#audit-log). | daily 03:15 |
 | Holidays | Refreshes the predefined holiday calendars. See [Holidays](#holidays). | Sundays 03:30 |
 | Sitemap | Rebuilds the sitemap of public feeds. See [Sitemap](#sitemap). | every 6 hours at minute 20 |
 | Telemetry, hourly | Reports totals (users, clubs, events, feeds, memberships) to your monitoring system. Does nothing without `OTEL_EXPORTER_OTLP_ENDPOINT`. See [Metrics and logs](telemetry.md). | every hour at minute 5 |
@@ -176,7 +177,7 @@ docker compose exec app php bin/console app:scheduler:run prune-security-events 
 docker compose exec -it app php bin/console app:scheduler:run                           # pick a job from a list
 ```
 
-The job names are the ones shown by `--list` (for example `prune-security-events`, `holidays-refresh`, `sitemap-refresh`, `telemetry-hourly`). A misspelt name is refused with the valid names. Without a name in a non-interactive shell the command also refuses and prints the names.
+The job names are the ones shown by `--list` (for example `prune-security-events`, `prune-audit`, `holidays-refresh`, `sitemap-refresh`, `telemetry-hourly`). A misspelt name is refused with the valid names. Without a name in a non-interactive shell the command also refuses and prints the names.
 
 The command prints the job, how long it took and the result, and exits with `0` on success and non-zero when the job fails or the name is unknown. Two manual runs of the same job never overlap (also across containers); the second one is refused. A manual run does not check whether the scheduler or a worker is running the same job at that moment, which is harmless for the cleanup jobs. The holiday refresh, location update, sitemap and telemetry jobs only log a warning when they fail, so the command cannot report their failure: it says so, and you check the log. The telemetry jobs print a note when no `OTEL_EXPORTER_OTLP_ENDPOINT` is set, because they then do nothing.
 
