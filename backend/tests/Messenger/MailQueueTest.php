@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Messenger;
 
+use App\Audit\AuditRecorder;
 use App\Entity\ClubInvitation;
 use App\Message\SendClubInvitationMail;
 use App\Message\SendPasswordResetMail;
@@ -180,6 +181,7 @@ class MailQueueTest extends KernelTestCase
             $c->get(ClockInterface::class),
             $this->queueingBus(),
             $c->get(AuthRateLimiter::class),
+            $c->get(AuditRecorder::class),
         );
 
         $service->invite($club, $owner, 'new@example.com');
@@ -201,7 +203,7 @@ class MailQueueTest extends KernelTestCase
         $hasher = $c->get(UserPasswordHasherInterface::class);
         $owner = TestHelper::createUser($this->em, $hasher, 'owner@example.com');
         $club = TestHelper::createClub($this->em, $owner, 'Schützenverein');
-        $service = new ClubInvitationService($this->em, $c->get(Quota::class), $c->get(ClockInterface::class), $this->queueingBus(), $c->get(AuthRateLimiter::class));
+        $service = new ClubInvitationService($this->em, $c->get(Quota::class), $c->get(ClockInterface::class), $this->queueingBus(), $c->get(AuthRateLimiter::class), $c->get(AuditRecorder::class));
         $service->invite($club, $owner, 'new@example.com');
         $invitation = $this->em->getRepository(ClubInvitation::class)->findOneBy(['email' => 'new@example.com']);
         $service->resend($club, $owner, $invitation->getId());

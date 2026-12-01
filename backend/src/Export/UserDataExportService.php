@@ -11,6 +11,7 @@ use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\ClubInvitation;
 use App\Entity\ClubUser;
+use App\Entity\ClubUserRole;
 use App\Entity\EmailChange;
 use App\Entity\EmailVerification;
 use App\Entity\Event;
@@ -80,6 +81,7 @@ class UserDataExportService
     public const array COVERAGE = [
         User::class => 'exported:account',
         ClubUser::class => 'exported:memberships',
+        ClubUserRole::class => 'exported:memberships',
         FeedMember::class => 'exported:feedAccess',
         CalendarMember::class => 'exported:calendarAccess',
         ResourceFavorite::class => 'exported:favoriteResources',
@@ -108,7 +110,7 @@ class UserDataExportService
         TargetGroup::class => 'exported:clubContent',
         Location::class => 'exported:clubContent',
         Resource::class => 'excluded:club configuration; the only user link is the audit stamp of the last editor (not exposed in the API)',
-        Role::class => 'excluded:club configuration without personal data; the only user link is the audit stamp of the last editor (not exposed in the API)',
+        Role::class => 'excluded:club configuration without personal data (the role names assigned to the user are exported with the memberships); the only user link is the audit stamp of the last editor (not exposed in the API)',
         HolidayCalendar::class => 'exported:clubContent',
         HolidayEvent::class => 'exported:clubContent',
         PasswordReset::class => 'excluded:secret reset token',
@@ -209,8 +211,16 @@ class UserDataExportService
             ['u' => $uid],
         );
 
+        $roleNames = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT cur.club_id, r.name FROM club_user_role cur JOIN role r ON r.id = cur.role_id WHERE cur.user_id = :u ORDER BY r.name, r.id',
+            ['u' => $uid],
+        ) as $r) {
+            $roleNames[$r['club_id']][] = $r['name'];
+        }
+
         return array_map(static fn (array $r) => [
-            'clubId' => $r['club_id'], 'clubName' => $r['name'], 'role' => $r['role'], 'lastCalendarId' => $r['last_calendar_id'],
+            'clubId' => $r['club_id'], 'clubName' => $r['name'], 'role' => $r['role'], 'roles' => $roleNames[$r['club_id']] ?? [], 'lastCalendarId' => $r['last_calendar_id'],
         ], $rows);
     }
 

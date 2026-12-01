@@ -19,6 +19,7 @@ use App\Entity\Location;
 use App\Entity\McpGrant;
 use App\Entity\Property;
 use App\Entity\Resource;
+use App\Entity\Role;
 use App\Entity\TargetGroup;
 use App\Entity\User;
 use App\Exception\ApiProblemException;
@@ -56,6 +57,8 @@ class Quota
     public const CALENDAR_MEMBERS_PER_CALENDAR = 'calendarMembersPerCalendar';
     public const HOLIDAY_CALENDARS_PER_CALENDAR = 'holidayCalendarsPerCalendar';
     public const MCP_CLIENTS_PER_USER = 'mcpClientsPerUser';
+    public const ROLES_PER_CLUB = 'rolesPerClub';
+    public const ROLES_PER_USER_AND_CLUB = 'rolesPerUserAndClub';
 
     /** @var array<string, int> */
     public const LIMITS = [
@@ -76,6 +79,8 @@ class Quota
         self::CALENDAR_MEMBERS_PER_CALENDAR => 500,
         self::HOLIDAY_CALENDARS_PER_CALENDAR => 20,
         self::MCP_CLIENTS_PER_USER => 20,
+        self::ROLES_PER_CLUB => 50, // custom roles
+        self::ROLES_PER_USER_AND_CLUB => 20, // stored role assignments of one member (the implicit Member role does not count)
     ];
 
     /** resource => [entity, owning field, optional field => value filter] */
@@ -98,6 +103,7 @@ class Quota
         self::HOLIDAY_CALENDARS_PER_CALENDAR => [HolidayCalendar::class, 'calendar'],
         // Connected apps = grants of the user (revoked ones are deleted by the revoke route, not kept)
         self::MCP_CLIENTS_PER_USER => [McpGrant::class, 'user'],
+        self::ROLES_PER_CLUB => [Role::class, 'club'],
     ];
 
     public function __construct(private readonly EntityManagerInterface $em)
@@ -126,6 +132,15 @@ class Quota
         }
         $count = (int) $qb->getQuery()->getSingleScalarResult();
         if ($count + $adding > $limit) {
+            throw new ApiProblemException(422, sprintf('Limit reached: at most %d %s', $limit, $resource), self::CODE, null, [], null, ['resource' => $resource, 'limit' => $limit]);
+        }
+    }
+
+    /** For limits that the caller counts itself (e.g. the resulting size of a replaced set). */
+    public function assertTotalAtMost(string $resource, int $total): void
+    {
+        $limit = self::LIMITS[$resource];
+        if ($total > $limit) {
             throw new ApiProblemException(422, sprintf('Limit reached: at most %d %s', $limit, $resource), self::CODE, null, [], null, ['resource' => $resource, 'limit' => $limit]);
         }
     }

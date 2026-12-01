@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Audit\AuditAction;
+use App\Audit\AuditRecorder;
 use App\Entity\Calendar;
 use App\Entity\Club;
 use App\Entity\ClubUser;
@@ -37,6 +39,8 @@ readonly class ClubService
         private readonly ResourceFavoriteService $resourceFavorites,
         private readonly CalendarMemberService $calendarMembers,
         private readonly ClubRoleReader $roleReader,
+        private readonly MemberRoleService $memberRoles,
+        private readonly AuditRecorder $audit,
     ) {
     }
 
@@ -198,7 +202,7 @@ readonly class ClubService
      * One page of members, ordered by name then id. `$search` matches name or e-mail (case-insensitive, LIKE
      * wildcards escaped), `$role` filters exactly.
      *
-     * @return array{items: list<array{id: string, name: string, email: string, role: string}>, total: int}
+     * @return array{items: list<array{id: string, name: string, email: string, role: string, roles: list<array{id: string, name: string, system: bool}>}>, total: int}
      */
     public function listMembers(Club $club, int $page = 1, int $perPage = self::MEMBERS_DEFAULT_PER_PAGE, ?string $search = null, ?ClubRole $role = null): array
     {
@@ -222,12 +226,15 @@ readonly class ClubService
             $params,
         );
 
+        $roles = $this->memberRoles->rolesByUser($club, array_map(static fn (array $r) => (string) $r['id'], $rows));
+
         return [
             'items' => array_map(static fn (array $r) => [
                 'id' => $r['id'],
                 'name' => $r['name'],
                 'email' => $r['email'],
                 'role' => (string) $r['role'],
+                'roles' => $roles[$r['id']] ?? [],
             ], $rows),
             'total' => $total,
         ];
@@ -246,7 +253,7 @@ readonly class ClubService
         $this->em->wrapInTransaction(function () use ($club, $memberId, $actor): void {
             $this->em->lock($club, LockMode::PESSIMISTIC_WRITE);
             if ($actor->getId() !== $memberId) {
-                $this->assertAdmin($club, $actor);
+                $this->memberRoles->assertCanManage($club, $actor);
             }
             $cu = $this->findMembership($club, $memberId);
             if ($this->countMembers($club) <= 1) {
@@ -255,6 +262,9 @@ readonly class ClubService
             if (ClubRole::ADMIN === $this->roleReader->role($club, $memberId) && $this->countAdmins($club) <= 1) {
                 throw new ApiProblemException(422, 'The last admin cannot be removed from a club', self::LAST_ADMIN_CODE);
             }
+            $this->audit->record(AuditAction::MemberRemoved, 'club_user', $club->getId(), $club->getId(), null, [
+                'targetUserId' => $memberId, 'roles' => $this->memberRoles->rolesOf($club, $memberId),
+            ]);
             $this->feedMembers->removeAllOfUserInClub($club, $cu->getUser());
             $this->subscriptions->removeAllOfUserInClub($club, $cu->getUser());
             $this->resourceFavorites->removeAllOfUserInClub($club, $cu->getUser());
@@ -265,41 +275,13 @@ readonly class ClubService
     }
 
     /**
-     * Changes the role of a member (admins only, 403 `forbidden` otherwise; a member can change their own role only
-     * as an admin, e.g. to step down). The last admin cannot be demoted (422 `last_admin`). Returns the member as in
-     * a list item of {@see listMembers()}.
+     * Replaces the system role of a member (needs `club.permissions.manage`, re-checked under the club lock; only
+     * holders of the Admin role may grant it). The last admin cannot be demoted (422 `last_admin`). Other assigned
+     * roles stay. Returns the member as in a list item of {@see listMembers()}.
      */
     public function changeRole(Club $club, string $memberId, ClubRole $role, User $actor): array
     {
-        return $this->em->wrapInTransaction(function () use ($club, $memberId, $role, $actor): array {
-            $this->em->lock($club, LockMode::PESSIMISTIC_WRITE);
-            $this->assertAdmin($club, $actor);
-            $cu = $this->findMembership($club, $memberId);
-            if (ClubRole::ADMIN === $this->roleReader->role($club, $memberId) && ClubRole::ADMIN !== $role && $this->countAdmins($club) <= 1) {
-                throw new ApiProblemException(422, 'The last admin cannot be demoted', self::LAST_ADMIN_CODE);
-            }
-            $cu->setRole($role);
-            $this->em->flush();
-
-            return [
-                'id' => $cu->getUser()->getId(),
-                'name' => $cu->getUser()->getName(),
-                'email' => $cu->getUser()->getEmail(),
-                'role' => $role->value,
-            ];
-        });
-    }
-
-    /** Re-checked under the club lock: the role the voter saw may have changed in the meantime. */
-    private function assertAdmin(Club $club, User $actor): void
-    {
-        $cu = $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $actor]);
-        if (null === $cu) {
-            throw new ApiProblemException(403, 'Not a member of this club', self::FORBIDDEN_CODE);
-        }
-        if (ClubRole::ADMIN !== $this->roleReader->role($club, $actor)) {
-            throw new ApiProblemException(403, 'Only club admins can do this', self::FORBIDDEN_CODE);
-        }
+        return $this->memberRoles->setSystemRole($club, $memberId, $role, $actor);
     }
 
     private function findMembership(Club $club, string $memberId): ClubUser

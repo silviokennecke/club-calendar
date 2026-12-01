@@ -418,6 +418,11 @@ readonly class AuthService
         $this->em->wrapInTransaction(function () use ($user): void {
             // L1: a club never loses its last member; the user deletes such a club first.
             $this->clubs->assertNotLastMemberAnywhere($user);
+            // Audit entries about this user as the affected person lose the reference (actor_id is cleared by the FK).
+            $this->em->getConnection()->executeStatement(
+                "UPDATE audit_entry SET context = JSON_REMOVE(context, '$.targetUserId') WHERE JSON_UNQUOTE(JSON_EXTRACT(context, '$.targetUserId')) = ?",
+                [$user->getId()],
+            );
             $this->em->remove($user);
             $this->em->flush();
         });

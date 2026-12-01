@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Audit\AuditAction;
+use App\Audit\AuditRecorder;
 use App\Entity\Club;
 use App\Entity\ClubInvitation;
 use App\Entity\ClubUser;
@@ -49,6 +51,7 @@ readonly class ClubInvitationService
         private ClockInterface $clock,
         private MessageBusInterface $bus,
         private AuthRateLimiter $limiter,
+        private AuditRecorder $audit,
     ) {
     }
 
@@ -89,6 +92,7 @@ readonly class ClubInvitationService
                 return null;
             }
             $this->em->flush();
+            $this->audit->record(AuditAction::InvitationCreated, 'club_invitation', $open->getId(), $club->getId(), null, ['role' => $role->value]);
 
             return [$open, $token];
         });

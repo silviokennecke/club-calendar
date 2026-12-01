@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.18'
+  version: '1.19'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -339,6 +339,8 @@ info:
     | `feedsPerClub` | 50 feeds per club |
     | `feedMembersPerFeed` | 5000 people with stored access per feed (assign, claim) |
     | `calendarMembersPerCalendar` | 500 calendar permissions per calendar (`POST /api/calendars/{calendarId}/members`) |
+    | `rolesPerClub` | 50 custom roles per club (`POST /api/clubs/{clubId}/roles`) |
+    | `rolesPerUserAndClub` | 20 stored roles per member and club (`PUT …/members/{userId}/roles`; the implicit Member role does not count) |
     | `holidayCalendarsPerCalendar` | 20 holiday calendars |
     | `mcpClientsPerUser` | 20 connected apps (MCP grants) per user (consent decision) |
 
@@ -389,6 +391,8 @@ tags:
     description: OAuth 2.0 / OpenID Connect sign-in and account linking (browser redirects).
   - name: Clubs
     description: Clubs, their members and their invitations.
+  - name: Roles
+    description: Roles and scopes of a club, role assignment to members (`club.permissions.manage`), the static scope registry.
   - name: Invitations
     description: Club invitations of the signed-in user (list, accept, decline); club members manage them under Clubs.
   - name: Calendars
@@ -2325,7 +2329,7 @@ paths:
       tags: [Clubs]
       summary: Members of a club (paginated, searchable)
       description: >-
-        Viewers and above may read. Ordered by name, then id. The body stays a plain list of one page; the number of
+        Needs `club.members.read`. Each item carries the stored `roles`. Ordered by name, then id. The body stays a plain list of one page; the number of
         all matches is in the `X-Total-Count` header. `q` matches name or e-mail (case-insensitive, at most 100
         characters, `%` and `_` are literal). Invalid values are a 400 `validation_failed` with the field.
       operationId: listMembers
@@ -2595,15 +2599,222 @@ paths:
         '404': { $ref: '#/components/responses/InvitationNotFound' }
         '422': { $ref: '#/components/responses/InvitationUnprocessable' }
 
+  /api/permissions/scopes:
+    get:
+      tags: [Roles]
+      summary: Scope registry and system role sets
+      description: >-
+        Static for every club (any signed-in user): all scopes with level, direct `requires` (the server resolves the
+        transitive closure) and `impliedCalendarScopes` (calendar scopes a club scope grants on every calendar), plus
+        the resolved scope sets of the four system roles, so clients duplicate nothing.
+      operationId: getScopeRegistry
+      responses:
+        '200':
+          description: Registry.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scopes, systemRoles]
+                properties:
+                  scopes:
+                    type: array
+                    items:
+                      type: object
+                      required: [scope, level, requires, impliedCalendarScopes]
+                      properties:
+                        scope: { type: string }
+                        level: { type: string, enum: [club, calendar, resource] }
+                        requires: { type: array, items: { type: string } }
+                        impliedCalendarScopes: { type: array, items: { type: string } }
+                  systemRoles:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, systemKey, scopes, canDeleteClub]
+                      properties:
+                        id: { type: string }
+                        systemKey: { type: string, enum: [admin, editor, viewer, member] }
+                        scopes: { type: array, items: { type: string } }
+                        canDeleteClub: { type: boolean, description: 'Deleting the club is a flag of the system role Admin, not a scope.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/clubs/{clubId}/roles:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+    get:
+      tags: [Roles]
+      summary: Roles of a club
+      description: System roles (Admin, Editor, Viewer, Member) first, then the club's custom roles by name. Needs `club.permissions.manage`.
+      operationId: listRoles
+      responses:
+        '200':
+          description: Roles.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Role' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Roles]
+      summary: Create a custom role
+      description: >-
+        Needs `club.permissions.manage`, which may grant every scope (escalation is deliberate and traceable in the
+        audit log). `scopes` is optional: a list of entries (`{scope, entityId}`) or plain scope strings (global).
+        Only explicitly chosen scopes are stored; dependencies are resolved on read. Names are unique per club (also
+        against the system role names), ignoring case: `422 duplicate_name`. At most 50 custom roles per club
+        (`422 quota_exceeded`, resource `rolesPerClub`).
+      operationId: createRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 60 }
+                scopes: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/RoleScopeEntry' } }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Role' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: "`invalid_scope` (unknown scope, or a club scope with an entity id), `unknown_reference` (calendar/resource of another club or of the wrong level), `duplicate_name`, `quota_exceeded`."
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /api/clubs/{clubId}/roles/{roleId}:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+      - { name: roleId, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [Roles]
+      summary: Rename a custom role
+      description: Needs `club.permissions.manage`. System roles are `422 system_role_immutable`; an unknown role (or one of another club) is `404 role_not_found`.
+      operationId: renameRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 60 }
+      responses:
+        '200':
+          description: The role.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Role' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'Club unknown (no `code`), or `role_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '422': { description: '`system_role_immutable` or `duplicate_name`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    delete:
+      tags: [Roles]
+      summary: Delete a custom role
+      description: Needs `club.permissions.manage`. Removes the role with its entries and all assignments. System roles are `422 system_role_immutable`.
+      operationId: deleteRole
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'Club unknown (no `code`), or `role_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '422': { description: '`system_role_immutable`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
+  /api/clubs/{clubId}/roles/{roleId}/scopes:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+      - { name: roleId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Roles]
+      summary: Replace the scope entries of a role
+      description: >-
+        Needs `club.permissions.manage`. Replaces all entries of the role; duplicates are merged. Club scopes only with
+        `entityId` null; calendar and resource scopes with an `entityId` only for a calendar or resource of this club
+        of the matching level (`422 unknown_reference`). System roles are not configurable, but accept additions with
+        an `entityId` (e.g. `resource.calendar.read` for Member on one resource); an entry without `entityId` is
+        `422 system_role_immutable`, and only the entries of this club are replaced. Entries only add rights (no deny).
+        At most 1000 entries.
+      operationId: replaceRoleScopes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries]
+              properties:
+                entries: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/RoleScopeEntry' } }
+      responses:
+        '200':
+          description: The role with the new entries.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Role' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'Club unknown (no `code`), or `role_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '422': { description: '`invalid_scope`, `unknown_reference` or `system_role_immutable`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
+  /api/clubs/{clubId}/members/{userId}/roles:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+      - { name: userId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Roles]
+      summary: Replace the roles of a member
+      description: >-
+        Needs `club.permissions.manage` (checked again under the club lock against the current state). Replaces the
+        set of stored roles; the system role Member is implicit and may be listed (ignored). The effective rights are
+        the union of all roles. Granting the system role Admin is only allowed for holders of the Admin role
+        (`403 forbidden`); removing it needs only `club.permissions.manage`. The last admin keeps the role
+        (`422 last_admin`). Roles must be system roles or belong to the club (`422 unknown_reference`, field
+        `roleIds`); at most 20 stored roles per member (`422 quota_exceeded`, `rolesPerUserAndClub`). An id that is no
+        member is `404 member_not_found`.
+      operationId: setMemberRoles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roleIds]
+              properties:
+                roleIds: { type: array, maxItems: 500, items: { type: string } }
+      responses:
+        '200':
+          description: The member with `role` (highest system role) and `roles`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'Club unknown (no `code`), or `member_not_found`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '422': { description: '`unknown_reference`, `last_admin` or `quota_exceeded`.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
   /api/clubs/{clubId}/members/{userId}:
     parameters:
       - { $ref: '#/components/parameters/ClubId' }
       - { name: userId, in: path, required: true, schema: { type: string } }
     patch:
       tags: [Clubs]
-      summary: Change the role of a member
+      summary: Change the system role of a member
       description: >-
-        Needs `club.permissions.manage` (admins by default; `403` otherwise, checked again under the club lock). Demoting the last admin is `422 last_admin`;
+        Replaces only the system role (other assigned roles stay); same rules as `PUT …/roles`. Needs `club.permissions.manage` (`403` otherwise, checked again under the club lock); granting `admin` needs the Admin role. Demoting the last admin is `422 last_admin`;
         an unknown role is `422 invalid_role` (field `role`). An id that is no member is `404 member_not_found`.
       operationId: changeMemberRole
       requestBody:
@@ -2638,8 +2849,8 @@ paths:
       tags: [Clubs]
       summary: Remove a member
       description: >-
-        Removes the membership. Leaving the club oneself is open to every role; removing somebody else needs an
-        admin (`403`). An id that is no member of the club is
+        Removes the membership. Leaving the club oneself is open to every role; removing somebody else needs
+        `club.permissions.manage` (`403`). An id that is no member of the club is
         `404 member_not_found`, the same answer for unknown ids and for users outside the club. The last
         member can neither be removed nor leave: `422 last_member` (a club never has zero members; the
         club row is locked for the check, so concurrent removals cannot empty it). Delete the club instead.
@@ -5567,6 +5778,9 @@ components:
         | `last_admin` | 422 | `DELETE /api/clubs/{clubId}/members/{userId}`, `PATCH …`: the user is the only admin (removing, leaving, demoting); promote another member first |
         | `last_admin_of_club` | 422 | `DELETE /api/auth/me`: the user is the only admin of a club with other members |
         | `forbidden` | 403 | Member routes: the role is too low for the service check (removing another member or changing a role without being admin) |
+        | `role_not_found` | 404 | `PATCH`/`DELETE /api/clubs/{clubId}/roles/{roleId}`, `PUT …/scopes`: unknown role or one of another club |
+        | `system_role_immutable` | 422 | Renaming/deleting a system role; `PUT …/scopes` of a system role with an entry without `entityId` |
+        | `invalid_scope` | 422 | Role scope entries: unknown scope value, or a club scope with an `entityId` |
         | `invalid_role` | 422 | `PATCH /api/clubs/{clubId}/members/{userId}`: role is none of member, viewer, editor, admin (field `role`) |
         | `invitation_not_found` | 404 | Club invitation routes: unknown, answered or revoked invitation, or one of another club; `/api/invitations/*`: unknown token or id, an invitation for another address, or an unconfirmed user (all the same answer) |
         | `feed_not_found` | 404 | `POST /api/feed/{feedId}/claim`, `GET /api/feed/{feedId}/membership`: unknown feed, wrong or missing secret of a `PRIVATE` feed, or all calendars archived (one answer, no oracle) |
@@ -5693,6 +5907,9 @@ components:
         - last_admin_of_club
         - forbidden
         - invalid_role
+        - role_not_found
+        - system_role_immutable
+        - invalid_scope
         - invitation_not_found
         - invitation_expired
         - feed_not_found
@@ -5827,7 +6044,11 @@ components:
             properties:
               clubId: { type: string }
               clubName: { type: string }
-              role: { type: string, enum: [member, viewer, editor, admin] }
+              role: { type: string, enum: [member, viewer, editor, admin], description: Highest system role. }
+              roles:
+                type: array
+                description: Names of the stored roles of the membership (system and custom; the implicit Member role is not listed).
+                items: { type: string }
               lastCalendarId: { type: [string, 'null'] }
         feedAccess:
           type: array
@@ -6221,7 +6442,45 @@ components:
         id: { type: string }
         name: { type: string }
         email: { type: string, format: email }
-        role: { $ref: '#/components/schemas/ClubRole' }
+        role: { $ref: '#/components/schemas/ClubRole', description: 'Highest system role of the member.' }
+        roles:
+          type: array
+          description: Stored roles of the member (system and custom; the implicit Member role is not listed). Only in the member list and in the answers of the role routes.
+          items: { $ref: '#/components/schemas/MemberRoleRef' }
+    MemberRoleRef:
+      type: object
+      required: [id, name, system]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        system: { type: boolean }
+    RoleScopeEntry:
+      type: object
+      required: [scope]
+      properties:
+        scope: { type: string, example: calendar.events.write }
+        entityId: { type: [string, 'null'], description: 'Null = global (all calendars/resources of the club); otherwise the id of a calendar or resource of this club, by the level of the scope. Club scopes always null.' }
+    Role:
+      type: object
+      required: [id, name, system, systemKey, userCount, scopes, resolved, resolvedByEntity]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        system: { type: boolean }
+        systemKey: { type: [string, 'null'], enum: [admin, editor, viewer, member, null] }
+        userCount: { type: integer, description: 'Members holding the role (system role Member = all members).' }
+        scopes:
+          type: array
+          description: 'Explicitly stored entries (system roles: only the additions for a single calendar or resource of this club).'
+          items: { $ref: '#/components/schemas/RoleScopeEntry' }
+        resolved:
+          type: array
+          description: 'Closure of the global entries (system roles: their fixed default set) incl. the calendar scopes that club scopes grant on every calendar.'
+          items: { type: string }
+        resolvedByEntity:
+          type: object
+          description: Closure of the entries per calendar or resource id (additions only).
+          additionalProperties: { type: array, items: { type: string } }
     CalendarMember:
       type: object
       required: [userId, name, email, clubRole, createdAt]

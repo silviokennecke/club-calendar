@@ -207,6 +207,8 @@ class UserDataExportServiceTest extends KernelTestCase
         self::assertSame(['Alpha Club', 'Beta Club'], array_column($data['memberships'], 'clubName'));
         self::assertSame('admin', $data['memberships'][0]['role']);
         self::assertSame('viewer', $data['memberships'][1]['role']);
+        self::assertCount(1, $data['memberships'][0]['roles']);
+        self::assertCount(1, $data['memberships'][1]['roles']);
 
         self::assertSame([], $data['feedAccess']); // the feed member row is b's
 

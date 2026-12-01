@@ -115,14 +115,14 @@ class ClubController extends AbstractApiController
     {
         $user = $this->userResolver->resolve();
         if ($user->getId() !== $userId && !$this->hasScope(Scope::ClubPermissionsManage, $club)) {
-            throw new ApiProblemException(403, 'Only club admins can do this', ClubService::FORBIDDEN_CODE);
+            throw new ApiProblemException(403, 'Missing permission to remove members', ClubService::FORBIDDEN_CODE);
         }
         $this->clubService->removeMember($club, $userId, $user);
 
         return new JsonResponse(['ok' => true]);
     }
 
-    /** Admins only (the service re-checks under the club lock): `{role: member|viewer|editor|admin}`. */
+    /** Needs `club.permissions.manage` (the service re-checks under the club lock): `{role: member|viewer|editor|admin}`. */
     #[Route('/{clubId}/members/{userId}', methods: ['PATCH'])]
     public function changeRole(#[MapEntity(id: 'clubId')] Club $club, string $userId, Request $request): JsonResponse
     {

@@ -135,9 +135,8 @@ class ClubScopeTest extends WebTestCase
         $this->assertSame(403, $this->req($reader, 'PATCH', $this->base('/members/'.$target->getId()), ['role' => 'viewer'])['status']);
         $this->assertSame(403, $this->req($reader, 'DELETE', $this->base('/members/'.$target->getId()))['status']);
         $manager = $this->userWith([Scope::ClubPermissionsManage]);
-        // passes the scope check; the service re-check under the lock (admin role) stays until AP7
-        $r = $this->req($manager, 'PATCH', $this->base('/members/'.$target->getId()), ['role' => 'viewer']);
-        $this->assertSame('Only club admins can do this', $r['body']['detail']);
+        // the scope is enough (granting the Admin role is the only exception, see RoleManagementTest)
+        $this->assertSame(200, $this->req($manager, 'PATCH', $this->base('/members/'.$target->getId()), ['role' => 'viewer'])['status']);
         $this->assertSame(200, $this->req($this->admin, 'PATCH', $this->base('/members/'.$target->getId()), ['role' => 'viewer'])['status']);
         // leaving stays open to everybody
         $this->assertSame(200, $this->req($reader, 'DELETE', $this->base('/members/'.$reader->getId()))['status']);
