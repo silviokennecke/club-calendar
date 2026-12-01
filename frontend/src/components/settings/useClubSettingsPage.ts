@@ -3,14 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api";
 import { calendarBase } from "@/components/layout/navigation";
 import type { ShellData } from "@/components/layout/shellTypes";
-import { permissionsFor } from "@/lib/club/permissions";
+import { can, useMyPermissions } from "@/lib/permissions";
 import type { Calendar, Club } from "@/lib/types";
 import { clubSettingsRoutes } from "./clubSettingsRoutes";
 
 /**
  * Shared context of the club settings pages (locations, target groups, feeds): they live below
  * `/clubs/:clubId/settings` and have no calendar in the URL, so there is no archived state, only the
- * club role. Counterpart of `useSettingsPage` for the calendar settings.
+ * scopes of the signed-in user. Counterpart of `useSettingsPage` for the calendar settings.
  */
 export function useClubSettingsPage() {
   const { clubId = "" } = useParams<{ clubId: string }>();
@@ -29,8 +29,9 @@ export function useClubSettingsPage() {
   });
 
   const club = (shell?.clubs ?? clubsQuery.data)?.find((c) => c.id === clubId);
-  const { canEdit, isAdmin } = permissionsFor(club?.role);
-  const roleLoading = !club?.role && !shell && clubsQuery.isLoading;
+  const permissions = useMyPermissions(clubId);
+  const perms = permissions.data;
+  const permissionsLoading = permissions.isLoading || (!club && !shell && clubsQuery.isLoading);
   const calendars = calendarsQuery.data ?? [];
   const activeCalendars = calendars.filter((c) => !c.archivedAt);
   // The calendar of the shell (current or last used), else the first active one: target of links that
@@ -40,14 +41,13 @@ export function useClubSettingsPage() {
   return {
     clubId,
     club,
-    /** The club role is still loading (no write control until known). */
-    roleLoading,
-    /** Role editor or admin: may write locations and target groups. */
-    canEdit,
-    /** Role admin: manages feeds. */
-    isAdmin,
-    /** Role too low to write (also while the role is unknown). Club data has no archived state. */
-    readOnly: !canEdit,
+    /** The permissions are still loading (no write control until known). */
+    permissionsLoading,
+    canManageLocations: can(perms, "club.locations.manage"),
+    canManageGroups: can(perms, "club.groups.manage"),
+    canManageResources: can(perms, "club.resources.manage"),
+    canReadFeeds: can(perms, "club.feeds.read"),
+    canManageFeeds: can(perms, "club.feeds.manage"),
     /** Calendars of the club (archived ones included) and whether they are still loading. */
     calendars,
     calendarsLoading: calendarsQuery.isLoading,

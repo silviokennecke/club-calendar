@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Icon, IconButton, Logo, StatusBadge, Tooltip } from "@/components/ui/shared";
 import { cn } from "@/lib/utils";
-import { isPlainMember, roleAtLeast } from "@/lib/club/permissions";
+import { isPlainMember } from "@/lib/club/permissions";
+import { canAnyResource, useMyPermissions } from "@/lib/permissions";
 import { apiGet } from "@/lib/api";
 import type { Resource } from "@/lib/types";
 import { HelpCenterLink } from "@/docs/HelpCenterLink";
@@ -38,12 +39,13 @@ export function Sidebar({ data }: { data: ShellData }) {
   const unavailable = data.contextState === "unavailable";
   // A plain member without any calendar permission only has Mein Verein.
   const member = isPlainMember(club?.role) && !navCalendarId;
-  // Same query as the resources page, so a star toggled there updates the sidebar. Staff only.
-  const staff = roleAtLeast(club?.role, "viewer") && !!navCalendarId;
+  const perms = useMyPermissions(data.clubId).data;
+  // Same query as the resources page, so a star toggled there updates the sidebar. Only with a resource calendar scope.
+  const seesResources = canAnyResource(perms, "resource.calendar.read") && !!navCalendarId;
   const resources = useQuery<Resource[]>({
     queryKey: ["resources", data.clubId],
     queryFn: () => apiGet<Resource[]>(`/api/clubs/${data.clubId}/resources`),
-    enabled: staff,
+    enabled: seesResources,
   });
   const favorites = (resources.data ?? [])
     .filter((r) => r.favorite)
@@ -131,7 +133,7 @@ export function Sidebar({ data }: { data: ShellData }) {
 
       {(navCalendarId || member) && (
         <nav className="ap-navgroup" aria-label={t("shell.navLabel")}>
-          {buildNavGroups(data.clubId, navCalendarId, club?.role, favorites).map((group) => (
+          {buildNavGroups(data.clubId, navCalendarId, perms, favorites).map((group) => (
             <div key={group.titleKey} className="ap-navgroup">
               <div className={cn("ap-navtitle", collapsed && "ap-navtitle--rail")}>
                 {t(group.titleKey)}

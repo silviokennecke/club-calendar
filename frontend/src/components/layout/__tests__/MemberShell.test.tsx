@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "../AppShell";
 import { buildNavGroups, buildTabs } from "../navigation";
 import type { ClubRole } from "@/lib/types";
+import { permissionsForRole } from "@/test/clubRole";
 
 const apiGet = vi.fn();
 const updateUser = vi.fn();
@@ -68,6 +69,8 @@ beforeEach(() => {
           role,
         })),
       );
+    const own = /^\/api\/clubs\/([^/]+)\/my-permissions$/.exec(path);
+    if (own) return Promise.resolve(permissionsForRole(roles[own[1]] ?? "member", ["k1"]));
     if (/\/calendars/.test(path)) return Promise.resolve([{ id: "k1", name: "Hauptkalender" }]);
     return Promise.resolve([]);
   });
@@ -116,6 +119,14 @@ describe("AppShell for a member with calendar permissions", () => {
             calendars: [{ id: "k1", name: "Hauptkalender", timezone: null, archivedAt: null }],
           },
         ]);
+      if (path === "/api/clubs/m1/my-permissions")
+        return Promise.resolve({
+          clubScopes: [],
+          calendars: { k1: ["calendar.read"] },
+          resources: {},
+          canDeleteClub: false,
+          systemRoles: [],
+        });
       return Promise.resolve([]);
     });
   });
@@ -162,14 +173,13 @@ describe("AppShell for a member with calendar permissions", () => {
     expect(screen.getAllByText("Hauptkalender").length).toBeGreaterThan(0);
   });
 
-  it.each([
-    "/clubs/m1/calendars/k2",
-    "/clubs/m1/calendars/k1/settings/permissions",
-    "/clubs/m1/settings/locations",
-  ])("still redirects %s to Mein Verein", async (path) => {
-    renderCalendar(path);
-    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/clubs/m1/me"));
-  });
+  it.each(["/clubs/m1/calendars/k2", "/clubs/m1/settings/locations"])(
+    "still redirects %s to Mein Verein",
+    async (path) => {
+      renderCalendar(path);
+      await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/clubs/m1/me"));
+    },
+  );
 
   it("shows the calendar entries for Mein Verein, too", async () => {
     renderCalendar("/clubs/m1/me");
@@ -199,15 +209,19 @@ describe("AppShell for staff", () => {
 
 describe("navigation per role", () => {
   it("gives a member only Mein Verein in the sidebar and the tab bar", () => {
-    const groups = buildNavGroups("c1", null, "member");
+    const groups = buildNavGroups("c1", null, permissionsForRole("member"));
     expect(groups.flatMap((g) => g.items.map((i) => i.href))).toEqual(["/clubs/c1/me"]);
-    expect(buildTabs("c1", null, "member").map((t) => t.key)).toEqual(["me"]);
+    expect(buildTabs("c1", null, permissionsForRole("member")).map((t) => t.key)).toEqual(["me"]);
   });
 
   it.each<ClubRole>(["viewer", "editor", "admin"])("keeps the staff navigation for %s", (role) => {
-    const hrefs = buildNavGroups("c1", "k1", role).flatMap((g) => g.items.map((i) => i.href));
+    const perms = permissionsForRole(role);
+    const hrefs = buildNavGroups("c1", "k1", perms).flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toContain("/clubs/c1/me");
     expect(hrefs).toContain("/clubs/c1/calendars/k1/events");
-    expect(buildTabs("c1", "k1", role).map((t) => t.key)).not.toContain("me");
+    // "Mein Verein" takes the feeds tab's place for users without feed access.
+    expect(buildTabs("c1", "k1", perms).map((t) => t.key)).toContain(
+      role === "viewer" ? "me" : "feeds",
+    );
   });
 });

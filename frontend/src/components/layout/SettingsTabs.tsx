@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useMyPermissions } from "@/lib/permissions";
 import { buildClubSettingsTabs, buildSettingsTabs, type SettingsTab } from "./navigation";
 
 function TabLinks({ tabs, label }: { tabs: SettingsTab[]; label: string }) {
@@ -19,28 +20,21 @@ function TabLinks({ tabs, label }: { tabs: SettingsTab[]; label: string }) {
 }
 
 /** Tabs for the calendar settings sub-pages (design: SettingsTabs.dc.html). */
-export function SettingsTabs({
-  clubId,
-  calendarId,
-  isAdmin,
-}: {
-  clubId: string;
-  calendarId: string;
-  isAdmin?: boolean;
-}) {
+export function SettingsTabs({ clubId, calendarId }: { clubId: string; calendarId: string }) {
   const { t } = useTranslation();
   return (
-    <TabLinks
-      tabs={buildSettingsTabs(clubId, calendarId, isAdmin)}
-      label={t("shell.settingsTabs.label")}
-    />
+    <TabLinks tabs={buildSettingsTabs(clubId, calendarId)} label={t("shell.settingsTabs.label")} />
   );
 }
 
-/** Tabs for the club settings sub-pages (locations, target groups). */
+/** Tabs for the club settings sub-pages (locations, target groups, resources) the user may manage. */
 export function ClubSettingsTabs({ clubId }: { clubId: string }) {
   const { t } = useTranslation();
+  const perms = useMyPermissions(clubId).data;
   return (
-    <TabLinks tabs={buildClubSettingsTabs(clubId)} label={t("shell.settingsTabs.clubLabel")} />
+    <TabLinks
+      tabs={buildClubSettingsTabs(clubId, perms)}
+      label={t("shell.settingsTabs.clubLabel")}
+    />
   );
 }

@@ -23,7 +23,7 @@ import { useAuth } from "@/lib/auth-context";
 import { focusAfterDialog } from "@/lib/focus";
 import { formatDate } from "@/lib/dateFormat";
 import { isBlank } from "@/lib/club";
-import { permissionsFor } from "@/lib/club/permissions";
+import { useCan } from "@/lib/permissions";
 import type { Calendar, Club } from "@/lib/types";
 
 /**
@@ -42,7 +42,7 @@ export function CalendarsSection({ club }: { club: Club }) {
   const [saving, setSaving] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Creating, archiving, duplicating and deleting calendars is admin-only.
-  const { isAdmin } = permissionsFor(club.role);
+  const canManage = useCan("club.calendars.manage", { clubId: club.id });
 
   const calendars = useQuery<Calendar[]>({
     queryKey: ["calendars", club.id, "all"],
@@ -126,7 +126,7 @@ export function CalendarsSection({ club }: { club: Club }) {
           <div className="ap-panel ap-panel--flush" style={{ boxShadow: "none" }}>
             <ul className="ap-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {active.map((c) => (
-                <CalendarRow key={c.id} club={club} calendar={c} isAdmin={isAdmin} />
+                <CalendarRow key={c.id} club={club} calendar={c} canManage={canManage} />
               ))}
             </ul>
           </div>
@@ -147,7 +147,7 @@ export function CalendarsSection({ club }: { club: Club }) {
                 aria-labelledby="cl-arch-h"
               >
                 {archived.map((c) => (
-                  <CalendarRow key={c.id} club={club} calendar={c} isAdmin={isAdmin} archived />
+                  <CalendarRow key={c.id} club={club} calendar={c} canManage={canManage} archived />
                 ))}
               </ul>
             </div>
@@ -166,7 +166,7 @@ export function CalendarsSection({ club }: { club: Club }) {
           </h2>
           <p>{t("club.calendars.text")}</p>
         </div>
-        {isAdmin && (
+        {canManage && (
           <Button
             ref={toggleRef}
             variant="secondary"
@@ -179,7 +179,7 @@ export function CalendarsSection({ club }: { club: Club }) {
           </Button>
         )}
       </div>
-      {isAdmin && creating && (
+      {canManage && creating && (
         <form
           id="cl-newcal-form"
           className="ap-panel ap-panel--sunken ap-stack"
@@ -238,12 +238,12 @@ export function CalendarsSection({ club }: { club: Club }) {
 function CalendarRow({
   club,
   calendar,
-  isAdmin,
+  canManage,
   archived = false,
 }: {
   club: Club;
   calendar: Calendar;
-  isAdmin: boolean;
+  canManage: boolean;
   archived?: boolean;
 }) {
   const { t } = useTranslation();
@@ -290,7 +290,7 @@ function CalendarRow({
         >
           {t(archived ? "club.calendars.view" : "club.calendars.open")}
         </Link>
-        {!isAdmin ? null : archived ? (
+        {!canManage ? null : archived ? (
           <Button
             variant="secondary"
             aria-label={t("club.calendars.restoreLabel", { name })}
@@ -330,7 +330,7 @@ function CalendarRow({
             />
           </>
         )}
-        {isAdmin && (
+        {canManage && (
           <Button
             variant="ghost-danger"
             aria-label={t("club.calendars.deleteLabel", { name })}

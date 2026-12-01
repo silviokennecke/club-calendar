@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/shared";
 import type { ShellData } from "./shellTypes";
 import { useClubCreationAllowed } from "@/lib/registration";
 import { calendarSwitchPath } from "./calendarSwitchPath";
+import { useCan } from "@/lib/permissions";
 
 interface ItemsProps {
   data: ShellData;
@@ -62,6 +63,7 @@ export function ClubMenuItems({
 export function CalendarMenuItems({ data, onNavigate }: ItemsProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const canManageCalendars = useCan("club.calendars.manage", { clubId: data.clubId });
   return (
     <>
       {data.calendars.map((cal) => {
@@ -84,7 +86,7 @@ export function CalendarMenuItems({ data, onNavigate }: ItemsProps) {
           </Link>
         );
       })}
-      {data.role !== "member" && (
+      {canManageCalendars && (
         <>
           <hr />
           <Link className="ap-menuitem" to={`/clubs/${data.clubId}/calendars`} onClick={onNavigate}>

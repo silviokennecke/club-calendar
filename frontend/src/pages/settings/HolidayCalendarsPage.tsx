@@ -56,8 +56,8 @@ export default function HolidayCalendarsPage() {
   const qc = useQueryClient();
   const page = useSettingsPage();
   const { calendarId, timeZone } = page;
-  // Holiday calendars are club-staff territory: a member with a calendar permission only reads them.
-  const readOnly = page.readOnly || !page.roleCanManageClub;
+  // Writing holiday calendars needs `calendar.holidays.manage` on this calendar; everyone else only reads them.
+  const readOnly = page.isArchived || !page.canManageHolidays;
   const queryKey = ["holidayCalendars", calendarId];
 
   const [mode, setMode] = useState<"predefined" | "ics">("predefined");
@@ -340,7 +340,7 @@ export default function HolidayCalendarsPage() {
   }
 
   return (
-    <SettingsLayout>
+    <SettingsLayout readOnly={!page.canManageHolidays}>
       <p className="t-body t-muted t-prose">{t("settings.holidays.description")}</p>
 
       {!readOnly && (

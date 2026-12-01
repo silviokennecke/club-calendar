@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import ResourceCalendarPage from "../ResourceCalendarPage";
 import type { ShellData } from "@/components/layout/shellTypes";
+import { permissionsForRole, seedPermissions } from "@/test/clubRole";
+import type { ClubRole } from "@/lib/types";
 
 const apiGet = vi.fn();
 vi.mock("@/lib/api", async (orig) => ({
@@ -45,6 +47,18 @@ function Probe() {
 
 function renderPage(role: string, entry = "/clubs/c1/resources/r1/calendar?date=2026-10-08") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const perms = permissionsForRole(role as ClubRole);
+  if (role === "member") {
+    // A plain member writes only where a role grants it, and sees busy time only.
+    perms.calendars = Object.fromEntries(
+      (memberCals as { id: string }[]).map((c) => [
+        c.id,
+        ["calendar.read", "calendar.events.write"],
+      ]),
+    ) as typeof perms.calendars;
+    perms.resources = { r1: ["resource.calendar.read"] };
+  }
+  seedPermissions(client, "c1", role as ClubRole, perms);
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[entry]}>
@@ -192,7 +206,7 @@ describe("ResourceCalendarPage", () => {
 
     it("lets a plain member use only permitted calendars", async () => {
       memberCals = [cal("k9", "Mein Kalender")];
-      shellCalendars = [cal("k1", "Schießbetrieb")];
+      shellCalendars = [cal("k1", "Schießbetrieb"), cal("k9", "Mein Kalender")];
       renderPage("member");
       await screen.findByRole("grid", { name: "Oktober 2026" });
       await userEvent.click(screen.getByRole("button", { name: "Termin anlegen" }));

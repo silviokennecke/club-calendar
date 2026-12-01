@@ -57,15 +57,6 @@ export interface MemberCalendar {
   archivedAt: string | null;
 }
 
-/** A club member with a permission for one calendar (`GET /api/calendars/:id/members`). */
-export interface CalendarMember {
-  userId: string;
-  name: string;
-  email: string;
-  clubRole: ClubRole;
-  createdAt: string;
-}
-
 export type FeedSignup = "off" | "internal" | "public";
 
 /** Member of a club (`GET /api/clubs/:id/members`). */
@@ -178,15 +169,12 @@ export interface Location {
   usage?: LocationUsage;
 }
 
-export type ResourceVisibility = "staff" | "members";
-
 export interface Resource {
   id: string;
   clubId: string;
   type: "location";
   name: string;
   locationId: string;
-  visibility: ResourceVisibility;
   allowDoubleBooking: boolean;
   bufferMinutes: number;
   /** Favourite of the signed-in user. */

@@ -43,7 +43,7 @@ export default function TemplatesPage() {
   const query = params.get("q") ?? "";
   const [deleting, setDeleting] = useState<EventTemplate | null>(null);
   const here = location.pathname + location.search;
-  const readOnly = page.readOnly;
+  const readOnly = page.isArchived || !page.canManageTemplates;
 
   const templates = useQuery<EventTemplate[]>({
     queryKey: ["templates", page.calendarId],

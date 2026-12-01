@@ -1,24 +1,22 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/ui/shared";
-import type { ClubRole } from "@/lib/types";
+import { useMyPermissions } from "@/lib/permissions";
 import { activeNavKey, buildTabs, tabForNavKey } from "./navigation";
 
 interface TabbarProps {
   clubId: string;
-  /** Role of the signed-in user (viewers get no feeds tab). */
-  role?: ClubRole;
   /** Null for a plain member (no calendars): the bar then holds only "Mein Verein". */
   calendarId: string | null;
 }
 
 /** Mobile bottom tabs: Kalender, Termine, Veröffentlichen, Mehr. */
-export function Tabbar({ clubId, calendarId, role }: TabbarProps) {
+export function Tabbar({ clubId, calendarId }: TabbarProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const tabs = buildTabs(clubId, calendarId, role);
+  const tabs = buildTabs(clubId, calendarId, useMyPermissions(clubId).data);
   const navTab = tabForNavKey(activeNavKey(pathname, clubId, calendarId));
-  // Staff reach "Mein Verein" through "Mehr".
+  // Without a "Mein Verein" tab it is reached through "Mehr".
   const activeTab = navTab === "me" && !tabs.some((tab) => tab.key === "me") ? "more" : navTab;
 
   return (

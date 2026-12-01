@@ -105,7 +105,7 @@ export default function CalendarPage() {
   const anchor = parseAnchor(remembered ? remembered.date : params.get("date"), today);
   const isArchived = !!calendar?.archivedAt;
   // Club role (shell clubs, or the club list when rendered without the shell).
-  const { roleCanEdit, isAdmin } = useEventPage();
+  const { roleCanEdit, canManageCalendars } = useEventPage();
   const canEdit = !!calendar && !isArchived && roleCanEdit;
   const filtering = selectedGroups.length > 0;
 
@@ -376,7 +376,7 @@ export default function CalendarPage() {
               icon="lock"
               title={t("shell.archivedReadOnly")}
               action={
-                isAdmin && (
+                canManageCalendars && (
                   <Button variant="secondary" onClick={handleUnarchive} loading={unarchiving}>
                     {t("calendar.archived.unarchive")}
                   </Button>

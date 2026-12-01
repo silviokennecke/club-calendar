@@ -18,7 +18,8 @@ import { apiDelete, apiGetWithTotal, apiPatch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { focusAfterDialog } from "@/lib/focus";
 import { isInvalidRole, isLastAdmin, isLastMember, isMemberGone } from "@/lib/club";
-import { CLUB_ROLES, permissionsFor } from "@/lib/club/permissions";
+import { CLUB_ROLES } from "@/lib/club/permissions";
+import { invalidateMyPermissions, useCan } from "@/lib/permissions";
 import type { Club, ClubMember, ClubRole } from "@/lib/types";
 import { InviteSection } from "./InviteSection";
 import { LeaveClubDialog } from "./LeaveClubDialog";
@@ -36,7 +37,8 @@ export function MembersSection({ club }: { club: Club }) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [removing, setRemoving] = useState<ClubMember | null>(null);
-  const { isAdmin } = permissionsFor(club.role);
+  const canManage = useCan("club.permissions.manage", { clubId: club.id });
+  const canInvite = useCan("club.members.invite", { clubId: club.id });
   const queryKey = ["members", club.id];
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
@@ -81,7 +83,10 @@ export function MembersSection({ club }: { club: Club }) {
         t("club.members.roleChanged", { name: member.name, role: t(`club.roles.${role}`) }),
       );
       // the own role decides what the page offers
-      if (member.id === user?.id) void qc.invalidateQueries({ queryKey: ["club", club.id] });
+      if (member.id === user?.id) {
+        void qc.invalidateQueries({ queryKey: ["club", club.id] });
+        void invalidateMyPermissions(qc, club.id);
+      }
     } catch (error) {
       toast.error(
         isLastAdmin(error)
@@ -187,7 +192,7 @@ export function MembersSection({ club }: { club: Club }) {
                   </td>
                   <td data-label={t("club.members.colEmail")}>{m.email}</td>
                   <td data-label={t("club.members.colRole")}>
-                    {isAdmin ? (
+                    {canManage ? (
                       <NativeSelect
                         value={m.role}
                         aria-label={t("club.members.roleLabel", { name: m.name })}
@@ -206,7 +211,7 @@ export function MembersSection({ club }: { club: Club }) {
                     )}
                   </td>
                   <td className="ap-col-actions" data-label={t("club.members.colAction")}>
-                    {(self || isAdmin) && (
+                    {(self || canManage) && (
                       <Button
                         variant="secondary"
                         disabled={!filtered && total <= 1}
@@ -280,7 +285,7 @@ export function MembersSection({ club }: { club: Club }) {
         disabled={members.isPlaceholderData}
         onPageChange={setPage}
       />
-      {isAdmin && <InviteSection club={club} members={list} />}
+      {canInvite && <InviteSection club={club} members={list} />}
 
       {removing && removingSelf && (
         <LeaveClubDialog

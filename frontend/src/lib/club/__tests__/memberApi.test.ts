@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { calendarPermissions, isPlainMember, isStaff, permissionsFor } from "../permissions";
+import { isPlainMember, memberCalendars } from "../permissions";
 import { memberMayOpen, myClubPath, parseMyClubTab } from "../myClub";
 import { mySubscriptionAddresses } from "../memberApi";
 
-describe("roles", () => {
-  it("isStaff starts at viewer", () => {
-    expect(isStaff("member")).toBe(false);
-    expect(isStaff(undefined)).toBe(false);
-    for (const role of ["viewer", "editor", "admin"] as const) expect(isStaff(role)).toBe(true);
+describe("member shape", () => {
+  it("only role member is a plain member and lists its calendars", () => {
     expect(isPlainMember("member")).toBe(true);
-    expect(permissionsFor("viewer").isStaff).toBe(true);
-    expect(permissionsFor("member")).toMatchObject({ isStaff: false, canEdit: false });
+    for (const role of ["viewer", "editor", "admin", undefined] as const)
+      expect(isPlainMember(role)).toBe(false);
+    const calendars = [{ id: "k1", name: "A", timezone: null, archivedAt: null }];
+    expect(memberCalendars({ role: "member", calendars })).toEqual(calendars);
+    expect(memberCalendars({ role: "editor", calendars })).toEqual([]);
+    expect(memberCalendars({ role: "member" })).toEqual([]);
   });
 });
 
@@ -38,39 +39,13 @@ describe("Mein Verein paths", () => {
 });
 
 describe("calendar permissions", () => {
-  const member = {
-    role: "member" as const,
-    calendars: [{ id: "k1", name: "A", timezone: null, archivedAt: null }],
-  };
-
-  it("lets a member write only in the calendars they hold a permission for", () => {
-    expect(calendarPermissions(member, "k1")).toEqual({
-      canWrite: true,
-      canManageClubData: false,
-      isAdmin: false,
-    });
-    expect(calendarPermissions(member, "k2").canWrite).toBe(false);
-    expect(calendarPermissions({ role: "member" }, "k1").canWrite).toBe(false);
-  });
-
-  it("keeps the role rules for staff", () => {
-    expect(calendarPermissions({ role: "viewer" }, "k1").canWrite).toBe(false);
-    expect(calendarPermissions({ role: "editor" }, "k1")).toMatchObject({
-      canWrite: true,
-      canManageClubData: true,
-      isAdmin: false,
-    });
-    expect(calendarPermissions({ role: "admin" }, "k1").isAdmin).toBe(true);
-    expect(calendarPermissions(undefined, "k1").canWrite).toBe(false);
-  });
-
   it("opens only the permitted calendars' pages and read-only settings to a member", () => {
     const ids = ["k1"];
     for (const rest of ["", "/events", "/events/e1", "/import", "/templates/new", "/more"])
       expect(memberMayOpen(`/clubs/c1/calendars/k1${rest}`, "c1", ids)).toBe(true);
     for (const rest of ["", "/properties", "/features", "/holiday-calendars"])
       expect(memberMayOpen(`/clubs/c1/calendars/k1/settings${rest}`, "c1", ids)).toBe(true);
-    for (const rest of ["/permissions", "/locations", "/target-groups", "/feeds", "/feeds/new"])
+    for (const rest of ["/locations", "/target-groups", "/feeds", "/feeds/new"])
       expect(memberMayOpen(`/clubs/c1/calendars/k1/settings${rest}`, "c1", ids)).toBe(false);
     expect(memberMayOpen("/clubs/c1/calendars/k2", "c1", ids)).toBe(false);
     expect(memberMayOpen("/clubs/c2/calendars/k1", "c1", ids)).toBe(false);

@@ -5,6 +5,8 @@ import ClubPage from "../ClubPage";
 import { ApiError } from "@/lib/api";
 import { toast } from "sonner";
 import { renderRoute } from "../events/__tests__/testUtils";
+import { permissionsForRole } from "@/test/clubRole";
+import type { ClubRole } from "@/lib/types";
 
 const apiGet = vi.fn();
 const apiGetWithTotal = vi.fn();
@@ -94,6 +96,8 @@ beforeEach(() => {
     if (path === "/api/clubs") return Promise.resolve(clubList);
     if (path === "/api/clubs/c1")
       return clubError ? Promise.reject(clubError) : Promise.resolve({ ...club, role: clubRole });
+    if (path === "/api/clubs/c1/my-permissions")
+      return Promise.resolve(permissionsForRole(clubRole as ClubRole));
     if (path === "/api/clubs/c1/invitations") return Promise.resolve(invitations);
     // Single GET (delete dialog): fresh counters
     if (path === "/api/clubs/c1/calendars/k2")
@@ -598,9 +602,11 @@ describe("ClubPage", () => {
     apiGet.mockImplementation((path: string) =>
       path === "/api/clubs/c1"
         ? Promise.resolve(withoutCounts)
-        : path === "/api/clubs/c1/invitations"
-          ? Promise.resolve([])
-          : Promise.resolve(path === "/api/clubs" ? clubList : calendars),
+        : path === "/api/clubs/c1/my-permissions"
+          ? Promise.resolve(permissionsForRole("admin"))
+          : path === "/api/clubs/c1/invitations"
+            ? Promise.resolve([])
+            : Promise.resolve(path === "/api/clubs" ? clubList : calendars),
     );
     const user = userEvent.setup();
     renderClub("general");
@@ -663,6 +669,8 @@ describe("ClubPage", () => {
   it("shows errors of the member and calendar lists separately", async () => {
     apiGet.mockImplementation((path: string) => {
       if (path === "/api/clubs/c1") return Promise.resolve(club);
+      if (path === "/api/clubs/c1/my-permissions")
+        return Promise.resolve(permissionsForRole("admin"));
       return Promise.reject(new Error("API error 500"));
     });
     apiGetWithTotal.mockRejectedValue(new Error("API error 500"));

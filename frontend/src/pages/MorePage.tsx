@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth-context";
 import { Icon, LangSwitch, type Glyph } from "@/components/ui/shared";
 import { calendarBase, shellCalendarId } from "@/components/layout/navigation";
-import { isPlainMember } from "@/lib/club/permissions";
+import { can, canAnyOf, useMyPermissions } from "@/lib/permissions";
 import { clubSettingsRoutes } from "@/components/settings/clubSettingsRoutes";
 import { myClubPath } from "@/lib/club/myClub";
 import type { ShellData } from "@/components/layout/shellTypes";
@@ -29,31 +29,44 @@ export default function MorePage() {
   const fallback =
     data.contextState === "unavailable" ? t("shell.unavailable") : t("common.loading");
   const base = navCalendarId ? calendarBase(data.clubId, navCalendarId) : null;
-  const member = isPlainMember(club?.role);
+  const perms = useMyPermissions(data.clubId).data;
 
   const rows: Row[] = [
-    ...(base
+    ...(base && can(perms, "calendar.read", { calendarId: navCalendarId })
       ? [
           { labelKey: "shell.nav.templates", href: `${base}/templates`, icon: "layers" as const },
           { labelKey: "shell.nav.settings", href: `${base}/settings`, icon: "sliders" as const },
         ]
       : []),
     { labelKey: "shell.nav.myClub", href: myClubPath(data.clubId), icon: "user" },
-    ...(member
-      ? []
-      : [
-          { labelKey: "shell.nav.club", href: `/clubs/${data.clubId}`, icon: "building" as const },
+    ...(canAnyOf(perms, [
+      "club.settings.edit",
+      "club.calendars.manage",
+      "club.members.read",
+      "club.permissions.manage",
+    ])
+      ? [{ labelKey: "shell.nav.club", href: `/clubs/${data.clubId}`, icon: "building" as const }]
+      : []),
+    ...(can(perms, "club.resources.manage")
+      ? [
           {
             labelKey: "shell.nav.resources",
             href: clubSettingsRoutes(data.clubId).resources,
             icon: "layers" as const,
           },
+        ]
+      : []),
+    ...(canAnyOf(perms, ["club.locations.manage", "club.groups.manage"])
+      ? [
           {
             labelKey: "shell.nav.clubSettings",
-            href: clubSettingsRoutes(data.clubId).locations,
+            href: can(perms, "club.locations.manage")
+              ? clubSettingsRoutes(data.clubId).locations
+              : clubSettingsRoutes(data.clubId).targetGroups,
             icon: "map-pin" as const,
           },
-        ]),
+        ]
+      : []),
     { labelKey: "shell.more.allClubs", href: "/clubs?select=1", icon: "list" },
     { labelKey: "shell.profile", href: "/profile", icon: "user" },
   ];

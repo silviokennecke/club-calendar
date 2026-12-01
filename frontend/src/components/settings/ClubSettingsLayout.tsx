@@ -10,14 +10,16 @@ interface ClubSettingsLayoutProps {
   wide?: boolean;
   /** Buttons next to the heading. */
   actions?: ReactNode;
+  /** The signed-in user may not change this page's data (shows the read-only notice). */
+  readOnly?: boolean;
   children: ReactNode;
 }
 
 /**
  * Frame of the club settings pages (locations, target groups): heading with the club, the tabs and
- * the content. Club data has no archived state; only a too low club role makes the page read-only.
+ * the content. Club data has no archived state; missing scopes make a page read-only.
  */
-export function ClubSettingsLayout({ wide, actions, children }: ClubSettingsLayoutProps) {
+export function ClubSettingsLayout({ wide, actions, readOnly, children }: ClubSettingsLayoutProps) {
   const { t } = useTranslation();
   usePageTitle(t("settings.club.title"));
   const page = useClubSettingsPage();
@@ -33,7 +35,7 @@ export function ClubSettingsLayout({ wide, actions, children }: ClubSettingsLayo
       </header>
       <ClubSettingsTabs clubId={page.clubId} />
       <div className="ap-stack ap-stack--lg">
-        {!page.canEdit && !page.roleLoading && (
+        {readOnly && !page.permissionsLoading && (
           <Banner tone="info" icon="lock">
             {t("shell.roleReadOnly")}
           </Banner>

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/shared";
 import { apiPatch } from "@/lib/api";
 import { isBlank } from "@/lib/club";
-import { permissionsFor } from "@/lib/club/permissions";
+import { useCan } from "@/lib/permissions";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 import type { Club } from "@/lib/types";
 
@@ -26,8 +26,7 @@ export function ClubNameSection({ club }: { club: Club }) {
   const [failed, setFailed] = useState(false);
   const value = draft ?? club.name;
   const unsaved = useUnsavedChanges(draft !== null && draft !== club.name);
-  // Renaming the club is admin-only.
-  const { isAdmin } = permissionsFor(club.role);
+  const canEdit = useCan("club.settings.edit", { clubId: club.id });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -90,7 +89,7 @@ export function ClubNameSection({ club }: { club: Club }) {
                 value={value}
                 maxLength={255}
                 autoComplete="off"
-                readOnly={!isAdmin}
+                readOnly={!canEdit}
                 onChange={(e) => {
                   setDraft(e.target.value);
                   setProblem(false);
@@ -99,7 +98,7 @@ export function ClubNameSection({ club }: { club: Club }) {
               />
             </Field>
           </div>
-          {isAdmin && (
+          {canEdit && (
             <Button type="submit" variant="secondary" loading={saving}>
               {t("club.name.save")}
             </Button>

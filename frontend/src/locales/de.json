@@ -1730,9 +1730,6 @@
       "locationFixed": "Der Ort einer Ressource lässt sich nicht ändern.",
       "noFreeLocations": "Alle Orte sind bereits Ressourcen.",
       "name": "Name",
-      "visibility": "Sichtbarkeit",
-      "visibilityStaff": "Nur Bearbeiter und Betrachter",
-      "visibilityMembers": "Alle Mitglieder",
       "doubleBooking": "Doppelbelegung erlauben",
       "doubleBookingHint": "Überschneidungen werden trotzdem als Warnung angezeigt.",
       "buffer": "Pufferzeit in Stunden",
@@ -1768,30 +1765,6 @@
         "unknownLocation": "Dieser Ort existiert nicht mehr. Wähle einen anderen."
       },
       "calendar": "Kalender"
-    },
-    "permissions": {
-      "title": "Kalender-Berechtigungen",
-      "description": "Mitglieder mit dieser Berechtigung dürfen in diesem Kalender Termine, Serien, Vorlagen, Besonderheiten und Zusatzangebote bearbeiten; Feiertage und Einstellungen dürfen sie nur ansehen.",
-      "addLabel": "Vereinsmitglied hinzufügen",
-      "addPlaceholder": "Nach Name oder E-Mail suchen",
-      "add": "Hinzufügen",
-      "added": "{{name}} darf diesen Kalender jetzt bearbeiten.",
-      "unknownMember": "Diese Person ist (nicht mehr) Mitglied des Vereins.",
-      "addFailed": "Die Berechtigung konnte nicht hinzugefügt werden. Bitte versuche es erneut.",
-      "removed": "{{name}} darf diesen Kalender nicht mehr bearbeiten.",
-      "removeFailed": "Die Berechtigung konnte nicht entfernt werden. Bitte versuche es erneut.",
-      "loadError": "Die Berechtigungen konnten nicht geladen werden.",
-      "listTitle": "Personen mit Berechtigung",
-      "emptyTitle": "Noch niemand",
-      "emptyText": "Admins und Bearbeiter des Vereins dürfen diesen Kalender immer bearbeiten. Füge hier Vereinsmitglieder hinzu, die nur diesen Kalender bearbeiten sollen.",
-      "caption": "{{count}} Personen mit Kalender-Berechtigung",
-      "remove": "Entfernen",
-      "removeLabel": "Berechtigung von {{name}} entfernen",
-      "removeTitle": "Berechtigung von {{name}} entfernen?",
-      "removeText": "{{name}} bleibt im Verein, kann diesen Kalender aber nicht mehr öffnen oder bearbeiten.",
-      "removeConfirm": "Berechtigung entfernen",
-      "adminOnlyTitle": "Nur für Vereins-Admins",
-      "adminOnlyText": "Nur Admins des Vereins können festlegen, wer diesen Kalender bearbeiten darf."
     }
   },
   "ui": {
@@ -1977,8 +1950,7 @@
       "locations": "Orte",
       "holidays": "Feiertage",
       "clubLabel": "Einstellungen des Vereins",
-      "resources": "Ressourcen",
-      "permissions": "Berechtigungen"
+      "resources": "Ressourcen"
     },
     "unavailable": "Nicht verfügbar",
     "toClubPicker": "Zur Vereinsauswahl",

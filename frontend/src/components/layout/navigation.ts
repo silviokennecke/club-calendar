@@ -1,6 +1,7 @@
 import type { Glyph } from "@/components/ui/shared";
-import { isPlainMember, roleAtLeast } from "@/lib/club/permissions";
+import { isPlainMember } from "@/lib/club/permissions";
 import { myClubPath } from "@/lib/club/myClub";
+import { can, canAnyOf, type MyPermissions } from "@/lib/permissions";
 import type { ClubRole } from "@/lib/types";
 import { clubSettingsRoutes } from "@/components/settings/clubSettingsRoutes";
 
@@ -72,12 +73,20 @@ export function shellCalendarId(data: {
   return (data.calendars.find((c) => !c.archivedAt) ?? data.calendars[0])?.id ?? null;
 }
 
+/** Club settings landing page: the first tab the user may use (feeds and resources have their own entries). */
+function clubSettingsHref(clubId: string, perms: MyPermissions | undefined): string {
+  const routes = clubSettingsRoutes(clubId);
+  if (can(perms, "club.locations.manage") || !can(perms, "club.groups.manage"))
+    return routes.locations;
+  return routes.targetGroups;
+}
+
 export function buildNavGroups(
   clubId: string,
   calendarId: string | null,
-  /** Role of the signed-in user: viewers (and an unknown role) get no import and no feeds; a member only "Mein Verein". */
-  role?: ClubRole,
-  /** Favourite resources of the user (section "Ressourcen"; staff only). */
+  /** Own permissions of the club; without them (loading) only "Mein Verein" is offered. */
+  perms: MyPermissions | undefined,
+  /** Favourite resources of the user (section "Ressourcen"). */
   favorites: NavFavorite[] = [],
 ): NavGroup[] {
   const myClub: NavItem = {
@@ -91,83 +100,113 @@ export function buildNavGroups(
   }
   const base = calendarBase(clubId, calendarId);
   const clubSettings = clubSettingsRoutes(clubId);
-  const canEdit = roleAtLeast(role, "editor");
+  const readsCalendar = can(perms, "calendar.read", { calendarId });
+  const manageResources = can(perms, "club.resources.manage");
   const groups: NavGroup[] = [
     {
       titleKey: "shell.groups.events",
-      items: [
-        { key: "calendar", labelKey: "shell.nav.calendar", href: base, icon: "calendar" },
-        { key: "events", labelKey: "shell.nav.events", href: `${base}/events`, icon: "list" },
-        {
-          key: "templates",
-          labelKey: "shell.nav.templates",
-          href: `${base}/templates`,
-          icon: "layers",
-        },
-      ],
+      items: readsCalendar
+        ? [
+            { key: "calendar", labelKey: "shell.nav.calendar", href: base, icon: "calendar" },
+            { key: "events", labelKey: "shell.nav.events", href: `${base}/events`, icon: "list" },
+            {
+              key: "templates",
+              labelKey: "shell.nav.templates",
+              href: `${base}/templates`,
+              icon: "layers",
+            },
+          ]
+        : [],
     },
     {
       titleKey: "shell.groups.setup",
       items: [
-        { key: "feeds", labelKey: "shell.nav.feeds", href: clubSettings.feeds, icon: "rss" },
-        {
-          key: "settings",
-          labelKey: "shell.nav.settings",
-          href: `${base}/settings`,
-          icon: "sliders",
-        },
+        ...(can(perms, "club.feeds.read")
+          ? [
+              {
+                key: "feeds",
+                labelKey: "shell.nav.feeds",
+                href: clubSettings.feeds,
+                icon: "rss",
+              } as NavItem,
+            ]
+          : []),
+        ...(readsCalendar
+          ? [
+              {
+                key: "settings",
+                labelKey: "shell.nav.settings",
+                href: `${base}/settings`,
+                icon: "sliders",
+              } as NavItem,
+            ]
+          : []),
       ],
     },
     {
       titleKey: "shell.groups.resources",
       items: [
-        {
-          key: "resources",
-          labelKey: "shell.nav.resourcesManage",
-          href: clubSettings.resources,
-          icon: "layers",
-        },
-        ...favorites.map((f): NavItem => ({
-          key: "resource",
-          label: f.name,
-          labelKey: "",
-          href: resourceCalendarPath(clubId, f.id),
-          icon: "star",
-        })),
+        ...(manageResources
+          ? [
+              {
+                key: "resources",
+                labelKey: "shell.nav.resourcesManage",
+                href: clubSettings.resources,
+                icon: "layers",
+              } as NavItem,
+            ]
+          : []),
+        ...favorites
+          .filter((f) => can(perms, "resource.calendar.read", { resourceId: f.id }))
+          .map((f): NavItem => ({
+            key: "resource",
+            label: f.name,
+            labelKey: "",
+            href: resourceCalendarPath(clubId, f.id),
+            icon: "star",
+          })),
       ],
     },
     {
       titleKey: "shell.groups.club",
       items: [
         myClub,
-        {
-          key: "clubSettings",
-          labelKey: "shell.nav.clubSettings",
-          href: clubSettings.locations,
-          icon: "map-pin",
-        },
-        {
-          key: "club",
-          labelKey: "shell.nav.club",
-          href: `/clubs/${clubId}/general`,
-          icon: "building",
-        },
+        ...(canAnyOf(perms, ["club.locations.manage", "club.groups.manage"])
+          ? [
+              {
+                key: "clubSettings",
+                labelKey: "shell.nav.clubSettings",
+                href: clubSettingsHref(clubId, perms),
+                icon: "map-pin",
+              } as NavItem,
+            ]
+          : []),
+        ...(canAnyOf(perms, [
+          "club.settings.edit",
+          "club.calendars.manage",
+          "club.members.read",
+          "club.permissions.manage",
+        ])
+          ? [
+              {
+                key: "club",
+                labelKey: "shell.nav.club",
+                href: `/clubs/${clubId}/general`,
+                icon: "building",
+              } as NavItem,
+            ]
+          : []),
       ],
     },
   ];
-  // A member with a calendar permission: the calendar's own pages and Mein Verein, nothing club-wide.
-  const hidden: NavKey[] = isPlainMember(role)
-    ? ["feeds", "clubSettings", "club", "resources", "resource"]
-    : canEdit
-      ? []
-      : ["feeds"];
-  if (!roleAtLeast(role, "viewer")) hidden.push("resources", "resource");
-  return groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !hidden.includes(i.key)) }))
-    .filter((g) => g.items.length > 0);
+  return groups.filter((g) => g.items.length > 0);
 }
 
-export function buildTabs(clubId: string, calendarId: string | null, role?: ClubRole): TabItem[] {
+export function buildTabs(
+  clubId: string,
+  calendarId: string | null,
+  perms: MyPermissions | undefined,
+): TabItem[] {
   const myClub: TabItem = {
     key: "me",
     labelKey: "shell.nav.myClub",
@@ -176,22 +215,31 @@ export function buildTabs(clubId: string, calendarId: string | null, role?: Club
   };
   if (!calendarId) return [myClub];
   const base = calendarBase(clubId, calendarId);
-  const tabs: TabItem[] = [
-    { key: "calendar", labelKey: "shell.tabs.calendar", href: base, icon: "calendar" },
-    { key: "events", labelKey: "shell.tabs.events", href: `${base}/events`, icon: "list" },
-    {
+  const more: TabItem = {
+    key: "more",
+    labelKey: "shell.tabs.more",
+    href: `${base}/more`,
+    icon: "menu",
+  };
+  const tabs: TabItem[] = [];
+  if (can(perms, "calendar.read", { calendarId })) {
+    tabs.push(
+      { key: "calendar", labelKey: "shell.tabs.calendar", href: base, icon: "calendar" },
+      { key: "events", labelKey: "shell.tabs.events", href: `${base}/events`, icon: "list" },
+    );
+  }
+  // Without feed access "Mein Verein" takes the tab's place.
+  if (can(perms, "club.feeds.read")) {
+    tabs.push({
       key: "feeds",
       labelKey: "shell.tabs.feeds",
       href: clubSettingsRoutes(clubId).feeds,
       icon: "rss",
-    },
-    { key: "more", labelKey: "shell.tabs.more", href: `${base}/more`, icon: "menu" },
-  ];
-  if (isPlainMember(role)) {
-    return [...tabs.filter((tab) => tab.key !== "feeds" && tab.key !== "more"), myClub, tabs[3]];
+    });
+  } else {
+    tabs.push(myClub);
   }
-  // Feeds are not readable for viewers.
-  return roleAtLeast(role, "editor") ? tabs : tabs.filter((tab) => tab.key !== "feeds");
+  return [...tabs, more];
 }
 
 /** Which area the current path belongs to (null = none of the shell areas). */
@@ -252,12 +300,7 @@ export interface SettingsTab {
 }
 
 /** Calendar settings sub-pages (design: SettingsTabs.dc.html). */
-export function buildSettingsTabs(
-  clubId: string,
-  calendarId: string,
-  /** Club admins get the "Berechtigungen" tab. */
-  isAdmin = false,
-): SettingsTab[] {
+export function buildSettingsTabs(clubId: string, calendarId: string): SettingsTab[] {
   const base = `${calendarBase(clubId, calendarId)}/settings`;
   const tabs: SettingsTab[] = [
     { labelKey: "shell.settingsTabs.general", href: base },
@@ -265,19 +308,33 @@ export function buildSettingsTabs(
     { labelKey: "shell.settingsTabs.features", href: `${base}/features` },
     { labelKey: "shell.settingsTabs.holidays", href: `${base}/holiday-calendars` },
   ];
-  if (isAdmin)
-    tabs.push({ labelKey: "shell.settingsTabs.permissions", href: `${base}/permissions` });
   return tabs;
 }
 
-/** Club settings sub-pages: locations and target groups (feeds have their own page). */
-export function buildClubSettingsTabs(clubId: string): SettingsTab[] {
+/** Club settings sub-pages the user may manage: locations, target groups, resources (feeds have their own page). */
+export function buildClubSettingsTabs(
+  clubId: string,
+  perms: MyPermissions | undefined,
+): SettingsTab[] {
   const routes = clubSettingsRoutes(clubId);
-  return [
-    { labelKey: "shell.settingsTabs.locations", href: routes.locations },
-    { labelKey: "shell.settingsTabs.targetGroups", href: routes.targetGroups },
-    { labelKey: "shell.settingsTabs.resources", href: routes.resources },
+  const tabs: (SettingsTab & { show: boolean })[] = [
+    {
+      labelKey: "shell.settingsTabs.locations",
+      href: routes.locations,
+      show: can(perms, "club.locations.manage"),
+    },
+    {
+      labelKey: "shell.settingsTabs.targetGroups",
+      href: routes.targetGroups,
+      show: can(perms, "club.groups.manage"),
+    },
+    {
+      labelKey: "shell.settingsTabs.resources",
+      href: routes.resources,
+      show: can(perms, "club.resources.manage"),
+    },
   ];
+  return tabs.filter((tab) => tab.show).map(({ labelKey, href }) => ({ labelKey, href }));
 }
 
 export function initials(name: string | undefined | null): string {

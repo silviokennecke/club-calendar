@@ -11,15 +11,17 @@ interface SettingsLayoutProps {
   wide?: boolean;
   /** Buttons next to the heading. */
   actions?: ReactNode;
+  /** The signed-in user may not change this page's data (shows the read-only notice). */
+  readOnly?: boolean;
   children: ReactNode;
 }
 
 /**
  * Frame of all calendar settings pages (design: Settings*): heading with club and calendar,
- * the tabs, the read-only banner of archived calendars and the content. Children render once the
+ * the tabs, the read-only banners and the content. Children render once the
  * calendar is loaded, so an archived calendar never flashes editable controls.
  */
-export function SettingsLayout({ wide, actions, children }: SettingsLayoutProps) {
+export function SettingsLayout({ wide, actions, readOnly, children }: SettingsLayoutProps) {
   const { t } = useTranslation();
   usePageTitle(t("settings.title"));
   const page = useSettingsPage();
@@ -59,7 +61,7 @@ export function SettingsLayout({ wide, actions, children }: SettingsLayoutProps)
             icon="lock"
             title={t("shell.archivedReadOnly")}
             action={
-              page.isAdmin && (
+              page.canManageCalendars && (
                 <Button
                   variant="secondary"
                   onClick={actionsApi.unarchive}
@@ -73,7 +75,7 @@ export function SettingsLayout({ wide, actions, children }: SettingsLayoutProps)
             {t("settings.archived.text")}
           </Banner>
         )}
-        {!page.isArchived && !page.roleCanEdit && !page.roleLoading && (
+        {!page.isArchived && readOnly && !page.permissionsLoading && (
           <Banner tone="info" icon="lock">
             {t("shell.roleReadOnly")}
           </Banner>
@@ -94,7 +96,7 @@ export function SettingsLayout({ wide, actions, children }: SettingsLayoutProps)
         </div>
         {actions && <div className="ap-actions">{actions}</div>}
       </header>
-      <SettingsTabs clubId={page.clubId} calendarId={page.calendarId} isAdmin={page.isAdmin} />
+      <SettingsTabs clubId={page.clubId} calendarId={page.calendarId} />
       <div className="ap-stack ap-stack--lg">{body}</div>
     </div>
   );

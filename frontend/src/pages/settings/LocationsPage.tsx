@@ -49,7 +49,8 @@ export default function LocationsPage() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const page = useClubSettingsPage();
-  const { clubId, readOnly } = page;
+  const { clubId } = page;
+  const readOnly = !page.canManageLocations;
   const queryKey = ["locations", clubId];
 
   const list = useQuery<Location[]>({
@@ -387,6 +388,7 @@ export default function LocationsPage() {
   return (
     <ClubSettingsLayout
       wide
+      readOnly={readOnly}
       actions={
         !readOnly && (
           <Button variant="secondary" icon="plus" onClick={startNew}>

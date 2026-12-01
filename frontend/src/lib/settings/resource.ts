@@ -1,9 +1,8 @@
-import type { Resource, ResourceVisibility } from "@/lib/types";
+import type { Resource } from "@/lib/types";
 
 export interface ResourceForm {
   locationId: string;
   name: string;
-  visibility: ResourceVisibility;
   allowDoubleBooking: boolean;
   /** Text of the number field (full hours). */
   bufferHours: string;
@@ -12,7 +11,6 @@ export interface ResourceForm {
 export const EMPTY_RESOURCE_FORM: ResourceForm = {
   locationId: "",
   name: "",
-  visibility: "staff",
   allowDoubleBooking: false,
   bufferHours: "0",
 };
@@ -35,7 +33,6 @@ export function resourceToForm(r: Resource): ResourceForm {
   return {
     locationId: r.locationId,
     name: r.name,
-    visibility: r.visibility,
     allowDoubleBooking: r.allowDoubleBooking,
     bufferHours: String(minutesToHours(r.bufferMinutes)),
   };
@@ -53,7 +50,6 @@ export function sameResourceForm(a: ResourceForm, b: ResourceForm): boolean {
   return (
     a.locationId === b.locationId &&
     a.name.trim() === b.name.trim() &&
-    a.visibility === b.visibility &&
     a.allowDoubleBooking === b.allowDoubleBooking &&
     a.bufferHours.trim() === b.bufferHours.trim()
   );

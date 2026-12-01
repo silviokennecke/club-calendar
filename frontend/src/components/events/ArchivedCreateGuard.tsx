@@ -1,30 +1,31 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState, LinkButton, Skeleton } from "@/components/ui/shared";
+import { useCan, type CalendarScope } from "@/lib/permissions";
 import { useEventPage } from "./useEventPage";
 
 /**
- * Wraps the "create" pages: archived calendars and too low club roles are read-only, so a direct call of
+ * Wraps the "create" pages: archived calendars and missing scopes are read-only, so a direct call of
  * …/events/new* shows a notice instead of a form whose save the backend would reject (403).
  */
 export function ArchivedCreateGuard({
   children,
-  require = "editor",
+  scope = "calendar.events.write",
 }: {
   children: ReactNode;
-  /** Club role needed to create: editor (events, templates, import) or admin (feeds). */
-  require?: "editor" | "admin";
+  /** Scope on the calendar needed to create (events, import: event writing; templates: template management). */
+  scope?: CalendarScope;
 }) {
   const page = useEventPage();
+  const allowed = useCan(scope, { clubId: page.clubId, calendarId: page.calendarId });
   const { t } = useTranslation();
-  if (page.calendarLoading || page.roleLoading) {
+  if (page.calendarLoading || page.permissionsLoading) {
     return (
       <div className="ap-pagedialog" aria-busy="true">
         <Skeleton style={{ display: "block", height: 40, width: "50%" }} />
       </div>
     );
   }
-  const allowed = require === "admin" ? page.isAdmin : page.roleCanEdit;
   if (!page.isArchived && allowed) return <>{children}</>;
   const forbidden = !page.isArchived;
   return (

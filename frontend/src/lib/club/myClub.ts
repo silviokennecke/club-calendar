@@ -25,7 +25,7 @@ function isMyEventPath(path: string, clubId: string): boolean {
   );
 }
 
-// Calendar settings a member may read; the club-wide legacy addresses and the permission tab stay closed.
+// Calendar settings a member may read; the club-wide legacy addresses stay closed.
 const MEMBER_SETTINGS = new Set(["properties", "features", "holiday-calendars"]);
 
 /** A calendar route of a calendar the member holds a permission for (one of `calendarIds`). */

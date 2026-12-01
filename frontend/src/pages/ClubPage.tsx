@@ -19,7 +19,7 @@ import { CalendarsSection } from "@/components/club/CalendarsSection";
 import { apiDelete, apiErrorStatus, apiGet } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { clubDeleteConsequence } from "@/lib/club";
-import { permissionsFor } from "@/lib/club/permissions";
+import { useCan, useCanDeleteClub } from "@/lib/permissions";
 import type { Club } from "@/lib/types";
 import { usePageTitle } from "@/lib/usePageTitle";
 const TABS = ["general", "calendars", "members"] as const;
@@ -41,6 +41,9 @@ export default function ClubPage() {
   const navigate = useNavigate();
   const { updateUser } = useAuth();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const canEditClub = useCan("club.settings.edit", { clubId });
+  const canDeleteClub = useCanDeleteClub(clubId);
+  const canReadMembers = useCan("club.members.read", { clubId });
 
   const query = useQuery<Club>({
     queryKey: ["club", clubId],
@@ -116,7 +119,10 @@ export default function ClubPage() {
         <HelpTabs
           label={t("club.tabs.label")}
           idPrefix="club"
-          tabs={TABS.map((id) => ({ id, label: t(`club.tabs.${id}`) }))}
+          tabs={TABS.filter((id) => id !== "members" || canReadMembers).map((id) => ({
+            id,
+            label: t(`club.tabs.${id}`),
+          }))}
           value={tab}
           onChange={(id) => navigate(`/clubs/${clubId}/${id}`, { replace: true })}
         />
@@ -129,8 +135,8 @@ export default function ClubPage() {
           {tab === "general" && (
             <>
               <ClubNameSection key={club.name} club={club} />
-              {permissionsFor(club.role).isAdmin && <FeedSignupSection club={club} />}
-              {permissionsFor(club.role).isAdmin && (
+              {canEditClub && <FeedSignupSection club={club} />}
+              {canDeleteClub && (
                 <section className="ap-panel ap-panel--danger" aria-labelledby="cl-danger-h">
                   <div className="ap-panel-head">
                     <div>
@@ -156,7 +162,7 @@ export default function ClubPage() {
             </>
           )}
           {tab === "calendars" && <CalendarsSection club={club} />}
-          {tab === "members" && <MembersSection club={club} />}
+          {tab === "members" && canReadMembers && <MembersSection club={club} />}
         </div>
         <ConfirmDialog
           open={deleteOpen}

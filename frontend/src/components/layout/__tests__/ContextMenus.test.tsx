@@ -7,6 +7,7 @@ import { Sidebar } from "../Sidebar";
 import { Topbar } from "../Topbar";
 import MorePage from "@/pages/MorePage";
 import type { ShellData } from "../shellTypes";
+import { seedPermissions } from "@/test/clubRole";
 
 vi.mock("@/lib/api", () => ({ apiGet: () => Promise.resolve([]) }));
 vi.mock("@/lib/auth-context", () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
@@ -44,8 +45,10 @@ function data(overrides: Partial<ShellData> = {}): ShellData {
 const base = "/clubs/c1/calendars/k1";
 
 function renderShell(ui: React.ReactElement) {
+  const client = new QueryClient();
+  seedPermissions(client, "c1", "admin");
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[base]}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );

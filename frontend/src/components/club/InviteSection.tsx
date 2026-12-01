@@ -24,6 +24,7 @@ import {
   type InviteProblem,
 } from "@/lib/invitations";
 import { CLUB_ROLES } from "@/lib/club/permissions";
+import { useCan, useMyPermissions } from "@/lib/permissions";
 import type { Club, ClubRole, User } from "@/lib/types";
 
 /**
@@ -36,7 +37,15 @@ export function InviteSection({ club, members }: { club: Club; members: Readonly
   const qc = useQueryClient();
   const { user } = useAuth();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<ClubRole>("editor");
+  const canManageRoles = useCan("club.permissions.manage", { clubId: club.id });
+  const holdsAdmin = !!useMyPermissions(club.id).data?.systemRoles.includes("admin");
+  // Without `club.permissions.manage` only the role "Mitglied" can be invited; Admin only for admins.
+  const roleOptions = canManageRoles
+    ? CLUB_ROLES.filter((r) => r !== "admin" || holdsAdmin)
+    : CLUB_ROLES.filter((r) => r === "member");
+  const [picked, setRole] = useState<ClubRole | null>(null);
+  const role: ClubRole =
+    picked && roleOptions.includes(picked) ? picked : canManageRoles ? "editor" : "member";
   const [problem, setProblem] = useState<InviteProblem | null>(null);
   const [signal, setSignal] = useState(0);
   const [sending, setSending] = useState(false);
@@ -156,7 +165,7 @@ export function InviteSection({ club, members }: { club: Club; members: Readonly
         </Field>
         <Field id="cl-role" label={t("club.invite.roleLabel")} hint={t("club.invite.roleHint")}>
           <NativeSelect value={role} onChange={(e) => setRole(e.target.value as ClubRole)}>
-            {CLUB_ROLES.map((r) => (
+            {roleOptions.map((r) => (
               <option key={r} value={r}>
                 {t(`club.roles.${r}`)}
               </option>

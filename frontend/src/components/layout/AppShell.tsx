@@ -198,9 +198,7 @@ export function AppShell({
           </Fragment>
         </Suspense>
       </main>
-      {(calendarId || isMember) && (
-        <Tabbar clubId={clubId} calendarId={shellCalendarId(data)} role={role} />
-      )}
+      {(calendarId || isMember) && <Tabbar clubId={clubId} calendarId={shellCalendarId(data)} />}
     </div>
   );
 }

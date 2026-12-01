@@ -11,7 +11,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiErrorStatus, apiGet } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { isStaff, memberCalendars, roleAtLeast } from "@/lib/club/permissions";
+import { memberCalendars } from "@/lib/club/permissions";
+import { can, useMyPermissions } from "@/lib/permissions";
 import { eventRoutes } from "@/components/events/routes";
 import { openModalState } from "@/lib/modalRoutes";
 import { resourceItems } from "@/lib/resourceCalendar";
@@ -80,16 +81,18 @@ export default function ResourceCalendarPage() {
     enabled: !shell,
   });
   const club = (shell?.clubs ?? clubsQuery.data)?.find((c) => c.id === clubId);
-  const staff = isStaff(club?.role);
+  const perms = useMyPermissions(clubId).data;
+  // Event names, drafts and ids of the resource's events need `resource.calendar.details`; otherwise busy time only.
+  const staff = can(perms, "resource.calendar.details", { resourceId });
 
-  // Calendars the user may write events to: editor+ all active ones, a plain member their permitted ones.
+  // Calendars the user may write events to (`calendar.events.write`).
   const writable = useMemo<WritableCalendar[]>(() => {
     if (!club) return [];
-    const source = roleAtLeast(club.role, "editor")
-      ? (shell?.calendars ?? [])
-      : memberCalendars(club);
-    return source.filter((c) => !c.archivedAt).map((c) => ({ id: c.id, name: c.name }));
-  }, [club, shell?.calendars]);
+    const source = shell?.calendars ?? memberCalendars(club);
+    return source
+      .filter((c) => !c.archivedAt && can(perms, "calendar.events.write", { calendarId: c.id }))
+      .map((c) => ({ id: c.id, name: c.name }));
+  }, [club, shell?.calendars, perms]);
 
   const list = useQuery<MemberResource[]>({
     queryKey: ["resources", clubId],

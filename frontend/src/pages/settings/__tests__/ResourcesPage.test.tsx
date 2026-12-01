@@ -32,7 +32,6 @@ const res = {
   type: "location",
   name: "Große Halle",
   locationId: "l1",
-  visibility: "staff",
   allowDoubleBooking: false,
   bufferMinutes: 120,
   updatedAt: 1,
@@ -120,7 +119,6 @@ describe("ResourcesPage", () => {
       expect(apiPost).toHaveBeenCalledWith("/api/clubs/c1/resources", {
         locationId: "l2",
         name: "Raum 2",
-        visibility: "staff",
         allowDoubleBooking: true,
         bufferMinutes: 180,
       }),
@@ -174,7 +172,6 @@ describe("ResourcesPage", () => {
     await waitFor(() =>
       expect(apiPatch).toHaveBeenCalledWith("/api/clubs/c1/resources/r1", {
         name: "Turnhalle",
-        visibility: "staff",
         allowDoubleBooking: false,
       }),
     );

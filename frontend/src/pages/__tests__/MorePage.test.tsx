@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import MorePage from "../MorePage";
 import type { ShellData } from "@/components/layout/shellTypes";
 
@@ -18,13 +19,15 @@ function renderMore(data: Partial<ShellData>) {
     ...data,
   };
   return render(
-    <MemoryRouter>
-      <Routes>
-        <Route element={<Outlet context={full} />}>
-          <Route index element={<MorePage />} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Outlet context={full} />}>
+            <Route index element={<MorePage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

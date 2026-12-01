@@ -48,7 +48,7 @@ function useNow(intervalMs = 30_000) {
 export default function CalendarSettingsPage() {
   const page = useSettingsPage();
   return (
-    <SettingsLayout>
+    <SettingsLayout readOnly={!page.canEditCalendarSettings}>
       {page.calendar && <GeneralForm key={page.calendar.id} calendar={page.calendar} />}
     </SettingsLayout>
   );
@@ -60,8 +60,7 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
   const qc = useQueryClient();
   const page = useSettingsPage();
   const { clubId, calendarId } = page;
-  // Renaming a calendar or changing its zone is calendar management: club admins only.
-  const readOnly = page.readOnly || !page.isAdmin;
+  const readOnly = page.isArchived || !page.canEditCalendarSettings;
   const clubZone = page.club?.timezone ?? "";
 
   const saved: FormValues = useMemo(
@@ -256,7 +255,7 @@ function GeneralForm({ calendar }: { calendar: Calendar }) {
         )}
       </form>
 
-      {page.isAdmin && (
+      {page.canManageCalendars && (
         <p className="t-body t-muted">
           <Trans
             i18nKey="settings.general.manageHint"

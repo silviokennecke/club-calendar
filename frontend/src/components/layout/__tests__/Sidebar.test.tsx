@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Sidebar } from "../Sidebar";
 import { Tabbar } from "../Tabbar";
 import type { ShellData } from "../shellTypes";
+import { seedPermissions } from "@/test/clubRole";
 
 const base = "/clubs/c1/calendars/k1";
 
@@ -44,6 +45,8 @@ beforeEach(() => {
 
 function renderAt(path: string, d = data()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const role = d.clubs.find((c) => c.id === d.clubId)?.role;
+  if (role) seedPermissions(client, d.clubId, role);
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
@@ -243,10 +246,14 @@ describe("Tabbar", () => {
     [`${base}/more`, "Mehr"],
     [`${base}/events/export`, "Veröffentlichen"],
   ])("highlights the right tab on %s", (path, label) => {
+    const client = new QueryClient();
+    seedPermissions(client, "c1", "admin");
     render(
-      <MemoryRouter initialEntries={[path]}>
-        <Tabbar clubId="c1" calendarId="k1" role="admin" />
-      </MemoryRouter>,
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[path]}>
+          <Tabbar clubId="c1" calendarId="k1" />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     const nav = screen.getByRole("navigation", { name: "Hauptbereiche" });
     const active = within(nav)

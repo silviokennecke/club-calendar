@@ -8,14 +8,15 @@ import type { MasterKind } from "@/lib/settings";
 export default function MasterListPage({ kind }: { kind: Exclude<MasterKind, "audiences"> }) {
   const { t } = useTranslation();
   const page = useSettingsPage();
+  const canManage = kind === "properties" ? page.canManageProperties : page.canManageFeatures;
   return (
-    <SettingsLayout>
+    <SettingsLayout readOnly={!canManage}>
       <p className="t-body t-muted t-prose">{t(`settings.master.${kind}.description`)}</p>
       <MasterList
         kind={kind}
         clubId={page.clubId}
         calendarId={page.calendarId}
-        readOnly={page.readOnly}
+        readOnly={page.isArchived || !canManage}
       />
     </SettingsLayout>
   );

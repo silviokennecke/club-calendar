@@ -60,7 +60,7 @@ const VISIBILITIES: { value: FeedVisibility; key: "public" | "club" | "private";
  */
 export default function FeedEditPage() {
   const { feedId } = useParams<{ feedId: string }>();
-  // Only admins create feeds; others can view existing ones (editors) or see nothing (viewers).
+  // Creating needs `club.feeds.manage`; `club.feeds.read` alone views existing feeds.
   return feedId ? (
     <FeedLoader />
   ) : (
@@ -73,14 +73,14 @@ export default function FeedEditPage() {
 function NewFeedGuard({ children }: { children: ReactNode }) {
   const page = useClubSettingsPage();
   const { t } = useTranslation();
-  if (page.roleLoading) {
+  if (page.permissionsLoading) {
     return (
       <div className="ap-pagedialog" aria-busy="true">
         <Skeleton style={{ display: "block", height: 40, width: "50%" }} />
       </div>
     );
   }
-  if (page.isAdmin) return <>{children}</>;
+  if (page.canManageFeeds) return <>{children}</>;
   return (
     <div className="ap-pagedialog">
       <EmptyState
@@ -102,13 +102,18 @@ function FeedLoader() {
   const { feedId } = useParams<{ feedId: string }>();
   const page = useClubSettingsPage();
   const { t } = useTranslation();
-  const one = useFeed(page.clubId, page.canEdit ? feedId : undefined);
+  const one = useFeed(page.clubId, page.canReadFeeds ? feedId : undefined);
   const isNew = !feedId;
   const feed = one.data;
   const notFound = (one.error as { status?: number } | null)?.status === 404;
 
-  if (!page.roleLoading && !page.canEdit) return <FeedsForbidden backHref={page.routes.club} />;
-  if (page.calendarsLoading || page.roleLoading || (!isNew && one.isPending && !one.isError)) {
+  if (!page.permissionsLoading && !page.canReadFeeds)
+    return <FeedsForbidden backHref={page.routes.club} />;
+  if (
+    page.calendarsLoading ||
+    page.permissionsLoading ||
+    (!isNew && one.isPending && !one.isError)
+  ) {
     return (
       <div className="ap-wrap--narrow" aria-busy="true">
         <p className="ap-sr" role="status">
@@ -165,7 +170,7 @@ function FeedEditor({ feed }: { feed?: CalendarFeed }) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const isNew = !feed;
-  const readOnly = !page.isAdmin;
+  const readOnly = !page.canManageFeeds;
 
   const [initial] = useState<FeedFormValues>(() =>
     feed ? feedValuesFromRecord(feed) : emptyFeedValues(page.activeCalendars.map((c) => c.id)),
@@ -430,7 +435,7 @@ function FeedEditor({ feed }: { feed?: CalendarFeed }) {
           </fieldset>
         </section>
 
-        {saved && saved.visibility === "PRIVATE" && (
+        {saved && saved.visibility === "PRIVATE" && page.canManageFeeds && (
           <section className="ap-panel ap-form-section" aria-labelledby="fe-secret">
             <h2 className="t-h2" id="fe-secret">
               {t("feeds.secret.title")}
@@ -453,7 +458,7 @@ function FeedEditor({ feed }: { feed?: CalendarFeed }) {
           </section>
         )}
 
-        {saved && saved.visibility === "PRIVATE" && (
+        {saved && saved.visibility === "PRIVATE" && page.canManageFeeds && (
           <FeedAssignments clubId={page.clubId} feed={saved} />
         )}
 

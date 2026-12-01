@@ -61,7 +61,7 @@ export default function TemplateEditPage() {
   return templateId ? (
     <TemplateLoader />
   ) : (
-    <ArchivedCreateGuard>
+    <ArchivedCreateGuard scope="calendar.templates.manage">
       <TemplateLoader />
     </ArchivedCreateGuard>
   );
@@ -140,7 +140,7 @@ function TemplateEditor({ template }: { template?: EventTemplate }) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const isNew = !template;
-  const readOnly = page.readOnly;
+  const readOnly = page.isArchived || !page.canManageTemplates;
   const clubTimezone = page.timeZone;
 
   // The starting point of this edit session.

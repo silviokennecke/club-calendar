@@ -1,3 +1,4 @@
+import { permissionsForRole } from "@/test/clubRole";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -63,11 +64,16 @@ describe("old calendar-level addresses of club data redirect to the club setting
 
 describe("navigation", () => {
   it("club settings tabs hold locations, target groups and resources", () => {
-    expect(buildClubSettingsTabs("c1").map((t) => t.href)).toEqual([
+    expect(buildClubSettingsTabs("c1", permissionsForRole("admin")).map((t) => t.href)).toEqual([
       "/clubs/c1/settings/locations",
       "/clubs/c1/settings/target-groups",
       "/clubs/c1/settings/resources",
     ]);
+    expect(buildClubSettingsTabs("c1", permissionsForRole("editor")).map((t) => t.href)).toEqual([
+      "/clubs/c1/settings/locations",
+      "/clubs/c1/settings/target-groups",
+    ]);
+    expect(buildClubSettingsTabs("c1", undefined)).toEqual([]);
   });
 
   it("calendar settings tabs no longer hold the club data", () => {
@@ -80,17 +86,19 @@ describe("navigation", () => {
 
   it("feeds link to the club settings in sidebar and tab bar and stay hidden for viewers", () => {
     const items = (role: "admin" | "viewer") =>
-      buildNavGroups("c1", "k1", role).flatMap((g) => g.items);
+      buildNavGroups("c1", "k1", permissionsForRole(role)).flatMap((g) => g.items);
     expect(items("admin").find((i) => i.key === "feeds")?.href).toBe("/clubs/c1/settings/feeds");
     expect(items("admin").find((i) => i.key === "clubSettings")?.href).toBe(
       "/clubs/c1/settings/locations",
     );
     expect(items("viewer").some((i) => i.key === "feeds")).toBe(false);
-    expect(items("viewer").some((i) => i.key === "clubSettings")).toBe(true);
-    expect(buildTabs("c1", "k1", "admin").find((t) => t.key === "feeds")?.href).toBe(
-      "/clubs/c1/settings/feeds",
+    expect(items("viewer").some((i) => i.key === "clubSettings")).toBe(false);
+    expect(
+      buildTabs("c1", "k1", permissionsForRole("admin")).find((t) => t.key === "feeds")?.href,
+    ).toBe("/clubs/c1/settings/feeds");
+    expect(buildTabs("c1", "k1", permissionsForRole("viewer")).some((t) => t.key === "feeds")).toBe(
+      false,
     );
-    expect(buildTabs("c1", "k1", "viewer").some((t) => t.key === "feeds")).toBe(false);
   });
 
   it("detects the club settings areas, also without a calendar", () => {

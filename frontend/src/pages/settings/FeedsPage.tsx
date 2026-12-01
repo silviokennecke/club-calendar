@@ -41,9 +41,9 @@ export default function FeedsPage() {
   const page = useClubSettingsPage();
   const qc = useQueryClient();
   const location = useLocation();
-  const data = useFeeds(page.clubId, { withList: page.canEdit });
-  // Feeds are managed by club admins; editors only view them, viewers do not see them at all.
-  const readOnly = !page.isAdmin;
+  const data = useFeeds(page.clubId, { withList: page.canReadFeeds });
+  // Without `club.feeds.manage` the feeds are only viewed; without `club.feeds.read` they are not shown.
+  const readOnly = !page.canManageFeeds;
   const fromState = (location.state as { open?: string } | null)?.open;
   // The first feed is open by default (like in the design); a freshly saved one opens instead.
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(
@@ -68,7 +68,7 @@ export default function FeedsPage() {
   }
 
   let content;
-  if (page.roleLoading || data.feeds.isLoading) {
+  if (page.permissionsLoading || data.feeds.isLoading) {
     content = (
       <div className="ap-stack" aria-busy="true">
         <p className="ap-sr" role="status">
@@ -185,7 +185,8 @@ export default function FeedsPage() {
     );
   }
 
-  if (!page.roleLoading && !page.canEdit) return <FeedsForbidden backHref={page.routes.club} />;
+  if (!page.permissionsLoading && !page.canReadFeeds)
+    return <FeedsForbidden backHref={page.routes.club} />;
 
   return (
     <div className="ap-wrap">

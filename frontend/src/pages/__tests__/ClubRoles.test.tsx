@@ -10,7 +10,7 @@ import { CalendarsSection } from "@/components/club/CalendarsSection";
 import { ClubNameSection } from "@/components/club/ClubNameSection";
 import { buildNavGroups, buildTabs } from "@/components/layout/navigation";
 import { BASE, PATTERN, renderRoute } from "../events/__tests__/testUtils";
-import { mockApiGet } from "@/test/clubRole";
+import { mockApiGet, permissionsForRole } from "@/test/clubRole";
 import type { ClubRole } from "@/lib/types";
 
 const apiGet = vi.fn();
@@ -125,7 +125,7 @@ describe("club page sections by club role", () => {
   const cal = { id: "k1", clubId: "c1", name: "Schießbetrieb", timezone: null };
 
   it("lets an editor open calendars but not manage them or rename the club", async () => {
-    apiGet.mockResolvedValue([cal]);
+    mockApiGet(apiGet, () => Promise.resolve([cal]), "editor");
     renderClub(
       <>
         <ClubNameSection club={club("editor")} />
@@ -143,7 +143,7 @@ describe("club page sections by club role", () => {
   });
 
   it("shows an admin everything", async () => {
-    apiGet.mockResolvedValue([cal]);
+    mockApiGet(apiGet, () => Promise.resolve([cal]), "admin");
     renderClub(
       <>
         <ClubNameSection club={club("admin")} />
@@ -158,17 +158,18 @@ describe("club page sections by club role", () => {
   });
 });
 
-describe("navigation by club role", () => {
+describe("navigation by scopes", () => {
+  const perms = (role?: ClubRole) => (role ? permissionsForRole(role) : undefined);
   const keys = (role?: ClubRole) =>
-    buildNavGroups("c1", "k1", role).flatMap((g) => g.items.map((i) => i.key));
-  it("hides feeds from viewers and while the role is unknown", () => {
+    buildNavGroups("c1", "k1", perms(role)).flatMap((g) => g.items.map((i) => i.key));
+  it("hides feeds from viewers and while the permissions are unknown", () => {
     for (const role of ["viewer", undefined] as const) {
       expect(keys(role)).not.toContain("feeds");
-      expect(buildTabs("c1", "k1", role).map((t) => t.key)).not.toContain("feeds");
+      expect(buildTabs("c1", "k1", perms(role)).map((t) => t.key)).not.toContain("feeds");
     }
   });
   it("shows it to editors", () => {
     expect(keys("editor")).toEqual(expect.arrayContaining(["feeds"]));
-    expect(buildTabs("c1", "k1", "editor").map((t) => t.key)).toContain("feeds");
+    expect(buildTabs("c1", "k1", perms("editor")).map((t) => t.key)).toContain("feeds");
   });
 });

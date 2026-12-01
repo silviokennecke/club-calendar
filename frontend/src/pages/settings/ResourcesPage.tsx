@@ -55,7 +55,8 @@ export default function ResourcesPage() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const page = useClubSettingsPage();
-  const { clubId, isAdmin } = page;
+  const { clubId } = page;
+  const canManage = page.canManageResources;
   const base = `/api/clubs/${clubId}/resources`;
   const queryKey = ["resources", clubId];
 
@@ -67,7 +68,7 @@ export default function ResourcesPage() {
   const locations = useQuery<Location[]>({
     queryKey: ["locations", clubId],
     queryFn: () => apiGet<Location[]>(`/api/clubs/${clubId}/locations`),
-    enabled: !!clubId && isAdmin,
+    enabled: !!clubId && canManage,
   });
 
   const resources = useMemo(
@@ -145,7 +146,6 @@ export default function ResourcesPage() {
         await apiPost(base, {
           locationId: form.locationId,
           name: form.name.trim(),
-          visibility: form.visibility,
           allowDoubleBooking: form.allowDoubleBooking,
           bufferMinutes,
         });
@@ -153,7 +153,6 @@ export default function ResourcesPage() {
       } else {
         const body: Record<string, unknown> = {
           name: form.name.trim(),
-          visibility: form.visibility,
           allowDoubleBooking: form.allowDoubleBooking,
         };
         // Minutes set elsewhere (API, AI assistants) stay unless the hours were changed here.
@@ -213,7 +212,7 @@ export default function ResourcesPage() {
     const p = problems.find((x) => FIELD_OF[x] === fieldId);
     return p ? problemText(p) : undefined;
   };
-  const canCreate = isAdmin && (locations.data ? freeLocations.length > 0 : true);
+  const canCreate = canManage && (locations.data ? freeLocations.length > 0 : true);
 
   let content;
   if (list.isLoading) {
@@ -247,7 +246,7 @@ export default function ResourcesPage() {
           icon="layers"
           title={t("settings.resources.empty.title")}
           text={
-            !isAdmin
+            !canManage
               ? t("settings.resources.empty.readOnly")
               : locations.data && locations.data.length === 0
                 ? t("settings.resources.empty.noLocations")
@@ -279,13 +278,6 @@ export default function ResourcesPage() {
               )}
             </div>
             <span className="ap-row ap-hide-m" style={{ gap: "var(--space-2)" }}>
-              <Tag tone="neutral">
-                {t(
-                  r.visibility === "staff"
-                    ? "settings.resources.visibilityStaff"
-                    : "settings.resources.visibilityMembers",
-                )}
-              </Tag>
               {r.allowDoubleBooking && (
                 <Tag tone="neutral">{t("settings.resources.doubleBookingTag")}</Tag>
               )}
@@ -312,7 +304,7 @@ export default function ResourcesPage() {
             >
               {t("settings.resources.calendar")}
             </LinkButton>
-            {isAdmin && (
+            {canManage && (
               <>
                 <IconButton
                   id={`res-edit-btn-${r.id}`}
@@ -339,6 +331,7 @@ export default function ResourcesPage() {
   return (
     <ClubSettingsLayout
       wide
+      readOnly={!canManage}
       actions={
         canCreate && resources.length > 0 ? (
           <Button icon="plus" onClick={() => open("new")}>
@@ -425,15 +418,6 @@ export default function ResourcesPage() {
                 change({ name: e.target.value });
               }}
             />
-          </Field>
-          <Field id="res-visibility" label={t("settings.resources.visibility")}>
-            <NativeSelect
-              value={form.visibility}
-              onChange={(e) => change({ visibility: e.target.value as ResourceForm["visibility"] })}
-            >
-              <option value="staff">{t("settings.resources.visibilityStaff")}</option>
-              <option value="members">{t("settings.resources.visibilityMembers")}</option>
-            </NativeSelect>
           </Field>
           <Toggle
             label={t("settings.resources.doubleBooking")}
