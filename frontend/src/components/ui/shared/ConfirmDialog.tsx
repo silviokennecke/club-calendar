@@ -17,6 +17,8 @@ interface ConfirmDialogProps {
   description: ReactNode;
   /** The scope of the consequences, e.g. "Löscht 14 Termine und 2 Feeds." */
   consequence?: ReactNode;
+  /** Extra content below the description (e.g. a list). */
+  children?: ReactNode;
   confirmLabel: ReactNode;
   cancelLabel?: ReactNode;
   /** danger = destructive (default), primary = non-destructive confirmation. */
@@ -45,6 +47,7 @@ export function ConfirmDialog({
   title,
   description,
   consequence,
+  children,
   confirmLabel,
   cancelLabel,
   tone = "danger",
@@ -111,6 +114,7 @@ export function ConfirmDialog({
               {consequence}
             </p>
           )}
+          {children}
           {requireText && (
             <Field
               id={`confirm-${uid}`}

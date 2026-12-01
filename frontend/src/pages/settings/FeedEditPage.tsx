@@ -441,13 +441,19 @@ function FeedEditor({ feed }: { feed?: CalendarFeed }) {
               {t("feeds.secret.title")}
             </h2>
             <p className="t-body t-prose">{t("feeds.secret.text")}</p>
-            <CopyField
-              id="fe-key"
-              label={t("feeds.access.secret")}
-              value={saved.sharedSecret}
-              secret
-              hint={t("feeds.secret.hint")}
-            />
+            {saved.sharedSecret ? (
+              <CopyField
+                id="fe-key"
+                label={t("feeds.access.secret")}
+                value={saved.sharedSecret}
+                secret
+                hint={t("feeds.secret.hint")}
+              />
+            ) : (
+              <Banner tone="info" icon="lock">
+                {t("feeds.access.hidden")}
+              </Banner>
+            )}
             {!readOnly && (
               <div className="ap-actions">
                 <Button variant="secondary" icon="refresh" onClick={() => setRegenOpen(true)}>

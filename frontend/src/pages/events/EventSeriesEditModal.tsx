@@ -32,6 +32,7 @@ import { ResourceConflictList } from "@/components/events/ResourceConflictList";
 import { ModalSkeleton } from "@/components/events/CreateGate";
 import { SeriesRuleFields } from "@/components/events/SeriesRuleFields";
 import { useEventPage } from "@/components/events/useEventPage";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import { useSeriesUpdatePreview } from "@/components/events/useSeriesPreview";
 import { useLocale } from "@/components/calendar/useLocale";
 import { useModalNav } from "@/lib/useModalNav";
@@ -100,11 +101,15 @@ export default function EventSeriesEditModal() {
         </div>
       </>
     );
-  } else if (page.readOnly) {
+  } else if (page.readOnly || !page.canPublish) {
     body = (
       <>
         <Banner tone="warning" icon="lock">
-          {page.isArchived ? t("events.form.readOnly") : t("shell.roleReadOnly")}
+          {page.isArchived
+            ? t("events.form.readOnly")
+            : !page.readOnly
+              ? t("events.form.publishedReadOnly")
+              : t("shell.roleReadOnly")}
         </Banner>
         <div className="ap-dialog-foot">
           <LinkButton
@@ -156,6 +161,7 @@ function SeriesEditor({
   allow: () => void;
 }) {
   const page = useEventPage();
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
   const nav = useModalNav();
   const qc = useQueryClient();
   const { t } = useTranslation();
@@ -217,9 +223,11 @@ function SeriesEditor({
 
   async function apply() {
     try {
-      const result = await apiPatch<SeriesUpdateResult>(
-        `/api/calendars/${page.calendarId}/event-series/${series.id}`,
-        { rule },
+      const result = await withConfirm((extra) =>
+        apiPatch<SeriesUpdateResult>(
+          `/api/calendars/${page.calendarId}/event-series/${series.id}`,
+          { rule, ...extra },
+        ),
       );
       await qc.invalidateQueries({ queryKey: ["events", page.calendarId] });
       await qc.invalidateQueries({ queryKey: ["seriesUpdatePreview", page.calendarId] });
@@ -389,6 +397,7 @@ function SeriesEditor({
         confirmLabel={t("events.seriesEdit.submit")}
         onConfirm={apply}
       />
+      {doubleBookingDialog}
     </form>
   );
 }

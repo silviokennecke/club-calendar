@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ApiError, apiPost } from "@/lib/api";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import {
   IMPORT_MAX,
   buildItems,
@@ -47,6 +48,7 @@ function Import() {
   const { t } = useTranslation();
   usePageTitle(t("import.title"));
   const page = useEventPage();
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
   const qc = useQueryClient();
   const resources = useEventResources(page.clubId, page.calendarId);
   const recentSel = useRecentSelections(page.clubId, page.calendarId);
@@ -158,10 +160,13 @@ function Import() {
     setImporting(true);
     try {
       // One request, one transaction: new places and events are created together or not at all.
-      const res = await apiPost<ImportResponse>(`/api/calendars/${page.calendarId}/events/import`, {
-        ...request,
-        skipDuplicates: false,
-      });
+      const res = await withConfirm((extra) =>
+        apiPost<ImportResponse>(`/api/calendars/${page.calendarId}/events/import`, {
+          ...request,
+          skipDuplicates: false,
+          ...extra,
+        }),
+      );
       // Imported events start without assignments, so every id on them was chosen in the review.
       const union = (f: "propertyIds" | "featureIds" | "targetGroupIds") => [
         ...new Set(chosen.flatMap((i) => i[f])),
@@ -271,7 +276,9 @@ function Import() {
               timeZone={page.timeZone}
               importing={importing}
               blocked={resources.loading || resources.failed}
-              canCreateClubData={page.roleCanManageClub}
+              canCreateLocations={page.canManageLocations}
+              canCreateGroups={page.canManageGroups}
+              canPublish={page.canPublish}
               simplified={page.calendar?.simplified}
               onBack={back}
               onImport={runImport}
@@ -290,6 +297,7 @@ function Import() {
           />
         )}
       </div>
+      {doubleBookingDialog}
       <UnsavedChangesDialog {...unsaved.dialog} />
     </div>
   );

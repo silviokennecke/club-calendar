@@ -39,12 +39,20 @@ export class ApiError extends Error {
   retryAfter?: number;
   /** Extra member `conflicts` of `resource_conflict` (422), see `lib/events/conflicts.ts`. */
   conflicts?: unknown[];
+  /** `canOverride` of `resource_conflict`: the user may confirm the double booking. */
+  canOverride?: boolean;
   constructor(
     message: string,
     status: number,
     code?: string,
     field?: string,
-    extras: { retryAt?: string; email?: string; retryAfter?: number; conflicts?: unknown[] } = {},
+    extras: {
+      retryAt?: string;
+      email?: string;
+      retryAfter?: number;
+      conflicts?: unknown[];
+      canOverride?: boolean;
+    } = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -55,6 +63,7 @@ export class ApiError extends Error {
     this.email = extras.email;
     this.retryAfter = extras.retryAfter;
     this.conflicts = extras.conflicts;
+    this.canOverride = extras.canOverride;
   }
 }
 
@@ -440,6 +449,7 @@ export async function errorFrom(res: Response): Promise<ApiError> {
     retryAt?: unknown;
     email?: unknown;
     conflicts?: unknown;
+    canOverride?: unknown;
   } | null;
   // Quota of a club/calendar used up (422): one clear message for every create form and import
   if (err?.code === "quota_exceeded") toast.error(i18n.t("common.quotaExceeded"));
@@ -460,6 +470,7 @@ export async function errorFrom(res: Response): Promise<ApiError> {
     email: typeof err?.email === "string" ? err.email : undefined,
     retryAfter: retryAfterOf(res),
     conflicts: Array.isArray(err?.conflicts) ? err.conflicts : undefined,
+    canOverride: err?.canOverride === true ? true : undefined,
   });
 }
 

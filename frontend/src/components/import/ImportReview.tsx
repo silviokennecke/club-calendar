@@ -49,7 +49,12 @@ interface ImportReviewProps {
   /** The import cannot start yet (reference data still loading or failed). */
   blocked: boolean;
   /** False for calendar members: new places and audiences are club data they cannot create. Default true. */
-  canCreateClubData?: boolean;
+  /** `club.locations.manage`: new places may be created. */
+  canCreateLocations?: boolean;
+  /** `club.groups.manage`: new audiences may be created. */
+  canCreateGroups?: boolean;
+  /** `calendar.events.publish`: otherwise only drafts can be imported. */
+  canPublish?: boolean;
   /** Simplified calendar: no audiences, extras and badges. */
   simplified?: boolean;
   onBack: () => void;
@@ -75,7 +80,9 @@ export function ImportReview({
   timeZone,
   importing,
   blocked,
-  canCreateClubData = true,
+  canCreateLocations = true,
+  canCreateGroups = true,
+  canPublish = true,
   simplified,
   onBack,
   onImport,
@@ -96,7 +103,7 @@ export function ImportReview({
   const selectedInvalid = items.filter((i) => i.selected && invalid.has(i.id)).length;
   const zones = replacedZones(check?.warnings ?? []);
   const tooMany = selected.length > IMPORT_MAX;
-  const needsNewPlaces = !canCreateClubData && newPlaceNames(selected, locations).length > 0;
+  const needsNewPlaces = !canCreateLocations && newPlaceNames(selected, locations).length > 0;
   const recurring = items.filter((i) => i.recurring).length;
   const unsupported = items.filter((i) => i.recurrenceUnsupported).length;
   const fmt = (n: number) => n.toLocaleString(i18n.language);
@@ -294,6 +301,7 @@ export function ImportReview({
             <StatusSeg
               value={bulkStatus}
               hintId="bulk-status-hint"
+              publishDisabled={!canPublish}
               draftLabel={t("import.review.bulk.draftDefault")}
               onChange={(status) =>
                 onItemsChange((all) => patchItems(all, (i) => i.selected, { status }))
@@ -314,7 +322,7 @@ export function ImportReview({
               targetGroupIds: commonIds(selected, "targetGroupIds"),
             }}
             onChange={(field, ids) => bulkIds(field, ids)}
-            canCreateTargetGroups={canCreateClubData}
+            canCreateTargetGroups={canCreateGroups}
             simplified={simplified}
             targetGroupsHint={t("import.review.bulk.targetGroupsHint")}
           />
@@ -392,7 +400,8 @@ export function ImportReview({
           locations={locations}
           resources={resources}
           recent={recent}
-          canCreateClubData={canCreateClubData}
+          canCreateGroups={canCreateGroups}
+          canPublish={canPublish}
           simplified={simplified}
           onClose={() => setEditing(null)}
           onSubmit={(update) => {

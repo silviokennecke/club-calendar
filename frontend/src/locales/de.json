@@ -449,7 +449,8 @@
       "success": "Termin auf {{date}} verschoben",
       "undo": "Rückgängig",
       "undone": "Verschieben rückgängig gemacht",
-      "failed": "Verschieben fehlgeschlagen. Der Termin ist wieder am alten Tag."
+      "failed": "Verschieben fehlgeschlagen. Der Termin ist wieder am alten Tag.",
+      "needsPublish": "Du darfst veröffentlichte Termine nicht verschieben."
     }
   },
   "events": {
@@ -573,7 +574,8 @@
           "apply_zero": "Hinzufügen",
           "apply_one": "1 Zuordnung hinzufügen",
           "apply_other": "{{count}} Zuordnungen hinzufügen"
-        }
+        },
+        "needsPublish": "Veröffentlichte Termine darfst du nicht ändern oder löschen."
       },
       "sort": {
         "asc": "{{col}}: aufsteigend sortieren",
@@ -661,7 +663,8 @@
         "label": "Status des Termins",
         "draft": "Entwurf",
         "published": "Veröffentlicht",
-        "hint": "Entwürfe sieht nur dein Verein. Veröffentlichte Termine erscheinen in den Feeds."
+        "hint": "Entwürfe sieht nur dein Verein. Veröffentlichte Termine erscheinen in den Feeds.",
+        "noPublish": "Du darfst Termine nicht veröffentlichen. Sie werden als Entwurf gespeichert."
       },
       "place": {
         "label": "Ort",
@@ -726,7 +729,8 @@
       "end": "Ende",
       "dateEndHint": "Nur für mehrtägige Termine.",
       "dates": "Datum",
-      "times": "Uhrzeit"
+      "times": "Uhrzeit",
+      "publishedReadOnly": "Dieser Termin ist veröffentlicht. Du darfst veröffentlichte Termine nicht ändern."
     },
     "templatePick": {
       "title": "Vorlage wählen",
@@ -1024,6 +1028,13 @@
       "deleteConsequence": "Der Hinweis verschwindet aus dem Kalender und aus allen Feeds. Das lässt sich nicht rückgängig machen.",
       "deleteDone": "Hinweis gelöscht.",
       "tag": "Hinweis"
+    },
+    "doubleBooking": {
+      "title": "Trotzdem doppelt buchen?",
+      "description": "Die Ressource erlaubt keine Doppelbuchung, aber zu diesen Zeiten ist sie schon belegt. Wenn du trotzdem bestätigst, wird der Termin gebucht und die Überschneidung im Protokoll festgehalten.",
+      "confirm": "Trotzdem buchen",
+      "busy": "Belegt",
+      "forbidden": "Du darfst keine Doppelbuchung bestätigen."
     }
   },
   "import": {
@@ -2180,7 +2191,8 @@
       "secretWarning": "Gib den Link nur an Personen weiter, die diesen Kalender sehen sollen. Wer den Link kennt, kann den Feed lesen.",
       "web": "Adresse der Webansicht",
       "webOpen": "Öffnen",
-      "webHint": "Die Seite für Mitglieder und Gäste, ohne Anmeldung."
+      "webHint": "Die Seite für Mitglieder und Gäste, ohne Anmeldung.",
+      "hidden": "Die Adresse ist nur für Berechtigte sichtbar."
     },
     "delete": {
       "title": "Feed „{{name}}“ löschen?",

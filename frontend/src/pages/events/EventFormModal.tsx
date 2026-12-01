@@ -58,6 +58,7 @@ import {
 import { AssignmentFields } from "@/components/events/AssignmentFields";
 import { LocationMap, LocationSection } from "@/components/events/LocationSection";
 import { useEventPage } from "@/components/events/useEventPage";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import { CreateGateBody, ModalSkeleton } from "@/components/events/CreateGate";
 import { createGate, gateTitle } from "@/components/events/createGateState";
 import { ResourceConflictList } from "@/components/events/ResourceConflictList";
@@ -241,7 +242,10 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
   const isNew = !event;
   const isNotice = initial.type === "notice";
   const nk = isNotice ? "events.notice" : "events.form";
-  const readOnly = page.readOnly;
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
+  // A published event is read-only without `calendar.events.publish`.
+  const publishedLocked = !!event && !event.isDraft && !page.canPublish;
+  const readOnly = page.readOnly || publishedLocked;
   const suggestTemplates = isNew && !readOnly && !isNotice;
   // Same key and function as in EventFormModal: the cache is shared. Failing or loading = no suggestions.
   const templatesQuery = useQuery<EventTemplate[]>({
@@ -341,9 +345,17 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
     setSaveConflicts(null);
     try {
       const send = (body: PatchBody) =>
-        event
-          ? apiPatch<{ id?: string }>(`/api/calendars/${page.calendarId}/events/${event.id}`, body)
-          : apiPost<{ id?: string }>(`/api/calendars/${page.calendarId}/events`, body);
+        withConfirm((extra) =>
+          event
+            ? apiPatch<{ id?: string }>(`/api/calendars/${page.calendarId}/events/${event.id}`, {
+                ...body,
+                ...extra,
+              })
+            : apiPost<{ id?: string }>(`/api/calendars/${page.calendarId}/events`, {
+                ...body,
+                ...extra,
+              }),
+        );
       // "all": only what the user changed is applied to the other events of the series
       const body: PatchBody =
         scope === "all"
@@ -469,7 +481,11 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
       )}
       {readOnly && (
         <Banner tone="warning" icon="lock">
-          {page.isArchived ? t(`${nk}.readOnly`) : t("shell.roleReadOnly")}
+          {page.isArchived
+            ? t(`${nk}.readOnly`)
+            : publishedLocked
+              ? t("events.form.publishedReadOnly")
+              : t("shell.roleReadOnly")}
         </Banner>
       )}
       {presetDate && values.date === presetDate && !template && (
@@ -643,7 +659,7 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
                 onChange={(id) => set("locationId", id)}
                 onCreate={res.createLocation}
                 readOnly={readOnly}
-                canCreate={page.roleCanManageClub}
+                canCreate={page.canManageLocations}
               />
               <ResourceConflictList
                 conflicts={saveConflicts ?? liveConflicts.conflicts}
@@ -663,7 +679,7 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
                 value={values}
                 onChange={(field, ids) => set(field, ids)}
                 readOnly={readOnly}
-                canCreateTargetGroups={page.roleCanManageClub}
+                canCreateTargetGroups={page.canManageGroups}
                 recent={recentSel.recent}
                 audiencesOnly={isNotice}
               />
@@ -701,9 +717,10 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
               value={values.status}
               onChange={(s) => set("status", s)}
               hintId="ev-status-hint"
+              publishDisabled={!page.canPublish}
             />
             <p className="t-sm t-muted" id="ev-status-hint">
-              {t("events.form.status.hint")}
+              {page.canPublish ? t("events.form.status.hint") : t("events.form.status.noPublish")}
             </p>
           </section>
         </fieldset>
@@ -753,6 +770,7 @@ function EventEditor({ initial, event, template, presetDate }: EventEditorProps)
           )}
         </div>
       </form>
+      {doubleBookingDialog}
 
       {event && !series && (
         <ConfirmDialog

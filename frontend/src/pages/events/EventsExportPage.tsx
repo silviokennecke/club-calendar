@@ -78,7 +78,8 @@ export default function EventsExportPage() {
   const [range, setRange] = useState<ExportRange>("all");
   const [from, setFrom] = useState(first);
   const [to, setTo] = useState(last);
-  const [includeDrafts, setIncludeDrafts] = useState(false);
+  const [includeDraftsChoice, setIncludeDrafts] = useState(false);
+  const includeDrafts = includeDraftsChoice && page.canReadDrafts;
   const [groupIds, setGroupIds] = useState<string[]>([]);
   const [holidayIds, setHolidayIds] = useState<string[]>([]);
   const holidayCalendars = useHolidayCalendars(page.calendarId).data ?? [];
@@ -352,39 +353,41 @@ export default function EventsExportPage() {
           </section>
         )}
 
-        <section className="ap-panel ap-form-section" aria-labelledby="x-status">
-          <h2 className="t-h2" id="x-status">
-            {t("events.export.status.title")}
-          </h2>
-          <fieldset className="ap-fieldset">
-            <legend className="ap-sr">{t("events.export.status.legend")}</legend>
-            <label className="ap-check">
-              <input
-                type="radio"
-                name="drafts"
-                checked={!includeDrafts}
-                onChange={() => setIncludeDrafts(false)}
-              />
-              <span>
-                {t("events.export.status.published")}
-                <small>{t("events.export.status.publishedHint")}</small>
-              </span>
-            </label>
-            <label className="ap-check">
-              <input
-                type="radio"
-                name="drafts"
-                checked={includeDrafts}
-                onChange={() => setIncludeDrafts(true)}
-              />
-              <span>
-                {t("events.export.status.drafts")}
-                <small>{t("events.export.status.draftsHint")}</small>
-              </span>
-            </label>
-          </fieldset>
-          {includeDrafts && <Banner tone="info">{t("events.export.status.draftsNotice")}</Banner>}
-        </section>
+        {page.canReadDrafts && (
+          <section className="ap-panel ap-form-section" aria-labelledby="x-status">
+            <h2 className="t-h2" id="x-status">
+              {t("events.export.status.title")}
+            </h2>
+            <fieldset className="ap-fieldset">
+              <legend className="ap-sr">{t("events.export.status.legend")}</legend>
+              <label className="ap-check">
+                <input
+                  type="radio"
+                  name="drafts"
+                  checked={!includeDrafts}
+                  onChange={() => setIncludeDrafts(false)}
+                />
+                <span>
+                  {t("events.export.status.published")}
+                  <small>{t("events.export.status.publishedHint")}</small>
+                </span>
+              </label>
+              <label className="ap-check">
+                <input
+                  type="radio"
+                  name="drafts"
+                  checked={includeDrafts}
+                  onChange={() => setIncludeDrafts(true)}
+                />
+                <span>
+                  {t("events.export.status.drafts")}
+                  <small>{t("events.export.status.draftsHint")}</small>
+                </span>
+              </label>
+            </fieldset>
+            {includeDrafts && <Banner tone="info">{t("events.export.status.draftsNotice")}</Banner>}
+          </section>
+        )}
 
         <section className="ap-panel ap-form-section" aria-labelledby="x-aud">
           <h2 className="t-h2" id="x-aud">

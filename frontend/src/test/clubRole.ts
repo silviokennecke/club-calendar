@@ -105,3 +105,29 @@ export function mockApiGet(
         : impl(path, ...rest),
   );
 }
+
+/** Like `mockApiGet`, but the role's permissions without the given calendar scopes. */
+export function mockApiGetWithout(
+  apiGet: Mock,
+  impl: (path: string, ...rest: unknown[]) => unknown,
+  without: Scope[],
+  role: ClubRole = "editor",
+) {
+  const base = permissionsForRole(role);
+  const perms: MyPermissions = {
+    ...base,
+    calendars: Object.fromEntries(
+      Object.entries(base.calendars ?? {}).map(([id, s]) => [
+        id,
+        s.filter((x) => !without.includes(x)),
+      ]),
+    ),
+  };
+  apiGet.mockImplementation((path: string, ...rest: unknown[]) =>
+    path === "/api/clubs"
+      ? Promise.resolve([{ id: "c1", name: "Schützenverein", timezone: "Europe/Berlin", role }])
+      : path === "/api/clubs/c1/my-permissions"
+        ? Promise.resolve(perms)
+        : impl(path, ...rest),
+  );
+}

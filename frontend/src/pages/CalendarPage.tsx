@@ -52,6 +52,7 @@ import { useLocale } from "@/components/calendar/useLocale";
 import { audienceTone } from "@/components/calendar/eventDisplay";
 import type { EventItemTag } from "@/components/calendar/EventItem";
 import { useEventPage } from "@/components/events/useEventPage";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import { eventRoutes } from "@/components/events/routes";
 import { openModalState } from "@/lib/modalRoutes";
 import { preloadEventModals } from "./lazy";
@@ -104,9 +105,9 @@ export default function CalendarPage() {
   const view = isMobile ? "month" : parseView(remembered ? remembered.view : params.get("view"));
   const anchor = parseAnchor(remembered ? remembered.date : params.get("date"), today);
   const isArchived = !!calendar?.archivedAt;
-  // Club role (shell clubs, or the club list when rendered without the shell).
-  const { roleCanEdit, canManageCalendars } = useEventPage();
-  const canEdit = !!calendar && !isArchived && roleCanEdit;
+  const { canWriteEvents, canPublish, canManageCalendars } = useEventPage();
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
+  const canEdit = !!calendar && !isArchived && canWriteEvents;
   const filtering = selectedGroups.length > 0;
 
   const data = useCalendarData({
@@ -243,15 +244,23 @@ export default function CalendarPage() {
   }
 
   async function patchDates(ev: CalendarEvent, dates: { date: string; dateEnd: string | null }) {
-    await apiPatch(`/api/calendars/${calendarId}/events/${ev.id}`, {
-      date: dates.date,
-      ...(ev.dateEnd || dates.dateEnd ? { dateEnd: dates.dateEnd } : {}),
-    });
+    await withConfirm((extra) =>
+      apiPatch(`/api/calendars/${calendarId}/events/${ev.id}`, {
+        date: dates.date,
+        ...(ev.dateEnd || dates.dateEnd ? { dateEnd: dates.dateEnd } : {}),
+        ...extra,
+      }),
+    );
     await qc.invalidateQueries({ queryKey: ["events", calendarId] });
   }
 
   async function moveItem(item: CalItem, date: IsoDate) {
     const ev = item.source as CalendarEvent;
+    // Published events are read-only without `calendar.events.publish`.
+    if (!ev.isDraft && !canPublish) {
+      toast.error(t("calendar.move.needsPublish"));
+      return;
+    }
     const before = { date: ev.date.slice(0, 10), dateEnd: ev.dateEnd?.slice(0, 10) ?? null };
     try {
       await patchDates(ev, shiftEventDates(ev, date));
@@ -474,6 +483,7 @@ export default function CalendarPage() {
           {t("calendar.create")}
         </Button>
       )}
+      {doubleBookingDialog}
     </div>
   );
 }

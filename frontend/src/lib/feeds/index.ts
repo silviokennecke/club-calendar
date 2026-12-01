@@ -14,8 +14,8 @@ export function requiresSecret(visibility: FeedVisibility): boolean {
 }
 
 export interface FeedAddresses {
-  /** Web page without sign-in (route `/feed/:id`). */
-  web: string;
+  /** Web page without sign-in (route `/feed/:id`); null for a private feed whose secret is hidden. */
+  web: string | null;
 }
 
 /**
@@ -26,8 +26,9 @@ export function feedAddresses(
   feed: Pick<CalendarFeed, "id" | "visibility" | "sharedSecret">,
   origin: string,
 ): FeedAddresses {
+  if (requiresSecret(feed.visibility) && !feed.sharedSecret) return { web: null };
   const query = requiresSecret(feed.visibility)
-    ? `?secret=${encodeURIComponent(feed.sharedSecret)}`
+    ? `?secret=${encodeURIComponent(feed.sharedSecret ?? "")}`
     : "";
   return { web: `${origin.replace(/\/+$/, "")}/feed/${feed.id}${query}` };
 }

@@ -34,6 +34,7 @@ import {
 import { StatusSeg } from "@/components/events/StatusSeg";
 import { ResourceConflictList } from "@/components/events/ResourceConflictList";
 import { useEventPage } from "@/components/events/useEventPage";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import { useLocale } from "@/components/calendar/useLocale";
 import { CreateGateBody, ModalSkeleton } from "@/components/events/CreateGate";
 import { createGate, gateTitle } from "@/components/events/createGateState";
@@ -140,6 +141,7 @@ function SeriesForm({
   allow: () => void;
 }) {
   const page = useEventPage();
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
   const nav = useModalNav();
   const qc = useQueryClient();
   const { t } = useTranslation();
@@ -227,13 +229,13 @@ function SeriesForm({
     setFailed(null);
     setConflicts(null);
     try {
-      const created = await apiPost<{ id: string }[]>(
-        `/api/calendars/${page.calendarId}/events/from-template`,
-        {
+      const created = await withConfirm((extra) =>
+        apiPost<{ id: string }[]>(`/api/calendars/${page.calendarId}/events/from-template`, {
           templateId: template.id,
           dates: [date],
           overrides: { isDraft: status === "draft" },
-        },
+          ...extra,
+        }),
       );
       await qc.invalidateQueries({ queryKey: ["events", page.calendarId] });
       toast.success(t("events.series.created"));
@@ -256,9 +258,11 @@ function SeriesForm({
     setFailed(null);
     setConflicts(null);
     try {
-      const created = await apiPost<{ series: EventSeriesInfo; events: CalendarEvent[] }>(
-        `/api/calendars/${page.calendarId}/events/series`,
-        { rule, templateId: template.id, isDraft: status === "draft" },
+      const created = await withConfirm((extra) =>
+        apiPost<{ series: EventSeriesInfo; events: CalendarEvent[] }>(
+          `/api/calendars/${page.calendarId}/events/series`,
+          { rule, templateId: template.id, isDraft: status === "draft", ...extra },
+        ),
       );
       await qc.invalidateQueries({ queryKey: ["events", page.calendarId] });
       const count = created.events.length;
@@ -443,9 +447,10 @@ function SeriesForm({
           onChange={setStatus}
           label={series ? t("events.series.statusSeries") : t("events.series.statusSingle")}
           hintId="ser-status-hint"
+          publishDisabled={!page.canPublish}
         />
         <p className="t-sm t-muted" id="ser-status-hint">
-          {t("events.form.status.hint")}
+          {page.canPublish ? t("events.form.status.hint") : t("events.form.status.noPublish")}
         </p>
       </section>
 
@@ -477,6 +482,7 @@ function SeriesForm({
           </Button>
         </div>
       </div>
+      {doubleBookingDialog}
     </form>
   );
 }

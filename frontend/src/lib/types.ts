@@ -98,8 +98,8 @@ export interface CalendarFeed {
   visibility: FeedVisibility;
   /** Search engines may index the feed (exactly the PUBLIC feeds). */
   indexable: boolean;
-  /** Only present when requested with `?includeSecret=1`; the feed screens always request it. */
-  sharedSecret: string;
+  /** Only present with `?includeSecret=1` AND the scope `club.feeds.secret`; missing otherwise. */
+  sharedSecret?: string;
   targetGroups: { feedId: string; targetGroupId: string }[];
   /** People with a stored access (assigned and claimed); relevant for PRIVATE feeds. */
   assignedCount?: number;

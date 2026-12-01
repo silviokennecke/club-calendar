@@ -386,7 +386,7 @@ function TemplateEditor({ template }: { template?: EventTemplate }) {
               value={values}
               onChange={(field, ids) => set(field, ids)}
               readOnly={readOnly}
-              canCreateTargetGroups={page.roleCanManageClub}
+              canCreateTargetGroups={page.canManageGroups}
               simplified={page.calendar?.simplified}
               targetGroupsHint={t("templates.form.audiencesHint")}
             />

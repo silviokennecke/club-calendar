@@ -14,7 +14,7 @@ export function createGate(page: EventPage): CreateGate {
   if (page.calendarFailed) return "failed";
   if (page.isArchived) return "archived";
   if (page.permissionsLoading) return "loading";
-  return page.roleCanEdit ? null : "forbidden";
+  return page.canWriteEvents ? null : "forbidden";
 }
 
 /** Dialog title while gated: archived / forbidden notice, else the regular title. */

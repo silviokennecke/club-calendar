@@ -48,7 +48,10 @@ interface ImportEditDialogProps {
   recent?: AssignmentRecent;
   onClose: () => void;
   /** False for calendar members: no new audiences from the dialog (club data). */
-  canCreateClubData?: boolean;
+  /** `club.groups.manage`: new audiences may be created. */
+  canCreateGroups?: boolean;
+  /** `calendar.events.publish`: otherwise only drafts can be imported. */
+  canPublish?: boolean;
   simplified?: boolean;
   /** Applies the change to the items. */
   onSubmit: (update: (items: ImportItem[]) => ImportItem[]) => void;
@@ -89,7 +92,8 @@ export function ImportEditDialog({
   locations,
   resources,
   onClose,
-  canCreateClubData = true,
+  canCreateGroups = true,
+  canPublish = true,
   simplified,
   recent,
   onSubmit,
@@ -302,7 +306,11 @@ export function ImportEditDialog({
         )}
         <fieldset className="ap-fieldset">
           <legend>{t("events.form.status.label")}</legend>
-          <StatusSeg value={values.status} onChange={(s) => set("status", s)} />
+          <StatusSeg
+            value={values.status}
+            onChange={(s) => set("status", s)}
+            publishDisabled={!canPublish}
+          />
         </fieldset>
         <Field id="imp-place" label={t("import.dialog.place")} optional>
           <NativeSelect value={values.place} onChange={(e) => set("place", e.target.value)}>
@@ -331,7 +339,7 @@ export function ImportEditDialog({
           resources={resources}
           value={values}
           onChange={(field, ids) => set(field, ids)}
-          canCreateTargetGroups={canCreateClubData}
+          canCreateTargetGroups={canCreateGroups}
           simplified={simplified}
         />
       </FormDialog>

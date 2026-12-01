@@ -18,17 +18,23 @@ export function FeedAccess({ feed, addresses, withSecret }: FeedAccessProps) {
   const { t } = useTranslation();
   return (
     <div className="ap-stack">
-      {withSecret && requiresSecret(feed.visibility) && (
+      {withSecret && requiresSecret(feed.visibility) && addresses.web !== null && (
         <Banner tone="warning">{t("feeds.access.secretWarning")}</Banner>
       )}
-      <CopyField
-        id={`feed-${feed.id}-web`}
-        label={t("feeds.access.web")}
-        value={addresses.web}
-        openLabel={t("feeds.access.webOpen")}
-        openHref={addresses.web}
-        hint={t("feeds.access.webHint")}
-      />
+      {addresses.web === null ? (
+        <Banner tone="info" icon="lock">
+          {t("feeds.access.hidden")}
+        </Banner>
+      ) : (
+        <CopyField
+          id={`feed-${feed.id}-web`}
+          label={t("feeds.access.web")}
+          value={addresses.web}
+          openLabel={t("feeds.access.webOpen")}
+          openHref={addresses.web}
+          hint={t("feeds.access.webHint")}
+        />
+      )}
     </div>
   );
 }

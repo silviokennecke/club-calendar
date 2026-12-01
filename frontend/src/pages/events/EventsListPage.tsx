@@ -41,6 +41,7 @@ import { BulkAssignPanel, type BulkAssignment } from "@/components/events/BulkAs
 import { ResourceConflictList } from "@/components/events/ResourceConflictList";
 import { EventsTable } from "@/components/events/EventsTable";
 import { useAllEvents, useEventPage } from "@/components/events/useEventPage";
+import { useDoubleBookingConfirm } from "@/components/events/useDoubleBookingConfirm";
 import { audienceTone } from "@/components/calendar/eventDisplay";
 import { useLocale } from "@/components/calendar/useLocale";
 import { preloadEventModals } from "../lazy";
@@ -65,7 +66,11 @@ export default function EventsListPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = parseStatusTab(params.get("status"));
+  const { withConfirm, dialog: doubleBookingDialog } = useDoubleBookingConfirm();
+  // Without `calendar.drafts.read` the draft tab does not exist.
+  const statusTabs = page.canReadDrafts ? STATUS_TABS : STATUS_TABS.filter((k) => k !== "draft");
+  const parsedTab = parseStatusTab(params.get("status"));
+  const tab = statusTabs.includes(parsedTab) ? parsedTab : "all";
   const typeFilter = parseKindFilter(params.get("type"));
   const query = params.get("q") ?? "";
   const sort = parseSort(params.get("sort"));
@@ -166,10 +171,13 @@ export default function EventsListPage() {
 
   /** One atomic request for all selected events: it changes all of them or none (no partial result). */
   function runBulk(ids: string[], action: BulkAction) {
-    return apiPost<{ affected: number }>(`/api/calendars/${page.calendarId}/events/bulk`, {
-      ids,
-      action,
-    });
+    return withConfirm((extra) =>
+      apiPost<{ affected: number }>(`/api/calendars/${page.calendarId}/events/bulk`, {
+        ids,
+        action,
+        ...extra,
+      }),
+    );
   }
 
   async function bulkStatus(isDraft: boolean) {
@@ -402,7 +410,7 @@ export default function EventsListPage() {
       </div>
 
       <div className="ap-tabs" role="group" aria-label={t("events.list.statusFilter")}>
-        {STATUS_TABS.map((key) => (
+        {statusTabs.map((key) => (
           <button
             key={key}
             type="button"
@@ -467,47 +475,49 @@ export default function EventsListPage() {
             {t("events.list.bulk.selected", { count: selectedEvents.length })}
           </span>
           <div className="ap-actions ap-grow">
-            <MenuButton
-              label={t("events.list.bulk.visibility")}
-              icon="eye"
-              placement="up"
-              disabled={busy}
-            >
-              {(close) => (
-                <ul className="ap-menubtn-items">
-                  <li>
-                    <button
-                      type="button"
-                      disabled={sel.drafts === 0}
-                      onClick={() => {
-                        close();
-                        void bulkStatus(false);
-                      }}
-                    >
-                      {t("events.list.bulk.publish")}
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      disabled={sel.published === 0}
-                      onClick={() => {
-                        close();
-                        void bulkStatus(true);
-                      }}
-                    >
-                      {t("events.list.bulk.draft")}
-                    </button>
-                  </li>
-                </ul>
-              )}
-            </MenuButton>
+            {page.canPublish && (
+              <MenuButton
+                label={t("events.list.bulk.visibility")}
+                icon="eye"
+                placement="up"
+                disabled={busy}
+              >
+                {(close) => (
+                  <ul className="ap-menubtn-items">
+                    <li>
+                      <button
+                        type="button"
+                        disabled={sel.drafts === 0}
+                        onClick={() => {
+                          close();
+                          void bulkStatus(false);
+                        }}
+                      >
+                        {t("events.list.bulk.publish")}
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        disabled={sel.published === 0}
+                        onClick={() => {
+                          close();
+                          void bulkStatus(true);
+                        }}
+                      >
+                        {t("events.list.bulk.draft")}
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </MenuButton>
+            )}
             {!simplified && (
               <MenuButton
                 label={t("events.list.bulk.assign.label")}
                 icon="tag"
                 placement="up"
-                disabled={busy}
+                disabled={busy || (sel.published > 0 && !page.canPublish)}
                 className="ap-menubtn--wide"
               >
                 {(close) => (
@@ -528,7 +538,12 @@ export default function EventsListPage() {
             <Button
               variant="danger"
               icon="trash"
-              disabled={busy}
+              disabled={busy || (sel.published > 0 && !page.canPublish)}
+              title={
+                sel.published > 0 && !page.canPublish
+                  ? t("events.list.bulk.needsPublish")
+                  : undefined
+              }
               aria-label={t("events.list.bulk.delete")}
               onClick={() => setDeleteOpen(true)}
             >
@@ -547,6 +562,7 @@ export default function EventsListPage() {
         </LinkButton>
       )}
 
+      {doubleBookingDialog}
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

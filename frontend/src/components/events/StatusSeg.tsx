@@ -11,10 +11,19 @@ interface StatusSegProps {
   hintId?: string;
   /** Word of the draft button (import review: "Entwurf (voreingestellt)"). */
   draftLabel?: string;
+  /** Without `calendar.events.publish` only the draft can be chosen. */
+  publishDisabled?: boolean;
 }
 
 /** Draft / published switch as two toggle buttons (design: ap-seg with aria-pressed). */
-export function StatusSeg({ value, onChange, label, hintId, draftLabel }: StatusSegProps) {
+export function StatusSeg({
+  value,
+  onChange,
+  label,
+  hintId,
+  draftLabel,
+  publishDisabled,
+}: StatusSegProps) {
   const { t } = useTranslation();
   return (
     <div
@@ -31,6 +40,7 @@ export function StatusSeg({ value, onChange, label, hintId, draftLabel }: Status
       <button
         type="button"
         aria-pressed={value === "published"}
+        disabled={publishDisabled && value !== "published"}
         onClick={() => onChange("published")}
       >
         <Icon glyph="check" size={16} />

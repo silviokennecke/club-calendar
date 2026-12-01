@@ -449,7 +449,8 @@
       "success": "Event moved to {{date}}",
       "undo": "Undo",
       "undone": "Move undone",
-      "failed": "Moving failed. The event is back on its original day."
+      "failed": "Moving failed. The event is back on its original day.",
+      "needsPublish": "You are not allowed to move published events."
     }
   },
   "events": {
@@ -573,7 +574,8 @@
           "apply_zero": "Add",
           "apply_one": "Add 1 assignment",
           "apply_other": "Add {{count}} assignments"
-        }
+        },
+        "needsPublish": "You are not allowed to change or delete published events."
       },
       "sort": {
         "asc": "{{col}}: sort ascending",
@@ -661,7 +663,8 @@
         "label": "Status of the event",
         "draft": "Draft",
         "published": "Published",
-        "hint": "Only your club sees drafts. Published events appear in the feeds."
+        "hint": "Only your club sees drafts. Published events appear in the feeds.",
+        "noPublish": "You are not allowed to publish events. They are saved as a draft."
       },
       "place": {
         "label": "Location",
@@ -726,7 +729,8 @@
       "end": "End",
       "dateEndHint": "Only for events spanning several days.",
       "dates": "Date",
-      "times": "Time"
+      "times": "Time",
+      "publishedReadOnly": "This event is published. You are not allowed to change published events."
     },
     "templatePick": {
       "title": "Choose template",
@@ -1024,6 +1028,13 @@
       "deleteConsequence": "The notice disappears from the calendar and from all feeds. This cannot be undone.",
       "deleteDone": "Notice deleted.",
       "tag": "Notice"
+    },
+    "doubleBooking": {
+      "title": "Book anyway?",
+      "description": "The resource does not allow double booking, but it is already taken at these times. If you confirm, the booking is made and the overlap is recorded in the log.",
+      "confirm": "Book anyway",
+      "busy": "Taken",
+      "forbidden": "You are not allowed to confirm a double booking."
     }
   },
   "import": {
@@ -2180,7 +2191,8 @@
       "secretWarning": "Only share the link with people who should see this calendar. Anyone who knows the link can read the feed.",
       "web": "Web view address",
       "webOpen": "Open",
-      "webHint": "The page for members and guests, without sign-in."
+      "webHint": "The page for members and guests, without sign-in.",
+      "hidden": "The address is only visible to authorised people."
     },
     "delete": {
       "title": "Delete feed “{{name}}”?",

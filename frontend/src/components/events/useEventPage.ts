@@ -33,7 +33,9 @@ export function useEventPage() {
   const permissions = useMyPermissions(clubId);
   const perms = permissions.data;
   const at = { calendarId };
-  const roleCanEdit = can(perms, "calendar.events.write", at);
+  const canWriteEvents = can(perms, "calendar.events.write", at);
+  const canPublish = can(perms, "calendar.events.publish", at);
+  const canReadDrafts = can(perms, "calendar.drafts.read", at);
   const canManageLocations = can(perms, "club.locations.manage");
   const canManageGroups = can(perms, "club.groups.manage");
   const permissionsLoading = permissions.isLoading;
@@ -50,10 +52,12 @@ export function useEventPage() {
     isArchived: !!calendar?.archivedAt,
     /** The permissions are still loading (no write control until known). */
     permissionsLoading,
-    /** `calendar.events.write` on this calendar (event actions are scoped in a later step). */
-    roleCanEdit,
-    /** Club-wide data in event forms and imports (new places and audiences). */
-    roleCanManageClub: canManageLocations && canManageGroups,
+    /** `calendar.events.write` on this calendar: drafts can be created, changed and deleted. */
+    canWriteEvents,
+    /** `calendar.events.publish`: everything published (publish, change, delete, withdraw). */
+    canPublish,
+    /** `calendar.drafts.read`: drafts are visible in lists, filters and exports. */
+    canReadDrafts,
     canManageLocations,
     canManageGroups,
     /** `club.calendars.manage`: archive, restore, duplicate, delete calendars. */
@@ -64,9 +68,9 @@ export function useEventPage() {
     canManageFeatures: can(perms, "calendar.features.manage", at),
     canManageHolidays: can(perms, "calendar.holidays.manage", at),
     /** Event writer and the calendar is loaded and not archived: events etc. can be changed. */
-    canEdit: roleCanEdit && !!calendar && !calendar.archivedAt,
+    canEdit: canWriteEvents && !!calendar && !calendar.archivedAt,
     /** Opposite of `canEdit` for loaded calendars (archived or no event write scope). */
-    readOnly: !roleCanEdit || !!calendar?.archivedAt,
+    readOnly: !canWriteEvents || !!calendar?.archivedAt,
     timeZone,
     today: todayIn(timeZone),
     routes: eventRoutes(base),
