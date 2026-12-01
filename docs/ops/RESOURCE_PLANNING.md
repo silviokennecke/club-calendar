@@ -35,6 +35,13 @@ Neuer Index `event(location_id, date)`. Kein Cache für den Ressourcen-Kalender 
 6. Veröffentlichen (Einzeltermin, Bulk, Serie, Import, Termin aus Vorlage mit `isDraft=false`) prüft serverseitig im selben Request mengenbasiert (Self-Join), unter `FOR UPDATE` auf der Resource-Zeile.
 7. Prüfpunkte: `EventService::applyInput`/`buildEvent`, `EventService::bulk` (publish), `EventSeriesService`, Import.
 
+### Doppelbuchung bestätigen (`resource.booking.override`)
+
+- Nur der harte Konflikt (Überschneidung mit veröffentlichtem Termin, `allow_double_booking=false`) ist betroffen; Warnungen bleiben unverändert.
+- Alle Veröffentlichungswege nehmen `confirmDoubleBooking: true` im Request (Termin anlegen/ändern, Bulk `publish`, Serie anlegen/Regeländerung, aus Vorlage, Import; bei Bulk/Serie/Import gilt es für alle Termine). Ohne Flag bleibt es bei 422 `resource_conflict`, auch für Berechtigte; die Antwort trägt `canOverride` (Scope an ALLEN kollidierenden Ressourcen plus `calendar.events.publish`).
+- Mit Flag und hartem Konflikt: Scope an jeder betroffenen Ressource (global oder Entity-Eintrag) sonst 403 `forbidden`, alles oder nichts, Prüfung weiter unter `FOR UPDATE`. Flag ohne harten Konflikt wird ignoriert. Admin-Systemrolle hat den Scope, Editor nicht.
+- Audit: je übergangenem Termin `event.double_booking_confirmed` (Momentaufnahme von Ressource und allen Konflikten, auch denen im selben Batch), in derselben Transaktion; bei Bulk/Serie/Import gemeinsame `batch_id`. Mit `AUDIT_RETENTION_DAYS=0` kein Eintrag, Überschreiben funktioniert trotzdem. MCP kann nicht veröffentlichen, daher kein Pfad.
+
 ### Berechtigungen
 
 - Ressourcen verwalten: `club.resources.manage` (sieht alle Ressourcen in der Liste, aber nicht den Ressourcen-Kalender). Lesen: `resource.calendar.read` (global oder je Ressource); mit `resource.calendar.details` Titel/IDs, Entwürfe nur mit `calendar.drafts.read` am Kalender des Termins, sonst nur "belegt" mit Zeitraum und Kalendername. `visibility` ist entfallen (Migration: Member-Rolle bekommt `resource.calendar.read` je früherer `members`-Ressource).

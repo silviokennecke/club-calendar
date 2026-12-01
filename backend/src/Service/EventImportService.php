@@ -99,6 +99,7 @@ readonly class EventImportService
      */
     public function import(Calendar $calendar, array $body): array
     {
+        $confirm = ResourceConflictService::takeConfirmFlag($body);
         $input = $this->parseBody($body);
         $this->preloadReferences($calendar);
         $existing = $input['skipDuplicates'] ? $this->existingIndex($calendar) : null;
@@ -148,8 +149,8 @@ readonly class EventImportService
         }
 
         // One flush in one transaction: places and events are stored together or not at all
-        $this->conflicts->atomically(function () use ($built): void {
-            $this->conflicts->assertCanPublish($built);
+        $this->conflicts->atomically(function () use ($built, $confirm): void {
+            $this->conflicts->assertCanPublish($built, false, $confirm);
             $this->em->flush();
         });
 

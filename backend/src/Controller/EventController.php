@@ -156,6 +156,7 @@ class EventController extends AbstractApiController
             (string) $data['templateId'],
             (array) $data['dates'],
             $overrides,
+            true === ($data['confirmDoubleBooking'] ?? null),
         );
 
         return new JsonResponse($events, Response::HTTP_CREATED);

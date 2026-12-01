@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Audit\AuditAction;
+use App\Audit\AuditContext;
+use App\Audit\AuditRecorder;
 use App\Entity\Calendar;
 use App\Entity\Event;
 use App\Entity\User;
@@ -30,8 +33,17 @@ readonly class ResourceConflictService
     /** Days around the candidates read from the database (buffer max. 1 day plus zone differences). */
     private const WINDOW_DAYS = 3;
 
-    public function __construct(private EntityManagerInterface $em, private Security $security, private ScopeChecker $scopes)
+    public function __construct(private EntityManagerInterface $em, private Security $security, private ScopeChecker $scopes, private AuditRecorder $audit, private AuditContext $auditContext)
     {
+    }
+
+    /** Reads and removes the request flag `confirmDoubleBooking` (only a literal true counts). */
+    public static function takeConfirmFlag(array &$data): bool
+    {
+        $flag = true === ($data['confirmDoubleBooking'] ?? null);
+        unset($data['confirmDoubleBooking']);
+
+        return $flag;
     }
 
     /** The signed-in user; null (CLI, tests without a request user) sees every conflict in full. */
@@ -90,8 +102,10 @@ readonly class ResourceConflictService
      *
      * @param list<Event> $events
      * @param bool        $asPublished treat $events as published (bulk publish, before the status update)
+     * @param bool        $confirm     request flag `confirmDoubleBooking`: hard conflicts are overridden when the caller has
+     *                                 `resource.booking.override` on ALL affected resources (else 403), each one is audited
      */
-    public function assertCanPublish(array $events, bool $asPublished = false): void
+    public function assertCanPublish(array $events, bool $asPublished = false, bool $confirm = false): void
     {
         $slots = [];
         $club = null;
@@ -116,8 +130,86 @@ readonly class ResourceConflictService
         }
 
         $viewer = $this->viewer();
+        $may = $this->mayOverride($viewer, $club, $hits);
+        if ($confirm) {
+            if (!$may) {
+                throw new ApiProblemException(403, 'Overriding a double booking requires the permission for every affected resource', 'forbidden');
+            }
+            $this->auditOverrides($club, $hits, array_flip(array_map('strtolower', array_column($slots, 'id'))));
 
-        throw new ApiProblemException(422, 'The resource is already booked at this time', self::CODE, null, [], null, ['conflicts' => array_map(fn (array $h) => $this->serialize($h, $this->mayDescribe($viewer, $club, $h['other']), true), $hits)]);
+            return;
+        }
+
+        throw new ApiProblemException(422, 'The resource is already booked at this time', self::CODE, null, [], null, ['canOverride' => $may, 'conflicts' => array_map(fn (array $h) => $this->serialize($h, $this->mayDescribe($viewer, $club, $h['other']), true), $hits)]);
+    }
+
+    /**
+     * Override right on every resource of the hard conflicts plus the publish right on every subject calendar. No
+     * request user (CLI, tests) is not restricted, like the conflict view.
+     *
+     * @param list<array<string, mixed>> $hits
+     */
+    private function mayOverride(?User $viewer, string $clubId, array $hits): bool
+    {
+        if (null === $viewer) {
+            return true;
+        }
+        $effective = $this->scopes->effective($viewer, $clubId);
+        foreach ($hits as $h) {
+            if (!$effective->hasResource((string) $h['resource']['id'], Scope::ResourceBookingOverride)
+                || !$effective->hasCalendar((string) $h['subject']['calendarId'], Scope::CalendarEventsPublish)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * One entry per overridden event with the complete server-side snapshot (also the batch partner, which collides too).
+     *
+     * @param list<array<string, mixed>> $hits
+     * @param array<string, int>         $batchIds lower-case ids of the events written in this batch
+     */
+    private function auditOverrides(string $clubId, array $hits, array $batchIds): void
+    {
+        $perEvent = [];
+        $add = static function (array $subject, array $other, array $resource) use (&$perEvent): void {
+            $perEvent[$subject['id']]['subject'] = $subject;
+            $perEvent[$subject['id']]['resource'] = $resource;
+            $perEvent[$subject['id']]['conflicts'][] = [
+                'eventId' => $other['id'],
+                'name' => $other['name'],
+                'date' => $other['date'],
+                'timeBegin' => $other['timeBegin'],
+                'timeEnd' => $other['timeEnd'],
+                'calendarName' => $other['calendarName'],
+            ];
+        };
+        foreach ($hits as $h) {
+            $add($h['subject'], $h['other'], $h['resource']);
+            if (isset($batchIds[$h['other']['id']])) {
+                $add($h['other'], $h['subject'], $h['resource']);
+            }
+        }
+        if (count($perEvent) > 1) {
+            $this->auditContext->beginBatch();
+        }
+        foreach ($perEvent as $eventId => $entry) {
+            $this->audit->record(
+                AuditAction::EventDoubleBookingConfirmed,
+                'event',
+                (string) $eventId,
+                $clubId,
+                (string) $entry['subject']['calendarId'],
+                [
+                    'resourceId' => $entry['resource']['id'],
+                    'resourceName' => $entry['resource']['name'],
+                    'conflicts' => $entry['conflicts'],
+                    'scope' => Scope::ResourceBookingOverride->value,
+                ],
+            );
+        }
     }
 
     /**

@@ -55,6 +55,8 @@ Beim Anlegen oder Ändern eines Termins zeigt das Formular unter dem Ort, ob die
 - **Gelb (Warnung)**: Überschneidung mit einem Entwurf, Verletzung der Pufferzeit, oder Überschneidung mit einem veröffentlichten Termin bei erlaubter Doppelbelegung. Du kannst speichern und veröffentlichen.
 - **Rot (Fehler)**: Überschneidung mit einem veröffentlichten Termin, obwohl Doppelbelegung nicht erlaubt ist. Der Termin lässt sich dann nicht veröffentlichen, auch nicht über die Sammelaktion, eine Terminreihe, eine Vorlage oder den Import. In diesen Fällen zeigt die App dieselbe Liste und es wird nichts gespeichert.
 
+Admins (und alle, denen das Recht „Doppelbuchung bestätigen“ gegeben wurde) können eine untersagte Doppelbuchung bewusst bestätigen. Der Termin wird dann trotzdem veröffentlicht, die Bestätigung wird im Änderungsprotokoll des Vereins festgehalten. Ohne dieses Recht bleibt es bei der Ablehnung.
+
 Als **Entwurf** lässt sich ein Termin immer speichern. Deine Eingaben bleiben erhalten, wenn das Speichern abgelehnt wird.
 
 ## Bearbeiten und löschen

@@ -157,10 +157,11 @@ readonly class EventService
 
     public function createEvent(Calendar $calendar, array $data): array
     {
+        $confirm = ResourceConflictService::takeConfirmFlag($data);
         $this->quota->assertRoom(Quota::EVENTS_PER_CALENDAR, $calendar);
         $event = $this->buildEvent($calendar, $data, false, $this->typeFromInput($data));
-        $this->conflicts->atomically(function () use ($event): void {
-            $this->conflicts->assertCanPublish([$event]);
+        $this->conflicts->atomically(function () use ($event, $confirm): void {
+            $this->conflicts->assertCanPublish([$event], false, $confirm);
             $this->em->flush();
         });
 
@@ -178,7 +179,7 @@ readonly class EventService
             ?? throw Input::invalid('type', 'type must be one of: '.implode(', ', EventType::values()), 422);
     }
 
-    public function createSeriesFromTemplate(Calendar $calendar, string $templateId, array $dates, array $overrides): array
+    public function createSeriesFromTemplate(Calendar $calendar, string $templateId, array $dates, array $overrides, bool $confirm = false): array
     {
         $template = $this->em->getRepository(EventTemplate::class)->find($templateId);
         if (!$template || $template->getCalendar()->getId() !== $calendar->getId()) {
@@ -199,8 +200,8 @@ readonly class EventService
             $input['date'] = $dateStr;
             $events[] = $this->buildEvent($calendar, $input);
         }
-        $this->conflicts->atomically(function () use ($events): void {
-            $this->conflicts->assertCanPublish($events);
+        $this->conflicts->atomically(function () use ($events, $confirm): void {
+            $this->conflicts->assertCanPublish($events, false, $confirm);
             $this->em->flush();
         });
 
@@ -278,11 +279,12 @@ readonly class EventService
     public function updateEvent(string $id, Calendar $calendar, array $data): array
     {
         $scope = $this->scope($data['scope'] ?? null);
+        $confirm = ResourceConflictService::takeConfirmFlag($data);
         // The type is fixed at creation
         unset($data['scope'], $data['type']);
         $event = $this->findEvent($id, $calendar);
 
-        $this->conflicts->atomically(function () use ($event, $calendar, $data, $scope): void {
+        $this->conflicts->atomically(function () use ($event, $calendar, $data, $scope, $confirm): void {
             $changed = [];
             $apply = function (Event $e, array $input) use ($calendar, &$changed): void {
                 $before = ResourceConflictService::scheduleKey($e);
@@ -308,7 +310,7 @@ readonly class EventService
                     $apply($other, $shared);
                 }
             }
-            $this->conflicts->assertCanPublish($changed);
+            $this->conflicts->assertCanPublish($changed, false, $confirm);
             $this->em->flush();
         });
 
@@ -533,6 +535,7 @@ readonly class EventService
      */
     public function bulk(Calendar $calendar, array $data): array
     {
+        $confirm = ResourceConflictService::takeConfirmFlag($data);
         $action = $data['action'] ?? null;
         if (!is_string($action) || !in_array($action, self::BULK_ACTIONS, true)) {
             throw Input::invalid('action', 'action must be one of: '.implode(', ', self::BULK_ACTIONS));
@@ -597,8 +600,8 @@ readonly class EventService
             ->setParameter('calendar', $calendar)
             ->setParameter('ids', $ids);
 
-        $this->conflicts->atomically(function () use ($qb, $action, $calendar, $publishing): void {
-            $this->conflicts->assertCanPublish($publishing, true);
+        $this->conflicts->atomically(function () use ($qb, $action, $calendar, $publishing, $confirm): void {
+            $this->conflicts->assertCanPublish($publishing, true, $confirm);
             $qb->getQuery()->execute();
             // The bulk DQL bypasses the unit of work (and ContentVersionListener).
             $this->versionBumper->bumpCalendars([$calendar->getId()]);

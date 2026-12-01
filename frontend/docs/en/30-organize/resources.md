@@ -55,6 +55,8 @@ When you create or change an event, the form shows below the location whether th
 - **Yellow (warning)**: overlap with a draft, the buffer time is not kept, or overlap with a published event where double booking is allowed. You can still save and publish.
 - **Red (error)**: overlap with a published event although double booking is not allowed. The event cannot be published then, also not through the bulk action, an event series, a template or the import. In these cases the app shows the same list and nothing is saved.
 
+Admins (and anyone who was given the permission to confirm double bookings) can knowingly confirm a double booking that is not allowed. The event is then published anyway and the confirmation is kept in the club's audit log. Without this permission the event is still refused.
+
 You can always save an event as a **draft**. Your input is kept when saving is refused.
 
 ## Edit and delete

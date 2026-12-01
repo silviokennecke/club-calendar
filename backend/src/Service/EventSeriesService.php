@@ -71,6 +71,7 @@ readonly class EventSeriesService
      */
     public function create(Calendar $calendar, array $data): array
     {
+        $confirm = ResourceConflictService::takeConfirmFlag($data);
         $event = $this->eventInput($data);
         $rule = SeriesRule::fromInput($data['rule'] ?? null, $event['durationDays'] ?? null);
         foreach (['date', 'dateEnd'] as $key) {
@@ -108,8 +109,8 @@ readonly class EventSeriesService
                 throw $this->inEvent($e);
             }
         }
-        $this->conflicts->atomically(function () use ($created): void {
-            $this->conflicts->assertCanPublish($created);
+        $this->conflicts->atomically(function () use ($created, $confirm): void {
+            $this->conflicts->assertCanPublish($created, false, $confirm);
             $this->em->flush();
         });
 
@@ -186,8 +187,9 @@ readonly class EventSeriesService
      */
     public function update(Calendar $calendar, string $id, array $data): array
     {
+        $confirm = ResourceConflictService::takeConfirmFlag($data);
         try {
-            return $this->conflicts->atomically(function () use ($calendar, $id, $data): array {
+            return $this->conflicts->atomically(function () use ($calendar, $id, $data, $confirm): array {
                 // Serializes rule changes of the same series (the second one sees the result of the first)
                 $locked = $this->em->getConnection()->fetchOne(
                     'SELECT id FROM event_series WHERE id = ? AND calendar_id = ? FOR UPDATE',
@@ -222,7 +224,7 @@ readonly class EventSeriesService
                     }
                 }
                 $series->changeRule($plan['rule']);
-                $this->conflicts->assertCanPublish($copies);
+                $this->conflicts->assertCanPublish($copies, false, $confirm);
                 $this->em->flush();
 
                 return [
