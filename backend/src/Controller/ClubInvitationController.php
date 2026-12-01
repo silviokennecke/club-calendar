@@ -8,6 +8,7 @@ use App\Dto\Club\InviteMemberDto;
 use App\Entity\Club;
 use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
+use App\Permission\ClubRoleReader;
 use App\Permission\Scope;
 use App\Security\AuthRateLimiter;
 use App\Security\CurrentUserResolver;
@@ -32,6 +33,7 @@ class ClubInvitationController extends AbstractApiController
         private readonly ValidatorInterface $validator,
         private readonly SerializerInterface $serializer,
         private readonly AuthRateLimiter $rateLimiter,
+        private readonly ClubRoleReader $roleReader,
     ) {
     }
 
@@ -59,6 +61,9 @@ class ClubInvitationController extends AbstractApiController
         $role = null === $dto->role ? ($canAssignRoles ? ClubRole::EDITOR : ClubRole::MEMBER) : ClubRole::from($dto->role);
         if (ClubRole::MEMBER !== $role && !$canAssignRoles) {
             throw new ApiProblemException(403, 'Only the role member can be invited without permission management', ClubService::FORBIDDEN_CODE);
+        }
+        if (ClubRole::ADMIN === $role && ClubRole::ADMIN !== $this->roleReader->role($club, $user)) {
+            throw new ApiProblemException(403, 'Only admins can invite with the Admin role', ClubService::FORBIDDEN_CODE);
         }
         $this->rateLimiter->assertInvitationAllowed($user->getId(), $club->getId());
         $this->invitations->invite($club, $user, $dto->email, $role);

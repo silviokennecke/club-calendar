@@ -477,6 +477,16 @@ class RoleManagementTest extends WebTestCase
         $this->assertStringNotContainsString('new@example.com', json_encode($inv[0]));
     }
 
+    public function testOnlyAdminsMayInviteAsAdmin(): void
+    {
+        $manager = $this->manager();
+        $this->assertSame(403, $this->req($manager, 'POST', $this->base('/invitations'), ['email' => 'a1@example.com', 'role' => 'admin'])['status']);
+        foreach (['editor', 'viewer', 'member'] as $i => $role) {
+            $this->assertSame(204, $this->req($manager, 'POST', $this->base('/invitations'), ['email' => "r$i@example.com", 'role' => $role])['status']);
+        }
+        $this->assertSame(204, $this->req($this->admin, 'POST', $this->base('/invitations'), ['email' => 'a2@example.com', 'role' => 'admin'])['status']);
+    }
+
     public function testAuditRollsBackWithTheChange(): void
     {
         static::getContainer()->get('security.token_storage')->setToken(null);

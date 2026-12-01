@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.19'
+  version: '1.20'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -2393,7 +2393,8 @@ paths:
         Limits: 20 invitations/re-sends per user and day and 50 per club and day (`429 rate_limited`, `Retry-After`),
         at most 200 open invitations per club (`422 quota_exceeded`, resource `pendingInvitationsPerClub`;
         independent of the address). Nobody is auto-accepted: after registering with the address and confirming
-        it, the invitee finds the invitation via `GET /api/invitations`.
+        it, the invitee finds the invitation via `GET /api/invitations`. Roles above `member` need
+        `club.permissions.manage`, and the role `admin` only the system role Admin (else `403 forbidden`).
       operationId: inviteMember
       requestBody:
         required: true
