@@ -177,7 +177,7 @@ class McpReadToolsTest extends WebTestCase
 
         $list = $this->ok($this->viewer, 'list_resources', ['clubId' => $club]);
         $this->assertEquals([['id' => $res->getId(), 'name' => 'Grosse Halle', 'type' => 'location', 'locationId' => $loc->getId(), 'allowDoubleBooking' => false, 'bufferMinutes' => 15]], $list);
-        $this->assertError($this->call($this->plainMember, 'list_resources', ['clubId' => $club]), 'Forbidden');
+        $this->assertError($this->call($this->plainMember, 'list_resources', ['clubId' => $club]), 'Club not found.');
 
         $args = ['clubId' => $club, 'resourceId' => $res->getId(), 'from' => '2026-07-01', 'to' => '2026-07-31'];
         $this->assertSame(1, $this->ok($this->viewer, 'list_resource_events', $args)['total']);
@@ -246,10 +246,10 @@ class McpReadToolsTest extends WebTestCase
         $this->assertSame([], $this->ok($this->outsider, 'list_clubs'));
     }
 
-    public function testPlainMemberSeesNothingAndIsForbidden(): void
+    public function testPlainMemberWithoutMcpAccessSeesNothing(): void
     {
         $this->assertSame([], $this->ok($this->plainMember, 'list_clubs'));
-        $this->assertError($this->call($this->plainMember, 'list_calendars', ['clubId' => $this->club->getId()]), 'Forbidden');
+        $this->assertError($this->call($this->plainMember, 'list_calendars', ['clubId' => $this->club->getId()]), 'Club not found.');
         $this->assertError($this->call($this->plainMember, 'list_events', ['calendarId' => $this->calendar->getId()]), 'Calendar not found.');
         $this->assertSame($this->club->getId(), $this->ok($this->viewer, 'list_clubs')[0]['id']);
     }

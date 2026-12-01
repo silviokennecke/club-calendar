@@ -236,7 +236,7 @@ class McpEndpointTest extends WebTestCase
         $this->assertNotNull($last['headers']->get('Retry-After'));
     }
 
-    public function testRoleIsRecheckedOnEveryCall(): void
+    public function testAccessIsRecheckedOnEveryCall(): void
     {
         $c = static::getContainer();
         $ctx = $c->get(\App\Mcp\McpContext::class);
@@ -249,16 +249,15 @@ class McpEndpointTest extends WebTestCase
         $resolved = $c->get(OAuthServerService::class)->resolveAccessToken($tokens['access_token']);
         $request->attributes->set(\App\Mcp\McpContext::ATTRIBUTE, $resolved);
         $c->get('request_stack')->push($request);
-        // The mcp firewall sets the security token in production; the voters decide from it (fail closed without)
-        $c->get('security.token_storage')->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken($resolved->user, 'mcp', $resolved->user->getRoles()));
 
-        $ctx->requireRole($calendar, ClubRole::EDITOR);
+        $ctx->calendar($calendar->getId(), \App\Permission\Scope::CalendarEventsWrite);
         $ctx->requireScope(\App\OAuth\McpScope::Write);
 
         $membership->setRole(ClubRole::VIEWER);
         $this->em->flush();
+        $c->get(\App\Permission\ScopeChecker::class)->reset();
         try {
-            $ctx->requireRole($club, ClubRole::EDITOR);
+            $ctx->calendar($calendar->getId(), \App\Permission\Scope::CalendarEventsWrite);
             $this->fail('expected a forbidden error');
         } catch (\Mcp\Exception\ToolCallException $e) {
             $this->assertStringContainsString('Forbidden', $e->getMessage());
@@ -266,9 +265,10 @@ class McpEndpointTest extends WebTestCase
 
         $this->em->remove($membership);
         $this->em->flush();
+        $c->get(\App\Permission\ScopeChecker::class)->reset();
         $this->expectException(\Mcp\Exception\ToolCallException::class);
         $this->expectExceptionMessage('Club not found');
-        $ctx->requireRole($club, ClubRole::VIEWER);
+        $ctx->club($club->getId());
     }
 
     public function testReadOnlyGrantLacksWriteScope(): void

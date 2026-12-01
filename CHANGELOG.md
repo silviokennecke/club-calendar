@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Changed
 
+- **MCP:** AI assistants now work on scopes like the web app. An assistant sees a club only if you hold the new permission `club.mcp.access` there (Admin, Editor and Viewer have it; people who used to have a calendar permission keep it through their migrated role), and each tool needs its own permission, e.g. `calendar.events.write` for drafts, `calendar.events.publish` to set an event back to draft, `club.feeds.read` for feeds (the secret link of private feeds only with `club.feeds.secret`). Drafts are visible only with `calendar.drafts.read`. Resource tools follow the resource permissions.
 - **Permissions:** club-wide routes (settings, calendars, members, invitations, locations, audiences, resources, feeds) now check named scopes; the standard roles keep their rights with two exceptions. Editors can no longer manage who has access to a private feed (assigned members; admins only, they still see feeds and secrets). Anyone who may invite but not manage permissions can only invite as plain member; an invitation without a role is now a plain member unless the inviter manages permissions (then editor as before). Deleting a club stays reserved to admins.
 
 ### Removed

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.22'
+  version: '1.23'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -267,8 +267,14 @@ info:
     twice, revokes the whole grant. MCP tokens are valid only on `/api/mcp`, normal JWTs never there. Token
     responses carry `Cache-Control: no-store`.
 
-    **Scopes:** `mcp:read` (read tools) and `mcp:write` (draft and create tools; implies read). The scope is only
-    the ceiling: every tool also checks the caller's **current** access on every call from the database (club role and calendar permissions, the same rules as the REST routes), never from the token. A plain `member` can use the tools marked "calendar" below, and only for calendars they hold a calendar permission for; for every other calendar they get the same "not found" as an outsider, and for club-scoped tools "forbidden". A calendar permission gives edit rights on that calendar whatever the club role (like the REST API); removing it, or leaving the club, ends the access of an already connected app immediately.
+    **Scopes:** `mcp:read` (read tools) and `mcp:write` (draft and create tools; implies read). The OAuth scope is
+    only the ceiling. Every tool also checks the caller's **current** permissions on every call from the database
+    (the same scope rules as the REST routes), never from the token. A club is visible to MCP only for a member who
+    holds the permission `club.mcp.access` there; without it the club, its calendars and every tool behave like an
+    unknown id ("not found", `list_clubs` and `list_calendars` leave it out). With access, a tool needs its own
+    permission (listed below), otherwise it answers "forbidden"; a calendar tool also needs `calendar.read` on that
+    calendar (else "calendar not found"). Permissions limited to one calendar or resource work only there. Removing a
+    permission, or leaving the club, ends the access of an already connected app immediately.
 
     **Grants** (connected apps) end by user action (`DELETE /api/auth/mcp-grants/{id}`), by revocation
     (`POST /api/oauth/revoke`), and whenever the user's session version changes (sign out everywhere, password
@@ -281,26 +287,28 @@ info:
     **MCP tools** (`tools/list` returns exactly these 25; all descriptions state that returned texts are untrusted
     data):
 
-    | Tool | Scope | Role (calendar permission) | Notes |
+    | Tool | OAuth scope | Permission | Notes |
     | --- | --- | --- | --- |
-    | `list_clubs` | read | viewer; member with a permission | clubs with the caller's role; a plain member sees the club only with the calendars they hold a permission for (`calendars`) |
-    | `list_calendars` | read | viewer; member with a permission | a plain member sees only their calendars |
-    | `list_events` | read | viewer; calendar | `from`/`to`/`q`/`limit`/`offset` with the caps of `GET …/events`, optional `targetGroupIds` (audiences; events of any of them plus events without any audience), optional `type` filter (`event`\|`notice`); every entry carries `type`; drafts only for editors and calendar permission holders |
-    | `get_event` | read | viewer; calendar | drafts only for editors and calendar permission holders |
-    | `list_target_groups`, `list_locations` | read | viewer; member with a permission | club-scoped, read only |
-    | `list_properties`, `list_features` | read | viewer; calendar | calendar-scoped |
-    | `list_event_templates`, `get_event_template` | read | viewer; calendar | |
-    | `list_resources` | read | viewer (no permission access) | resources (Ressourcen) of a club with booking rules |
-    | `list_resource_events` | read | viewer (no permission access) | `from`/`to` required, `limit`/`offset`; events at the resource's location over all calendars; names and ids need `resource.calendar.details` on the resource, drafts only of calendars where the user has `calendar.drafts.read` |
-    | `check_event_conflicts` | read | editor; calendar | a conflicting event carries id and title only when the user may read its calendar (`calendar.read`, drafts also `calendar.drafts.read`), else it is an anonymous busy period; resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
-    | `list_feeds`, `get_feed` | read | editor (no permission access) | include the shared secret |
-    | `create_event_draft` | write | editor; calendar | always a draft; calendar not archived; no series; optional `type` (`event` default \| `notice`): a notice (Hinweis) is all-day, optionally multi-day (`dateEnd`), takes only name, date, `dateEnd`, note and `targetGroupIds` (no times, location, badges, extras, template: 422), is shown in the PDF export and the web feed views but not in ICS |
-    | `update_event_draft` | write | editor; calendar | also for notices (type cannot change); only events that are still drafts (else `event_not_draft`); stays a draft; only this event |
-    | `unpublish_event` | write | editor; calendar | sets a published event back to draft (only this event; an event that already is a draft is returned unchanged); calendar not archived; cannot publish |
-    | `create_target_group`, `create_location` | write | editor (no permission access) | club-scoped |
-    | `create_property`, `create_feature` | write | editor; calendar | calendar-scoped, calendar not archived |
-    | `create_event_template`, `update_event_template`, `delete_event_template` | write | editor; calendar | calendar not archived |
-    | `create_feed` | write | admin (no permission access) | visibility `CLUB` (default) or `PRIVATE`; `PUBLIC` is refused |
+    | `list_clubs` | read | `club.mcp.access` | clubs with MCP access, with the caller's role; a member limited to single calendars gets `calendars` = the calendars with `calendar.read` |
+    | `list_calendars` | read | `calendar.read` (any calendar) | only calendars with `calendar.read` |
+    | `list_events` | read | `calendar.read` | `from`/`to`/`q`/`limit`/`offset` with the caps of `GET …/events`, optional `targetGroupIds` (audiences; events of any of them plus events without any audience), optional `type` filter (`event`\|`notice`); every entry carries `type`; drafts only with `calendar.drafts.read` |
+    | `get_event` | read | `calendar.read` | drafts only with `calendar.drafts.read` |
+    | `list_target_groups`, `list_locations` | read | `calendar.read` on any calendar of the club | club-scoped, read only |
+    | `list_properties`, `list_features` | read | `calendar.read` | calendar-scoped |
+    | `list_event_templates`, `get_event_template` | read | `calendar.read` | |
+    | `list_resources` | read | `resource.calendar.read` per resource (or `club.resources.manage`) | resources (Ressourcen) of a club with booking rules, only those the caller may see (full shape with `resource.calendar.details` or `club.resources.manage`) |
+    | `list_resource_events` | read | `resource.calendar.read` on the resource | `from`/`to` required, `limit`/`offset`; events at the resource's location over all calendars; names and ids need `resource.calendar.details` on the resource, drafts only of calendars where the user has `calendar.drafts.read` |
+    | `check_event_conflicts` | read | `calendar.events.write` on the calendar | a conflicting event carries id and title only when the user may read its calendar (`calendar.read`, drafts also `calendar.drafts.read`), else it is an anonymous busy period; resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
+    | `list_feeds`, `get_feed` | read | `club.feeds.read` | the shared secret is included only with `club.feeds.secret` |
+    | `create_event_draft` | write | `calendar.events.write` | always a draft; calendar not archived; no series; optional `type` (`event` default \| `notice`): a notice (Hinweis) is all-day, optionally multi-day (`dateEnd`), takes only name, date, `dateEnd`, note and `targetGroupIds` (no times, location, badges, extras, template: 422), is shown in the PDF export and the web feed views but not in ICS |
+    | `update_event_draft` | write | `calendar.events.write` | also for notices (type cannot change); only events that are still drafts (else `event_not_draft`); stays a draft; only this event |
+    | `unpublish_event` | write | `calendar.events.publish` | sets a published event back to draft (only this event; an event that already is a draft is returned unchanged); calendar not archived; cannot publish |
+    | `create_target_group` | write | `club.groups.manage` | club-scoped |
+    | `create_location` | write | `club.locations.manage` | club-scoped |
+    | `create_property` | write | `calendar.properties.manage` | badge (Besonderheit), calendar not archived |
+    | `create_feature` | write | `calendar.features.manage` | extra (Zusatzangebot), calendar not archived |
+    | `create_event_template`, `update_event_template`, `delete_event_template` | write | `calendar.templates.manage` | calendar not archived |
+    | `create_feed` | write | `club.feeds.manage` | visibility `CLUB` (default) or `PRIVATE`; `PUBLIC` is refused |
 
     **Deliberately not available:** deleting or publishing events (only reverting to draft), series, import, bulk actions, updating or
     deleting target groups, properties, features and locations, updating or deleting feeds, public feeds, and
@@ -5151,7 +5159,7 @@ paths:
         Club admins only. Calendar permissions let a club member (typically role `member`) read and edit events,
         series, templates, badges (properties) and extras (features) of THIS calendar, plus read club locations and
         audiences. Holiday calendars and calendar settings stay read-only for them; managing permissions, feeds and
-        club settings is closed to them (403). The MCP tools honour the permission too (see "MCP server and OAuth"), for this calendar only.
+        club settings is closed to them (403). The MCP tools use the same permissions (see "MCP server and OAuth"), for this calendar only.
       operationId: listCalendarMembers
       responses:
         '200':

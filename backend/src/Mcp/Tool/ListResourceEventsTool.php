@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tool;
 
-use App\Enum\ClubRole;
 use App\Mcp\McpContext;
 use App\OAuth\McpScope;
 use App\Service\ResourceCalendarService;
@@ -35,7 +34,7 @@ final class ListResourceEventsTool
         #[Schema(description: 'Number of events to skip (default 0).')] ?int $offset = null,
     ): array {
         $this->context->requireScope(McpScope::Read);
-        $club = $this->context->club($clubId, ClubRole::VIEWER);
+        $club = $this->context->club($clubId);
         $query = ['from' => $from, 'to' => $to]
             + array_map('strval', array_filter(compact('limit', 'offset'), static fn ($v) => null !== $v));
 

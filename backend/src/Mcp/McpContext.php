@@ -8,25 +8,21 @@ use App\Entity\Calendar;
 use App\Entity\Club;
 use App\Entity\McpGrant;
 use App\Entity\User;
-use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
 use App\OAuth\McpScope;
 use App\OAuth\ResolvedAccessToken;
-use App\Security\CalendarMemberVoter;
-use App\Security\ClubMemberVoter;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Mcp\Exception\ToolCallException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
  * The authenticated MCP caller of the current request, filled by {@see Security\McpAuthenticator} (kept on the
- * request, so no state survives into the next one). Every tool starts with requireScope() and an access check:
- * access is decided on each call by the same voters as the REST API (club role and CalendarMember rows read from
- * the DB), never from the token, so REST and MCP cannot diverge. For a calendar, VIEWER means read and EDITOR
- * write, both also granted by a CalendarMember row; a club member who may not even read the calendar gets the same
- * "not found" as an outsider.
+ * request, so no state survives into the next one). Every tool starts with requireScope() (OAuth ceiling) and a
+ * scope check against the user's CURRENT effective scopes (ScopeChecker, same source as the REST voters), never
+ * the token. A club without `club.mcp.access` or a calendar without `calendar.read` is "not found".
  */
 class McpContext
 {
@@ -35,7 +31,7 @@ class McpContext
     public function __construct(
         private readonly RequestStack $requests,
         private readonly EntityManagerInterface $em,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private readonly ScopeChecker $scopes,
     ) {
     }
 
@@ -90,92 +86,72 @@ class McpContext
     }
 
     /**
-     * Re-checks the caller's current access (voters). No access at all gives "not found" (a non-member and, for a
-     * calendar, a member without a permission row are indistinguishable from a missing id); a lower right gives
-     * a "forbidden" error. Calendar subjects honour CalendarMember rows for VIEWER and EDITOR.
+     * Club access: the caller must be a member with `club.mcp.access`, else "Club not found." (same as an unknown
+     * id). A missing business scope is a "Forbidden" error.
      *
      * @throws ToolCallException
      */
-    public function requireRole(Club|Calendar $subject, ClubRole $role): void
+    public function club(string $id, ?Scope $scope = null): Club
     {
-        $isCalendar = $subject instanceof Calendar;
-        if (!$this->authorization->isGranted($isCalendar ? CalendarMemberVoter::CALENDAR_MEMBER : ClubMemberVoter::CLUB_ANY_MEMBER, $subject)) {
-            throw new ToolCallException($isCalendar ? 'Calendar not found.' : 'Club not found.');
+        $club = $this->em->find(Club::class, $id);
+        if (null === $club || !$this->scopes->hasClubScope($this->user(), $club, Scope::ClubMcpAccess)) {
+            throw new ToolCallException('Club not found.');
         }
-        if (!$this->authorization->isGranted($this->attribute($subject, $role), $subject)) {
-            throw new ToolCallException(sprintf('Forbidden: this action needs the "%s" role in the club.', $role->value));
+        if (null !== $scope) {
+            $this->requireClubScope($club, $scope);
+        }
+
+        return $club;
+    }
+
+    public function hasClubScope(Club $club, Scope $scope): bool
+    {
+        return $this->scopes->hasClubScope($this->user(), $club, $scope);
+    }
+
+    /** @throws ToolCallException */
+    public function requireClubScope(Club $club, Scope $scope): void
+    {
+        if (!$this->scopes->hasClubScope($this->user(), $club, $scope)) {
+            throw new ToolCallException(sprintf('Forbidden: this action needs the "%s" permission.', $scope->value));
         }
     }
 
     /**
-     * Read access to the club's shared lists (locations, target groups) and the calendar list: staff or a member
-     * with a calendar permission in the club (voter CLUB_CALENDAR_ACCESS). Others: "not found" for non-members,
-     * "forbidden" for a plain member without any permission.
+     * Read access to the club's shared lists (locations, target groups): MCP access plus `calendar.read` on at least
+     * one calendar of the club (like the REST voter CLUB_CALENDAR_ACCESS).
      */
     public function clubForCalendarAccess(string $id): Club
     {
-        $club = $this->em->find(Club::class, $id);
-        if (null === $club || !$this->authorization->isGranted(ClubMemberVoter::CLUB_ANY_MEMBER, $club)) {
-            throw new ToolCallException('Club not found.');
-        }
-        if (!$this->authorization->isGranted(ClubMemberVoter::CLUB_CALENDAR_ACCESS, $club)) {
-            throw new ToolCallException('Forbidden: this action needs the "viewer" role in the club or a calendar permission.');
+        $club = $this->club($id);
+        if (!$this->scopes->effective($this->user(), $club)->hasAnyCalendar(Scope::CalendarRead)) {
+            throw new ToolCallException(sprintf('Forbidden: this action needs the "%s" permission.', Scope::CalendarRead->value));
         }
 
         return $club;
     }
 
-    /** True when the caller has at least the staff (viewer) role in the club, i.e. is not limited to own calendars. */
-    public function isStaff(Club $club): bool
-    {
-        return $this->authorization->isGranted(ClubMemberVoter::CLUB_MEMBER, $club);
-    }
-
-    private function attribute(Club|Calendar $subject, ClubRole $role): string
-    {
-        if ($subject instanceof Calendar) {
-            return match ($role) {
-                ClubRole::MEMBER, ClubRole::VIEWER => CalendarMemberVoter::CALENDAR_MEMBER,
-                ClubRole::EDITOR => CalendarMemberVoter::CALENDAR_EDITOR,
-                ClubRole::ADMIN => CalendarMemberVoter::CALENDAR_ADMIN,
-            };
-        }
-
-        return match ($role) {
-            ClubRole::MEMBER => ClubMemberVoter::CLUB_ANY_MEMBER,
-            ClubRole::VIEWER => ClubMemberVoter::CLUB_MEMBER,
-            ClubRole::EDITOR => ClubMemberVoter::CLUB_EDITOR,
-            ClubRole::ADMIN => ClubMemberVoter::CLUB_ADMIN,
-        };
-    }
-
-    /** Looks the club up by id and checks the role; a missing id and a non-member are the same "not found". */
-    public function club(string $id, ClubRole $role): Club
-    {
-        $club = $this->em->find(Club::class, $id);
-        if (null === $club) {
-            throw new ToolCallException('Club not found.');
-        }
-        $this->requireRole($club, $role);
-
-        return $club;
-    }
-
-    public function calendar(string $id, ClubRole $role): Calendar
+    /**
+     * Looks the calendar up and checks MCP access of its club and `calendar.read` (else "Calendar not found.", like
+     * an unknown id), then the given scope (else "Forbidden").
+     */
+    public function calendar(string $id, Scope $scope = Scope::CalendarRead): Calendar
     {
         $calendar = $this->em->find(Calendar::class, $id);
-        if (null === $calendar) {
+        if (null === $calendar
+            || !$this->scopes->hasClubScope($this->user(), $calendar->getClub(), Scope::ClubMcpAccess)
+            || !$this->scopes->hasCalendarScope($this->user(), $calendar, Scope::CalendarRead)) {
             throw new ToolCallException('Calendar not found.');
         }
-        $this->requireRole($calendar, $role);
+        $this->requireCalendarScope($calendar, $scope);
 
         return $calendar;
     }
 
     /** Like calendar(), for writes: an archived calendar is read-only (same rule as ArchivedCalendarVoter). */
-    public function writableCalendar(string $id, ClubRole $role): Calendar
+    public function writableCalendar(string $id, Scope $scope): Calendar
     {
-        $calendar = $this->calendar($id, $role);
+        $calendar = $this->calendar($id, $scope);
         if (null !== $calendar->getArchivedAt()) {
             throw new ToolCallException('Calendar is archived and read-only.');
         }
@@ -183,10 +159,41 @@ class McpContext
         return $calendar;
     }
 
-    /** True when the caller currently holds this right (no exception; e.g. to decide whether drafts are visible). */
-    public function hasRole(Club|Calendar $subject, ClubRole $role): bool
+    /** @throws ToolCallException */
+    public function requireCalendarScope(Calendar $calendar, Scope $scope): void
     {
-        return $this->authorization->isGranted($this->attribute($subject, $role), $subject);
+        if (!$this->hasCalendarScope($calendar, $scope)) {
+            throw new ToolCallException(sprintf('Forbidden: this action needs the "%s" permission.', $scope->value));
+        }
+    }
+
+    /** True when the caller currently holds the scope on the calendar (no exception, e.g. to decide whether drafts are visible). */
+    public function hasCalendarScope(Calendar $calendar, Scope $scope): bool
+    {
+        return $this->scopes->hasCalendarScope($this->user(), $calendar, $scope);
+    }
+
+    /** @return list<string> ids of the club's calendars the caller may read */
+    public function visibleCalendarIds(Club $club): array
+    {
+        return $this->visibleCalendarIdsOf($club->getId());
+    }
+
+    /** @return list<string> */
+    public function visibleCalendarIdsOf(string $clubId): array
+    {
+        $effective = $this->scopes->effective($this->user(), $clubId);
+        $ids = $this->em->getConnection()->fetchFirstColumn('SELECT id FROM calendar WHERE club_id = ?', [$clubId]);
+
+        return array_values(array_filter(array_map('strval', $ids), static fn (string $id): bool => $effective->hasCalendar($id, Scope::CalendarRead)));
+    }
+
+    /** @return list<string> ids of the clubs where the caller is a member with `club.mcp.access` */
+    public function accessibleClubIds(): array
+    {
+        $ids = $this->em->getConnection()->fetchFirstColumn('SELECT club_id FROM club_user WHERE user_id = ?', [$this->user()->getId()]);
+
+        return array_values(array_filter(array_map('strval', $ids), fn (string $id): bool => $this->scopes->hasClubScope($this->user(), $id, Scope::ClubMcpAccess)));
     }
 
     /**

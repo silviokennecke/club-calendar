@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tool;
 
-use App\Enum\ClubRole;
 use App\Mcp\McpContext;
 use App\OAuth\McpScope;
 use App\Service\EventTemplateService;
@@ -30,7 +29,7 @@ final class ListEventTemplatesTool
         #[Schema(description: 'UUID of the calendar.')] string $calendarId,
     ): array {
         $this->context->requireScope(McpScope::Read);
-        $calendar = $this->context->calendar($calendarId, ClubRole::VIEWER);
+        $calendar = $this->context->calendar($calendarId);
 
         return $this->context->run(fn () => $this->templates->listTemplates($calendar));
     }

@@ -6,31 +6,32 @@ description: Was ein verbundener KI-Assistent für dich tun darf und was nicht.
 
 # Was Assistenten können
 
-Ein verbundener Assistent arbeitet mit deinen Rechten. Was du im Verein nicht darfst, darf er auch nicht, egal was er verspricht.
+Ein verbundener Assistent arbeitet mit deinen Rechten. Was du im Verein nicht darfst, darf er auch nicht, egal was er verspricht. Außerdem muss dein Verein dir den Zugriff für KI-Assistenten erlauben (Recht „MCP-Zugriff“); die Standardrollen Admin, Bearbeiter und Betrachter haben es. Ohne dieses Recht sieht der Assistent den Verein nicht.
 
 ## Nur lesen
 
 Mit der Berechtigung **Nur lesen** kann der Assistent ansehen:
 
-- deine Vereine und Kalender,
-- Termine (auch Entwürfe, wenn du Bearbeiter oder Admin bist) und einzelne Termindetails,
+- deine Vereine und die Kalender, die du lesen darfst,
+- Termine (Entwürfe nur, wenn du Entwürfe sehen darfst) und einzelne Termindetails,
 - Gruppen, Besonderheiten, Zusatzangebote und Orte,
 - Terminvorlagen,
-- Feeds (als Bearbeiter oder Admin, mit dem geheimen Link bei privaten Feeds).
+- Ressourcen, die du sehen darfst, mit ihrer Belegung,
+- Feeds, wenn du sie sehen darfst (den geheimen Link privater Feeds nur mit dem Recht dafür).
 
 ## Lesen und Entwürfe
 
-Mit **Lesen und Entwürfe** kann er zusätzlich, wenn du mindestens Bearbeiter bist:
+Mit **Lesen und Entwürfe** kann er zusätzlich, was du selbst darfst:
 
 - Terminentwürfe und [Hinweis](help:events/notices)-Entwürfe anlegen und noch nicht veröffentlichte Entwürfe ändern,
-- einen veröffentlichten Termin wieder auf Entwurf setzen (damit er geändert werden kann; er ist dann in Feeds nicht mehr sichtbar, bis du ihn erneut veröffentlichst),
+- einen veröffentlichten Termin wieder auf Entwurf setzen (nur wenn du Termine veröffentlichen darfst; damit er geändert werden kann; er ist dann in Feeds nicht mehr sichtbar, bis du ihn erneut veröffentlichst),
 - Gruppen, Besonderheiten, Zusatzangebote und Orte anlegen,
 - Terminvorlagen anlegen, ändern und löschen,
-- als Admin Feeds anlegen, aber nur mit Sichtbarkeit „Vereinsintern“ oder „Privat“.
+- Feeds anlegen (wenn du Feeds verwalten darfst), aber nur mit Sichtbarkeit „Vereinsintern“ oder „Privat“.
 
 ## Mit Kalender-Berechtigung
 
-Hast du als normales Mitglied eine [Kalender-Berechtigung](help:organize/calendar-permissions), kann der Assistent nur in diesem Kalender arbeiten: Termine und Vorlagen ansehen, Entwürfe anlegen und ändern, Besonderheiten und Zusatzangebote pflegen. Orte und Gruppen kann er nur ansehen, Feeds und Ressourcen sieht er nicht. Entfernt ein Admin die Berechtigung, endet der Zugriff des Assistenten sofort.
+Gilt dein Recht nur für einen Kalender (zum Beispiel über eine [Kalender-Berechtigung](help:organize/calendar-permissions)), kann der Assistent auch nur in diesem Kalender arbeiten. Orte und Gruppen kann er dann nur ansehen. Entzieht ein Admin das Recht, endet der Zugriff des Assistenten sofort.
 
 ## Was bewusst nicht geht
 
