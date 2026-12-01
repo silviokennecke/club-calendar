@@ -152,6 +152,7 @@ class CalendarRoleAccessTest extends WebTestCase
 
     /** Router templates a plain member WITH a row may reach (on the calendar they hold it for); everything else must stay 403. */
     private const array ROW_ALLOWED = [
+        'GET /api/clubs/{clubId}/my-permissions',
         'GET /api/clubs/{clubId}', 'DELETE /api/clubs/{clubId}/members/{userId}',
         'GET /api/clubs/{clubId}/my-subscription', 'PUT /api/clubs/{clubId}/my-subscription', 'POST /api/clubs/{clubId}/my-subscription/rotate-secret',
         'GET /api/clubs/{clubId}/my-feeds', 'GET /api/clubs/{clubId}/my-events', 'GET /api/clubs/{clubId}/my-events/{eventId}',
