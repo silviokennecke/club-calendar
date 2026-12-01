@@ -90,8 +90,6 @@ class InstanceMetricsReporter
 
         $t->gauge('club_calendar.resources', '{resource}', 'Resources')
             ->record($this->scalar('SELECT COUNT(*) FROM resource'));
-        $t->gauge('club_calendar.calendar_members', '{member}', 'Per-calendar member permissions')
-            ->record($this->scalar('SELECT COUNT(*) FROM calendar_member'));
 
         $gauge = $t->gauge('club_calendar.memberships', '{member}', 'Club memberships per role');
         foreach ($this->grouped('SELECT '.ClubRoleSql::expr('cu').' AS k, COUNT(*) AS n FROM club_user cu GROUP BY k', ClubRole::values()) as $k => $n) {

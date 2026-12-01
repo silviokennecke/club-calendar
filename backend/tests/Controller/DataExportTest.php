@@ -104,7 +104,7 @@ class DataExportTest extends WebTestCase
         $this->assertSame('nosniff', $h->get('X-Content-Type-Options'));
         $this->assertSame('noindex', $h->get('X-Robots-Tag'));
         $this->assertFalse($h->has('Content-Length'));
-        $this->assertSame(1, $r['body']['meta']['version']);
+        $this->assertSame(2, $r['body']['meta']['version']);
         $this->assertSame($user->getId(), $r['body']['meta']['userId']);
         $this->assertSame('alice@example.com', $r['body']['account']['email']);
         $this->assertStringNotContainsString($other->getEmail(), $r['content']);

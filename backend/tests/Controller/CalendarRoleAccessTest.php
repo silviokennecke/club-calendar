@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
-use App\Entity\ClubUser;
 use App\Entity\Resource;
 use App\Entity\User;
 use App\Enum\ClubRole;
-use App\Service\Quota;
 use App\Service\TokenService;
 use App\Tests\Helper\DatabaseResetter;
 use App\Tests\Helper\TestHelper;
@@ -21,7 +18,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-class CalendarMemberTest extends WebTestCase
+/** A plain member with a custom role holding entity entries for one calendar (replaces the former calendar_member rows). */
+class CalendarRoleAccessTest extends WebTestCase
 {
     private static KernelBrowser $client;
     private static EntityManagerInterface $em;
@@ -71,74 +69,7 @@ class CalendarMemberTest extends WebTestCase
 
     private function grant(User $user, ?Calendar $cal = null): void
     {
-        $this->req($this->admin, 'POST', '/api/calendars/'.($cal ?? $this->cal)->getId().'/members', ['userId' => $user->getId()]);
-    }
-
-    public function testAdminManagesCalendarMembers(): void
-    {
-        $base = '/api/calendars/'.$this->cal->getId().'/members';
-        $this->assertSame([], $this->req($this->admin, 'GET', $base)['body']);
-
-        $r = $this->req($this->admin, 'POST', $base, ['userId' => $this->member->getId()]);
-        $this->assertSame(201, $r['status']);
-        $this->assertSame($this->member->getId(), $r['body']['userId']);
-        $this->assertSame('member@example.com', $r['body']['email']);
-        $this->assertSame('member', $r['body']['clubRole']);
-
-        // idempotent
-        $this->assertSame(200, $this->req($this->admin, 'POST', $base, ['userId' => $this->member->getId()])['status']);
-        // any club role may be added
-        $this->assertSame(201, $this->req($this->admin, 'POST', $base, ['userId' => $this->admin->getId()])['status']);
-
-        $list = $this->req($this->admin, 'GET', $base)['body'];
-        $this->assertCount(2, $list);
-        $this->assertEqualsCanonicalizing(['userId', 'name', 'email', 'clubRole', 'createdAt'], array_keys($list[0]));
-
-        $this->assertSame(200, $this->req($this->admin, 'DELETE', $base.'/'.$this->member->getId())['status']);
-        $this->assertSame(200, $this->req($this->admin, 'DELETE', $base.'/'.$this->member->getId())['status']);
-        $this->assertCount(1, $this->req($this->admin, 'GET', $base)['body']);
-    }
-
-    public function testOnlyClubMembersCanBeAdded(): void
-    {
-        $base = '/api/calendars/'.$this->cal->getId().'/members';
-        foreach ([$this->outsider->getId(), '00000000-0000-7000-8000-000000000000', 'nope'] as $id) {
-            $r = $this->req($this->admin, 'POST', $base, ['userId' => $id]);
-            $this->assertSame(422, $r['status']);
-            $this->assertSame('unknown_reference', $r['body']['code']);
-            $this->assertSame('userId', $r['body']['field']);
-        }
-        $this->assertSame(400, $this->req($this->admin, 'POST', $base, [])['status']);
-    }
-
-    public function testCalendarMemberCannotManagePermissions(): void
-    {
-        $this->grant($this->member);
-        $base = '/api/calendars/'.$this->cal->getId().'/members';
-        $this->assertSame(403, $this->req($this->member, 'GET', $base)['status']);
-        $this->assertSame(403, $this->req($this->member, 'POST', $base, ['userId' => $this->plain->getId()])['status']);
-        $this->assertSame(403, $this->req($this->member, 'DELETE', $base.'/'.$this->member->getId())['status']);
-        $this->assertSame(403, $this->req($this->outsider, 'GET', $base)['status']);
-        // editors do not manage them either
-        $editor = TestHelper::createUser(self::$em, self::$hasher, 'editor@example.com');
-        TestHelper::addMember(self::$em, self::$em->find(Club::class, $this->club->getId()), $editor, ClubRole::EDITOR);
-        $this->assertSame(403, $this->req($editor, 'GET', $base)['status']);
-    }
-
-    public function testQuota(): void
-    {
-        $limit = Quota::LIMITS[Quota::CALENDAR_MEMBERS_PER_CALENDAR];
-        $conn = self::$em->getConnection();
-        $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0');
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
-        for ($i = 1; $i <= $limit; ++$i) {
-            $conn->insert('calendar_member', ['id' => sprintf('00000000-0000-7000-8001-%012d', $i), 'calendar_id' => $this->cal->getId(), 'user_id' => sprintf('00000000-0000-7000-8000-%012d', $i), 'created_at' => $now, 'updated_at' => $now]);
-        }
-        $conn->executeStatement('SET FOREIGN_KEY_CHECKS=1');
-        $r = $this->req($this->admin, 'POST', '/api/calendars/'.$this->cal->getId().'/members', ['userId' => $this->member->getId()]);
-        $this->assertSame(422, $r['status']);
-        $this->assertSame('quota_exceeded', $r['body']['code']);
-        $this->assertSame(Quota::CALENDAR_MEMBERS_PER_CALENDAR, $r['body']['resource']);
+        TestHelper::grantCalendarRole(self::$em, $user, $cal ?? $this->cal);
     }
 
     /** @return iterable<string, array{string, string, bool}> */
@@ -182,7 +113,6 @@ class CalendarMemberTest extends WebTestCase
         yield 'archive calendar' => ['POST', '/api/clubs/{club}/calendars/{cal}/archive', false];
         yield 'duplicate calendar' => ['POST', '/api/clubs/{club}/calendars/{cal}/duplicate', false];
         yield 'delete calendar' => ['DELETE', '/api/clubs/{club}/calendars/{cal}', false];
-        yield 'calendar members' => ['GET', '/api/calendars/{cal}/members', false];
         yield 'read feeds' => ['GET', '/api/clubs/{club}/feeds', false];
         yield 'write feed' => ['POST', '/api/clubs/{club}/feeds', false];
         yield 'club members' => ['GET', '/api/clubs/{club}/members', false];
@@ -363,29 +293,18 @@ class CalendarMemberTest extends WebTestCase
         $this->assertCount(2, $this->req($this->admin, 'GET', $club.'/calendars')['body']);
     }
 
-    public function testLeavingOrRemovalDropsPermissions(): void
+    public function testLeavingOrRemovalDropsRoleAssignments(): void
     {
         $this->grant($this->member, $this->cal);
         $this->grant($this->member, $this->other);
         $this->grant($this->plain, $this->cal);
         $club = '/api/clubs/'.$this->club->getId();
+        $conn = self::$em->getConnection();
 
         $this->assertSame(200, $this->req($this->member, 'DELETE', $club.'/members/'.$this->member->getId())['status']);
         $this->assertSame(200, $this->req($this->admin, 'DELETE', $club.'/members/'.$this->plain->getId())['status']);
-        self::$em->clear();
-        $this->assertSame(0, self::$em->getRepository(CalendarMember::class)->count([]));
-    }
-
-    public function testDeletingCalendarOrUserCascades(): void
-    {
-        $this->grant($this->member, $this->cal);
-        $this->grant($this->plain, $this->other);
-        $this->req($this->admin, 'DELETE', '/api/clubs/'.$this->club->getId().'/calendars/'.$this->cal->getId());
-        self::$em->clear();
-        $this->assertSame(1, self::$em->getRepository(CalendarMember::class)->count([]));
-        self::$em->getConnection()->executeStatement('DELETE FROM club_user WHERE user_id = ?', [$this->plain->getId()]);
-        self::$em->getConnection()->executeStatement('DELETE FROM user WHERE id = ?', [$this->plain->getId()]);
-        $this->assertSame(0, self::$em->getRepository(CalendarMember::class)->count([]));
+        $this->assertSame(0, (int) $conn->fetchOne('SELECT COUNT(*) FROM club_user_role WHERE user_id IN (?, ?)', [$this->member->getId(), $this->plain->getId()]));
+        $this->assertSame(403, $this->req($this->member, 'GET', '/api/calendars/'.$this->cal->getId().'/events')['status']);
     }
 
     public function testViewerWithRowMayEditThatCalendarButNotHolidays(): void
@@ -431,16 +350,5 @@ class CalendarMemberTest extends WebTestCase
         $this->assertStringNotContainsString('Secret Name', $r['content']);
         $r = $this->req($this->admin, 'POST', '/api/calendars/'.$this->cal->getId().'/events', ['name' => 'Mine'] + $body);
         $this->assertStringContainsString('Secret Name', $r['content']);
-    }
-
-    public function testMembershipRowRequiresClubMembership(): void
-    {
-        // a stale row of somebody who is not (any more) a club member gives nothing
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
-        self::$em->getConnection()->insert('calendar_member', ['id' => '00000000-0000-7000-8001-000000000001', 'calendar_id' => $this->cal->getId(), 'user_id' => $this->outsider->getId(), 'created_at' => $now, 'updated_at' => $now]);
-        $this->assertSame(403, $this->req($this->outsider, 'GET', '/api/calendars/'.$this->cal->getId().'/events')['status']);
-        $this->assertSame(403, $this->req($this->outsider, 'GET', '/api/clubs/'.$this->club->getId().'/locations')['status']);
-        self::$em->clear();
-        $this->assertNull(self::$em->getRepository(ClubUser::class)->findOneBy(['user' => $this->outsider->getId()]));
     }
 }

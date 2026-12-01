@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
-use App\Entity\CalendarMember;
 use App\Entity\ClubInvitation;
 use App\Entity\FeedMember;
 use App\Entity\McpGrant;
@@ -106,10 +105,6 @@ class UserDataExportServiceTest extends KernelTestCase
         $fm = new FeedMember($feed, $b, FeedMember::ASSIGNED, $a);
         $this->em->persist($fm);
 
-        // a holds a calendar permission granted by b, b holds one granted by a (not exported)
-        $this->em->persist(new CalendarMember($cal2, $a, $b));
-        $this->em->persist(new CalendarMember($cal, $b, $a));
-
         // own subscription
         $sub = new MemberSubscription($club, $a);
         $this->em->persist($sub);
@@ -190,10 +185,10 @@ class UserDataExportServiceTest extends KernelTestCase
         $data = $this->exportOf($a, $raw);
 
         self::assertSame(
-            ['meta', 'account', 'memberships', 'feedAccess', 'calendarAccess', 'subscription', 'favoriteResources', 'signInMethods', 'consents', 'securityEvents', 'auditLog', 'connectedApps', 'sessions', 'invitations', 'pendingEmailChange', 'clubContent'],
+            ['meta', 'account', 'memberships', 'feedAccess', 'subscription', 'favoriteResources', 'signInMethods', 'consents', 'securityEvents', 'auditLog', 'connectedApps', 'sessions', 'invitations', 'pendingEmailChange', 'clubContent'],
             array_keys($data),
         );
-        self::assertSame(1, $data['meta']['version']);
+        self::assertSame(2, $data['meta']['version']);
         self::assertSame('club-calendar-user-export', $data['meta']['schema']);
         self::assertSame($a->getId(), $data['meta']['userId']);
         self::assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $data['meta']['generatedAt']);
@@ -211,12 +206,6 @@ class UserDataExportServiceTest extends KernelTestCase
         self::assertCount(1, $data['memberships'][1]['roles']);
 
         self::assertSame([], $data['feedAccess']); // the feed member row is b's
-
-        self::assertCount(1, $data['calendarAccess']);
-        self::assertSame('Beta Kalender', $data['calendarAccess'][0]['calendarName']);
-        self::assertSame($cal2->getId(), $data['calendarAccess'][0]['calendarId']);
-        self::assertSame('Beta Club', $data['calendarAccess'][0]['clubName']);
-        self::assertSame(['calendarId', 'calendarName', 'clubId', 'clubName', 'createdAt'], array_keys($data['calendarAccess'][0]));
 
         self::assertCount(1, $data['subscription']);
         self::assertSame($club->getId(), $data['subscription'][0]['clubId']);

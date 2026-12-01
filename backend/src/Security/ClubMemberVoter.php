@@ -15,8 +15,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Club rights by role: CLUB_ANY_MEMBER (any role incl. plain `member`: only for the explicit allow-list), CLUB_MEMBER (staff, viewer or above: read), CLUB_EDITOR (editor or admin: change content),
  * CLUB_ADMIN (admin: manage the club, members, invitations, calendars and feeds). Non-members get 403 for all.
- * CLUB_CALENDAR_ACCESS (read-only club data for the calendar form: staff, or any member holding a CalendarMember row
- * in this club).
+ * CLUB_CALENDAR_ACCESS (read-only club data for the calendar form: calendar.read on at least one calendar).
  *
  * @extends Voter<string, Club>
  */

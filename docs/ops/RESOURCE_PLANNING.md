@@ -18,7 +18,7 @@ Planungsdokument (maintainer-only). Feature 1 (Ressourcen) wird umgesetzt, Featu
 | Entität | Felder |
 |---|---|
 | `Resource` | id (UUID v7), club, `type` (`location`), name, `location` (FK, unique, CASCADE), `allow_double_booking` (bool), `buffer_minutes`, Audit-Felder |
-| `CalendarMember` | id (UUID v7), calendar (CASCADE), user (CASCADE), `created_by` (SET NULL), `created_at`, Audit-Felder; unique (calendar, user) |
+| `CalendarMember` (entfernt: ersetzt durch Rollen mit Entity-Einträgen, Migration `calendar_member` gelöscht) | id (UUID v7), calendar (CASCADE), user (CASCADE), `created_by` (SET NULL), `created_at`, Audit-Felder; unique (calendar, user) |
 
 Neuer Index `event(location_id, date)`. Kein Cache für den Ressourcen-Kalender (reine Abfrage).
 

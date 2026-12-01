@@ -94,6 +94,29 @@ final class EffectiveScopes
         return false;
     }
 
+    /**
+     * Calendars of the club the scope applies to: null = all of them (global grant), else the ids with an entity entry.
+     *
+     * @return list<string>|null
+     */
+    public function calendarIdsWith(Scope $scope): ?array
+    {
+        if (!$this->member || ScopeLevel::Calendar !== $scope->level()) {
+            return [];
+        }
+        if (isset($this->calendarGlobal[$scope->value])) {
+            return null;
+        }
+        $ids = [];
+        foreach ($this->calendarEntity as $calendarId => $scopes) {
+            if (isset($scopes[$scope->value]) && \in_array((string) $calendarId, $this->calendarIds(), true)) {
+                $ids[] = (string) $calendarId;
+            }
+        }
+
+        return $ids;
+    }
+
     /** @return list<string> */
     private function calendarIds(): array
     {

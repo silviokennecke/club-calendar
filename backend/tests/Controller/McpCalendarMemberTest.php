@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\ClubUserRole;
@@ -407,11 +406,15 @@ class McpCalendarMemberTest extends WebTestCase
     {
         $user = TestHelper::createUser($this->em, $this->hasher, 'migrated@example.com');
         TestHelper::addMember($this->em, $this->club, $user, ClubRole::MEMBER);
-        $this->em->persist(new CalendarMember($this->calA, $user, $this->u['admin']));
-        $this->em->flush();
-        (new RoleBackfill($this->em->getConnection()))->run();
-        // only the migrated role remains: the live bridge of the old row must not be what grants access
-        $this->em->getConnection()->executeStatement('DELETE FROM calendar_member WHERE user_id = ?', [$user->getId()]);
+        $conn = $this->em->getConnection();
+        $conn->executeStatement(self::LEGACY_TABLE);
+        try {
+            $now = gmdate('Y-m-d H:i:s');
+            $conn->insert('calendar_member', ['id' => 'cm-1', 'calendar_id' => $this->calA->getId(), 'user_id' => $user->getId(), 'created_at' => $now, 'updated_at' => $now]);
+            (new RoleBackfill($conn))->run();
+        } finally {
+            $conn->executeStatement('DROP TABLE calendar_member');
+        }
         $this->u['migrated'] = $user;
 
         $a = $this->calA->getId();
@@ -420,6 +423,8 @@ class McpCalendarMemberTest extends WebTestCase
         $this->denied('migrated', 'list_events', ['calendarId' => $this->calB->getId()], self::NOT_CAL);
         $this->assertSame([$this->club->getId()], array_column($this->ok('migrated', 'list_clubs'), 'id'));
     }
+
+    private const string LEGACY_TABLE = 'CREATE TABLE calendar_member (id VARCHAR(36) NOT NULL, calendar_id VARCHAR(36) NOT NULL, user_id VARCHAR(36) NOT NULL, created_by_id VARCHAR(36) DEFAULT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, updated_by_id VARCHAR(36) DEFAULT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
 
     public function testWritesToArchivedCalendarAreRefused(): void
     {

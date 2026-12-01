@@ -13,7 +13,7 @@ use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Computes the effective scopes of a user in a club: union over the implicit Member role, assigned system and
- * custom roles (club_user_role) and the legacy calendar_member bridge (additive only). Cached per (user, club) until reset().
+ * custom roles (club_user_role). Cached per (user, club) until reset().
  */
 final class ScopeChecker implements ResetInterface
 {
@@ -117,22 +117,6 @@ final class ScopeChecker implements ResetInterface
                 continue;
             }
             $add($scope, $entityId);
-        }
-
-        $calendarIds = $this->connection->fetchFirstColumn(
-            'SELECT cm.calendar_id FROM calendar_member cm JOIN calendar c ON c.id = cm.calendar_id
-             WHERE cm.user_id = ? AND c.club_id = ?',
-            [$userId, $clubId],
-        );
-        foreach ($calendarIds as $calendarId) {
-            foreach (LegacyAccessBridge::calendarScopes() as $scope) {
-                $add($scope, (string) $calendarId);
-            }
-        }
-        if ($calendarIds) {
-            foreach (LegacyAccessBridge::clubScopesForCalendarMember() as $scope) {
-                $add($scope, null);
-            }
         }
 
         $club = $this->resolver->resolve($grants['club'][''] ?? []);

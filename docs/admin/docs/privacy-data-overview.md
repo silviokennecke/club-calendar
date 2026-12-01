@@ -45,7 +45,7 @@ Approximate location comes from an offline database on your server (needs `MAXMI
 
 | What | Purpose | Where | Retention |
 |---|---|---|---|
-| Club memberships and roles (including roles a club defines itself); calendar permissions of single members; access of members to private feeds | Authorisation | Database | Until the member leaves or is removed, or the account is deleted. |
+| Club memberships and roles (including roles a club defines itself, also those limited to single calendars); access of members to private feeds | Authorisation | Database | Until the member leaves or is removed, or the account is deleted. |
 | Invitations: invited e-mail address, role, who invited, status, times, hash of the link | Inviting people | Database | Answered or expired invitations are deleted **30 days** after they were answered or expired (daily job, fixed). Also deleted with the club. |
 | Personal subscription (secret address, selected feeds and audiences) | "My subscription" calendar link | Database, secret encrypted | Removed when the member leaves the club or the account is deleted. |
 | Events, series, templates, locations (venue addresses, map positions), badges, extras, audiences, resources, calendar settings, notes | The club's calendar | Database | Until a club member deletes them or the club or calendar is deleted. Fixed: there is no automatic expiry of event content. |
@@ -60,7 +60,7 @@ Content that members entered (event texts, notes, venue addresses) can contain p
 
 - **Deleting an account** (profile, after confirming the identity): the account and everything linked to it is deleted from the database: sign-in methods, sessions, security log, consent records, memberships, personal subscription, favourites, connected AI apps. Entries the user created in a club stay with the club; only the "last editor" mark is cleared. The last member and the last admin of a club cannot delete their account until the club is deleted or another admin exists.
 - **Backups are not touched.** A deleted account stays in older database backups until those expire. Decide on a backup retention and mention it in your privacy policy. See [Operations](operations.md#backups).
-- **Personal data download:** every user can download their data in the profile; you can do it for a user with `app:user:export`. It includes the account, memberships and calendar permissions, access to private feeds, favourite resources, personal subscription settings, sign-in methods (no secrets), consents, security log, audit log entries the user caused, connected apps, sessions, invitations for the user's address and the club content the user last edited. It never includes passwords, secrets, tokens or data of other people. See [Personal data download](security.md#personal-data-download).
+- **Personal data download:** every user can download their data in the profile; you can do it for a user with `app:user:export`. It includes the account, memberships and their roles, access to private feeds, favourite resources, personal subscription settings, sign-in methods (no secrets), consents, security log, audit log entries the user caused, connected apps, sessions, invitations for the user's address and the club content the user last edited. It never includes passwords, secrets, tokens or data of other people. See [Personal data download](security.md#personal-data-download).
 
 ## Queue, logs and AI apps
 

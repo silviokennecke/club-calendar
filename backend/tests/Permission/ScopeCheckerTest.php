@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Permission;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\ClubUserRole;
@@ -275,11 +274,10 @@ class ScopeCheckerTest extends KernelTestCase
         $this->assertFalse($this->checker->effective($user, $this->club)->hasAnyCalendar(Scope::CalendarEventsWrite));
     }
 
-    public function testCalendarMemberBridge(): void
+    public function testCalendarRoleGrantsOnlyItsCalendar(): void
     {
         $user = $this->member();
-        $this->em->persist(new CalendarMember($this->cal1, $user, $user));
-        $this->em->flush();
+        TestHelper::grantCalendarRole($this->em, $user, $this->cal1);
         $this->checker->reset();
 
         foreach ([Scope::CalendarRead, Scope::CalendarDraftsRead, Scope::CalendarEventsWrite, Scope::CalendarEventsPublish, Scope::CalendarTemplatesManage, Scope::CalendarPropertiesManage, Scope::CalendarFeaturesManage] as $s) {
@@ -291,6 +289,11 @@ class ScopeCheckerTest extends KernelTestCase
         $this->assertTrue($this->has($user, Scope::ClubMcpAccess));
         $this->assertFalse($this->has($user, Scope::ClubMembersRead));
         $this->assertFalse($this->has($user, Scope::ClubLocationsManage));
+
+        $eff = $this->checker->effective($user, $this->club);
+        $this->assertSame([$this->cal1->getId()], $eff->calendarIdsWith(Scope::CalendarRead));
+        $this->assertSame([], $eff->calendarIdsWith(Scope::CalendarHolidaysManage));
+        $this->assertNull($this->checker->effective($this->member(ClubRole::EDITOR), $this->club)->calendarIdsWith(Scope::CalendarRead));
     }
 
     public function testMemberWithoutRowsHasNoCalendarOrMcpAccess(): void
@@ -318,22 +321,20 @@ class ScopeCheckerTest extends KernelTestCase
     public function testQueryCountIsBounded(): void
     {
         $user = $this->member(ClubRole::EDITOR);
-        $this->em->persist(new CalendarMember($this->cal1, $user, $user));
-        $this->em->flush();
-        $this->assign($user, $this->customRole([[Scope::CalendarSettingsEdit, $this->cal2->getId()]]));
+        $this->assign($user, $this->customRole([[Scope::CalendarRead, $this->cal1->getId()], [Scope::CalendarSettingsEdit, $this->cal2->getId()]]));
 
         QueryCounter::$count = 0;
         $eff = $this->checker->effective($user, $this->club);
-        $this->assertSame(3, QueryCounter::$count);
+        $this->assertSame(2, QueryCounter::$count);
 
         $eff->hasClub(Scope::ClubGroupsManage);
         $eff->hasClub(Scope::ClubFeedsRead);
-        $this->assertSame(3, QueryCounter::$count, 'club scopes need no further query');
+        $this->assertSame(2, QueryCounter::$count, 'club scopes need no further query');
         $eff->hasCalendar($this->cal1->getId(), Scope::CalendarRead);
         $eff->hasCalendar($this->cal2->getId(), Scope::CalendarRead);
         $eff->hasAnyCalendar(Scope::CalendarRead);
-        $this->assertSame(4, QueryCounter::$count, 'calendar ids load once');
+        $this->assertSame(3, QueryCounter::$count, 'calendar ids load once');
         $this->checker->effective($user, $this->club);
-        $this->assertSame(4, QueryCounter::$count, 'cached');
+        $this->assertSame(3, QueryCounter::$count, 'cached');
     }
 }

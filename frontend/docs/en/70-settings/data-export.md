@@ -6,7 +6,7 @@ description: Download a file with all the data stored about you.
 
 # Download your data
 
-You can download a file with all the data stored about you: your account, your memberships and calendar permissions, your sign-in history, a record of the changes you made to roles and permissions in clubs, your consents, your favourite resources and the content you created or last edited in clubs.
+You can download a file with all the data stored about you: your account, your memberships and roles, your sign-in history, a record of the changes you made to roles and permissions in clubs, your consents, your favourite resources and the content you created or last edited in clubs.
 
 ## How to
 

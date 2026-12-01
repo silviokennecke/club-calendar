@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Removed
 
+- **BREAKING (API): calendar permissions are now roles.** `GET|POST|DELETE /api/calendars/{id}/members`, the quota `calendarMembersPerCalendar`, the telemetry gauge `club_calendar.calendar_members` (and its Grafana panel) and the data export section `calendarAccess` (export `meta.version` is now 2) are gone. The upgrade turns every calendar permission into a custom role "Bearbeiter: <calendar name>" (same rights on that calendar plus `club.mcp.access`) assigned to the same people and drops the table `calendar_member`; roll-back recreates the table empty. Give calendar-limited rights with custom roles (`/api/clubs/{id}/roles`).
 - **BREAKING (API): `visibility` of resources** (`staff`/`members`) is gone from resources (create, update, responses, MCP `list_resources`) and from the telemetry metric `club_calendar.resources`. Who sees a resource and its calendar is now set with the permissions `resource.calendar.read` and `resource.calendar.details`; the migration keeps resources that were visible to all members visible to the Member role. A resource without the right is now a 404 for that person; the list shows only resources the person may see (managing resources lists all). Conflict messages name the colliding event only if the person may read that event's calendar; otherwise only the time and calendar name are shown.
 - **Quota `staffPerClub`** (500 members with a staff role per club); the limit of 5000 members per club remains.
 

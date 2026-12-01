@@ -7,13 +7,12 @@ namespace App\Controller;
 use App\Dto\Calendar\CreateCalendarDto;
 use App\Entity\Calendar;
 use App\Entity\Club;
-use App\Enum\ClubRole;
 use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\CalendarMemberVoter;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
-use App\Service\CalendarMemberService;
 use App\Service\CalendarService;
 use App\Service\Input;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -34,18 +33,18 @@ class CalendarController extends AbstractApiController
         private readonly ValidatorInterface $validator,
         private readonly SerializerInterface $serializer,
         private readonly CurrentUserResolver $userResolver,
-        private readonly CalendarMemberService $calendarMembers,
+        private readonly ScopeChecker $scopes,
     ) {
     }
 
-    /** Staff see all calendars; a plain member with calendar permissions only those. */
+    /** Roles with calendar.read on all calendars see all of them; otherwise only those with an entity entry. */
     #[Route('', methods: ['GET'])]
     #[IsGranted(ClubMemberVoter::CLUB_CALENDAR_ACCESS, subject: 'club')]
     public function list(#[MapEntity(id: 'clubId')] Club $club, Request $request): JsonResponse
     {
         $includeArchived = 'true' === $request->query->get('includeArchived');
         $user = $this->userResolver->resolve();
-        $onlyIds = $this->calendarMembers->role($club, $user)?->atLeast(ClubRole::VIEWER) ? null : $this->calendarMembers->calendarIds($club, $user);
+        $onlyIds = $this->scopes->effective($user, $club)->calendarIdsWith(Scope::CalendarRead);
 
         return new JsonResponse($this->calendarService->listCalendars($club, $includeArchived, $onlyIds));
     }

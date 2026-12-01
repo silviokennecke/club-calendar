@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Doctrine;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\ClubUserRole;
@@ -25,7 +24,7 @@ use Doctrine\ORM\Events;
 #[AsDoctrineListener(event: Events::postFlush)]
 final class ScopeCacheListener
 {
-    private const array RELEVANT = [ClubUser::class, ClubUserRole::class, CalendarMember::class, Calendar::class, Role::class, RoleScope::class, Resource::class, Club::class];
+    private const array RELEVANT = [ClubUser::class, ClubUserRole::class, Calendar::class, Role::class, RoleScope::class, Resource::class, Club::class];
 
     private bool $dirty = false;
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Permission;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\ClubUser;
 use App\Entity\ClubUserRole;
@@ -61,6 +60,8 @@ class RoleBackfillTest extends KernelTestCase
         return $c;
     }
 
+    private const string LEGACY_TABLE = 'CREATE TABLE calendar_member (id VARCHAR(36) NOT NULL, calendar_id VARCHAR(36) NOT NULL, user_id VARCHAR(36) NOT NULL, created_by_id VARCHAR(36) DEFAULT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, updated_by_id VARCHAR(36) DEFAULT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
+
     private function snapshot(): array
     {
         return [
@@ -89,11 +90,10 @@ class RoleBackfillTest extends KernelTestCase
         $cal2 = $this->calendar($club, 'jugend');
         $calLong = $this->calendar($club, str_repeat('x', 80));
         $this->calendar($club, 'Ohne Zeilen');
-        foreach ([$cal1, $cal2, $calLong] as $cal) {
-            $this->em->persist(new CalendarMember($cal, $member, $admin));
+        $this->conn->executeStatement(self::LEGACY_TABLE);
+        foreach ([[$cal1, $member], [$cal2, $member], [$calLong, $member], [$cal1, $viewer]] as $i => [$cal, $user]) {
+            $this->conn->insert('calendar_member', ['id' => 'cm-'.$i, 'calendar_id' => $cal->getId(), 'user_id' => $user->getId(), 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00']);
         }
-        $this->em->persist(new CalendarMember($cal1, $viewer, $admin));
-        $this->em->flush();
 
         $this->conn->executeStatement(
             "INSERT INTO location (id, club_id, name, updated_at) SELECT 'loc-staff', ?, 'A', NOW() UNION ALL SELECT 'loc-members', ?, 'B', NOW()",
@@ -111,9 +111,16 @@ class RoleBackfillTest extends KernelTestCase
 
             $backfill = new RoleBackfill($this->conn);
             $backfill->run();
+            $before = $this->snapshot();
+            $backfill->run();
+            $this->assertSame($before, $this->snapshot(), 'idempotent');
         } finally {
             $this->conn->executeStatement('ALTER TABLE resource DROP visibility');
+            $this->conn->executeStatement('DROP TABLE calendar_member');
         }
+        // without the legacy table the backfill is a no-op
+        $backfill->run();
+        $this->assertSame($before, $this->snapshot());
 
         // System roles, fixed ids
         $this->assertSame(4, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM role WHERE club_id IS NULL'));
@@ -154,10 +161,6 @@ class RoleBackfillTest extends KernelTestCase
         $memberScopes = $this->conn->fetchAllAssociative('SELECT scope, entity_id FROM role_scope WHERE role_id = ?', [SystemRole::Member->id()]);
         $this->assertSame([['scope' => Scope::ResourceCalendarRead->value, 'entity_id' => 'res-members']], $memberScopes);
 
-        // Idempotent
-        $before = $this->snapshot();
-        $backfill->run();
-        $this->assertSame($before, $this->snapshot());
         $this->assertNotNull($cuAdmin);
     }
 

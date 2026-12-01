@@ -15,6 +15,8 @@ use App\Enum\FeedSignup;
 use App\Exception\ApiProblemException;
 use App\Permission\ClubRoleReader;
 use App\Permission\ClubRoleSql;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -37,7 +39,7 @@ readonly class ClubService
         private readonly FeedMemberService $feedMembers,
         private readonly MemberSubscriptionService $subscriptions,
         private readonly ResourceFavoriteService $resourceFavorites,
-        private readonly CalendarMemberService $calendarMembers,
+        private readonly ScopeChecker $scopes,
         private readonly ClubRoleReader $roleReader,
         private readonly MemberRoleService $memberRoles,
         private readonly AuditRecorder $audit,
@@ -75,7 +77,7 @@ readonly class ClubService
         $calendars = $this->counts->calendarsByClub($ids);
         $members = $this->counts->membersByClub($ids);
         $plainIds = array_keys(array_filter($roles, fn (ClubRole $r) => ClubRole::MEMBER === $r));
-        $accessible = $this->calendarMembers->calendarsByClub($user, array_values($plainIds));
+        $accessible = $this->readableCalendars($user, array_values($plainIds));
 
         return array_map(function (Club $club) use ($calendars, $members, $lastCalendars, $roles, $accessible) {
             if (ClubRole::MEMBER === $roles[$club->getId()]) {
@@ -143,6 +145,39 @@ readonly class ClubService
     }
 
     /**
+     * Minimal calendar data of the calendars a plain member may read (calendar.read), per club.
+     *
+     * @param list<string> $clubIds
+     *
+     * @return array<string, list<array{id: string, name: string, timezone: ?string, archivedAt: ?string}>>
+     */
+    private function readableCalendars(User $user, array $clubIds): array
+    {
+        $out = [];
+        foreach ($clubIds as $clubId) {
+            $ids = $this->scopes->effective($user, $clubId)->calendarIdsWith(Scope::CalendarRead);
+            if ([] === $ids) {
+                continue;
+            }
+            $qb = $this->em->createQueryBuilder()
+                ->select('c.id AS id', 'c.name AS name', 'c.timezone AS timezone', 'c.archivedAt AS archivedAt')
+                ->from(Calendar::class, 'c')
+                ->where('c.club = :club')
+                ->setParameter('club', $clubId)
+                ->orderBy('c.name')
+                ->addOrderBy('c.id');
+            if (null !== $ids) {
+                $qb->andWhere('c.id IN (:ids)')->setParameter('ids', $ids);
+            }
+            foreach ($qb->getQuery()->getArrayResult() as $r) {
+                $out[$clubId][] = ['id' => $r['id'], 'name' => $r['name'], 'timezone' => $r['timezone'], 'archivedAt' => $r['archivedAt']?->format(\DATE_ATOM)];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * One club with its counters; `eventCount` and `feedCount` sum up all calendars (also archived
      * ones), i.e. what deleting the club removes.
      */
@@ -153,7 +188,7 @@ readonly class ClubService
         if (ClubRole::MEMBER === $role) {
             return $this->serializeClub($club) + [
                 'role' => ClubRole::MEMBER->value,
-                'calendars' => $this->calendarMembers->calendarsByClub($viewer, [$id])[$id] ?? [],
+                'calendars' => $this->readableCalendars($viewer, [$id])[$id] ?? [],
             ];
         }
         $cals = $this->counts->calendarsByClub([$id])[$id] ?? ['active' => 0, 'archived' => 0];
@@ -268,7 +303,6 @@ readonly class ClubService
             $this->feedMembers->removeAllOfUserInClub($club, $cu->getUser());
             $this->subscriptions->removeAllOfUserInClub($club, $cu->getUser());
             $this->resourceFavorites->removeAllOfUserInClub($club, $cu->getUser());
-            $this->calendarMembers->removeAllOfUserInClub($club, $cu->getUser());
             $this->em->remove($cu);
             $this->em->flush();
         });

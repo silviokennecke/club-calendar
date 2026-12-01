@@ -50,4 +50,4 @@ Club admins and calendar admins set these in the app; nothing is configured on t
 
 - **Calendar settings:** a calendar can use a simplified mode (it only hides audiences, extras and badges in the screens; nothing is deleted and the data stays stored) and have a default location that new events start with. Deleting that location only clears the default.
 - **Resources:** a club admin can mark a location as a bookable resource. The app then warns about, or (when double booking is off) blocks, overlapping events at that location. Members see resources only as busy times if the admin allows it. Each user can mark resources as favourites for quick access; these are personal and removed with the account.
-- **Calendar permissions:** admins can let a single member work on one calendar without giving them a staff role in the club.
+- **Calendar permissions:** admins let a single member work on one calendar without a staff role by giving them a custom role limited to that calendar (see the role management in the club settings). Earlier per-calendar permissions were converted into such roles ("Bearbeiter: <calendar name>") during the upgrade.

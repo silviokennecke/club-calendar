@@ -9,15 +9,20 @@ use App\Entity\CalendarFeed;
 use App\Entity\CalendarFeedCalendar;
 use App\Entity\Club;
 use App\Entity\ClubUser;
+use App\Entity\ClubUserRole;
 use App\Entity\Event;
 use App\Entity\EventTemplate;
 use App\Entity\Feature;
 use App\Entity\Location;
 use App\Entity\Property;
+use App\Entity\Role;
+use App\Entity\RoleScope;
 use App\Entity\TargetGroup;
 use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Enum\FeedVisibility;
+use App\Permission\Scope;
+use App\Permission\ScopeLevel;
 use App\Security\SignedTokenService;
 use App\Service\TokenService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -69,6 +74,31 @@ class TestHelper
         $em->flush();
 
         return $cu;
+    }
+
+    /**
+     * Gives a club member a new custom role with entity entries for one calendar (club scopes stay club-wide).
+     * Default scopes: the old per-calendar "editor" set plus club.mcp.access.
+     *
+     * @param list<Scope>|null $scopes
+     */
+    public static function grantCalendarRole(EntityManagerInterface $em, User $user, Calendar $calendar, ?array $scopes = null): Role
+    {
+        $scopes ??= [
+            Scope::CalendarRead, Scope::CalendarDraftsRead, Scope::CalendarEventsWrite, Scope::CalendarEventsPublish,
+            Scope::CalendarTemplatesManage, Scope::CalendarPropertiesManage, Scope::CalendarFeaturesManage, Scope::ClubMcpAccess,
+        ];
+        $club = $em->find(Club::class, $calendar->getClub()->getId());
+        $cu = $em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user->getId()]);
+        $role = new Role($club, 'Kalender '.Uuid::v7()->toRfc4122());
+        $em->persist($role);
+        foreach ($scopes as $scope) {
+            $em->persist(new RoleScope($role, $scope, ScopeLevel::Club === $scope->level() ? null : $calendar->getId()));
+        }
+        $em->persist(new ClubUserRole($cu, $role));
+        $em->flush();
+
+        return $role;
     }
 
     public static function createCalendar(EntityManagerInterface $em, Club $club, string $name = 'Test Calendar'): Calendar

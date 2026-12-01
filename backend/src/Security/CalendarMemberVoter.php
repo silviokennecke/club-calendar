@@ -14,9 +14,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
  * Calendar rights by the role in the calendar's club (see {@see ClubMemberVoter}): CALENDAR_MEMBER (staff: viewer or above; a plain `member` is always denied),
- * CALENDAR_EDITOR (editor or admin) and CALENDAR_ADMIN (admin). A club member with a {@see CalendarMember} row for
- * the calendar also passes CALENDAR_MEMBER and CALENDAR_EDITOR (whatever the club role). CALENDAR_STAFF_EDITOR is
- * the editor role only (no row): for settings that a calendar member must not change, e.g. holiday calendars.
+ * CALENDAR_EDITOR (editor or admin) and CALENDAR_ADMIN (admin). Roles with entity entries for the calendar grant
+ * CALENDAR_MEMBER and CALENDAR_EDITOR as well (whatever the club role).
  *
  * @extends Voter<string, Calendar>
  */
@@ -25,12 +24,10 @@ class CalendarMemberVoter extends Voter
     public const string CALENDAR_MEMBER = 'CALENDAR_MEMBER';
     public const string CALENDAR_EDITOR = 'CALENDAR_EDITOR';
     public const string CALENDAR_ADMIN = 'CALENDAR_ADMIN';
-    public const string CALENDAR_STAFF_EDITOR = 'CALENDAR_STAFF_EDITOR';
 
     private const array REQUIRED = [
         self::CALENDAR_MEMBER => Scope::CalendarRead,
         self::CALENDAR_EDITOR => Scope::CalendarEventsWrite,
-        self::CALENDAR_STAFF_EDITOR => Scope::CalendarHolidaysManage,
     ];
 
     public function __construct(private readonly ScopeChecker $scopes)

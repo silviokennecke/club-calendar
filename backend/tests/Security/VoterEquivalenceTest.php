@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Security;
 
 use App\Entity\Calendar;
-use App\Entity\CalendarMember;
 use App\Entity\Club;
 use App\Entity\User;
 use App\Enum\ClubRole;
@@ -13,7 +12,6 @@ use App\Permission\ScopeChecker;
 use App\Security\ArchivedCalendarVoter;
 use App\Security\CalendarMemberVoter;
 use App\Security\ClubMemberVoter;
-use App\Service\CalendarMemberService;
 use App\Tests\Helper\DatabaseResetter;
 use App\Tests\Helper\TestHelper;
 use Doctrine\ORM\EntityManagerInterface;
@@ -67,7 +65,6 @@ class VoterEquivalenceTest extends KernelTestCase
             CalendarMemberVoter::CALENDAR_MEMBER => $atLeast(ClubRole::VIEWER) || $row,
             CalendarMemberVoter::CALENDAR_EDITOR => $atLeast(ClubRole::EDITOR) || $row,
             CalendarMemberVoter::CALENDAR_ADMIN => $atLeast(ClubRole::ADMIN),
-            CalendarMemberVoter::CALENDAR_STAFF_EDITOR => $atLeast(ClubRole::EDITOR),
             ArchivedCalendarVoter::NOT_ARCHIVED => null === $calendar->getArchivedAt(),
         };
     }
@@ -76,7 +73,7 @@ class VoterEquivalenceTest extends KernelTestCase
     {
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         $clubAttributes = [ClubMemberVoter::CLUB_ANY_MEMBER, ClubMemberVoter::CLUB_MEMBER, ClubMemberVoter::CLUB_EDITOR, ClubMemberVoter::CLUB_ADMIN, ClubMemberVoter::CLUB_CALENDAR_ACCESS];
-        $calendarAttributes = [CalendarMemberVoter::CALENDAR_MEMBER, CalendarMemberVoter::CALENDAR_EDITOR, CalendarMemberVoter::CALENDAR_ADMIN, CalendarMemberVoter::CALENDAR_STAFF_EDITOR, ArchivedCalendarVoter::NOT_ARCHIVED];
+        $calendarAttributes = [CalendarMemberVoter::CALENDAR_MEMBER, CalendarMemberVoter::CALENDAR_EDITOR, CalendarMemberVoter::CALENDAR_ADMIN, ArchivedCalendarVoter::NOT_ARCHIVED];
 
         $checked = 0;
         foreach ([null, ...ClubRole::cases()] as $role) {
@@ -86,8 +83,7 @@ class VoterEquivalenceTest extends KernelTestCase
                     TestHelper::addMember($this->em, $this->club, $user, $role);
                 }
                 if ($rowOnA && null !== $role) {
-                    $this->em->persist(new CalendarMember($this->calA, $user, $user));
-                    $this->em->flush();
+                    TestHelper::grantCalendarRole($this->em, $user, $this->calA);
                 }
                 $effectiveRow = $rowOnA && null !== $role;
                 $this->login($user);
@@ -151,7 +147,7 @@ class VoterEquivalenceTest extends KernelTestCase
         $this->assertFalse($this->auth->isGranted(ClubMemberVoter::CLUB_ANY_MEMBER, $this->club));
     }
 
-    public function testCalendarMemberRowChangesInvalidateCache(): void
+    public function testCalendarRoleChangesInvalidateCache(): void
     {
         $c = static::getContainer();
         $user = TestHelper::createUser($this->em, $c->get(UserPasswordHasherInterface::class), 'row@example.com');
@@ -159,13 +155,12 @@ class VoterEquivalenceTest extends KernelTestCase
         $this->login($user);
         $this->assertFalse($this->auth->isGranted(CalendarMemberVoter::CALENDAR_EDITOR, $this->calA));
 
-        $this->em->persist(new CalendarMember($this->calA, $user, $user));
-        $this->em->flush();
+        $role = TestHelper::grantCalendarRole($this->em, $user, $this->calA);
         $this->assertTrue($this->auth->isGranted(CalendarMemberVoter::CALENDAR_EDITOR, $this->calA));
         $this->assertTrue($this->auth->isGranted(ClubMemberVoter::CLUB_CALENDAR_ACCESS, $this->club));
 
-        // Bulk DQL path of the service
-        $c->get(CalendarMemberService::class)->remove($this->calA, $user->getId());
+        $this->em->remove($role);
+        $this->em->flush();
         $this->assertFalse($this->auth->isGranted(CalendarMemberVoter::CALENDAR_EDITOR, $this->calA));
         $this->assertFalse($this->auth->isGranted(ClubMemberVoter::CLUB_CALENDAR_ACCESS, $this->club));
     }

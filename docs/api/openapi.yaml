@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.23'
+  version: '1.24'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -63,10 +63,9 @@ info:
       club- or calendar-scoped route is 403 `forbidden` for them except the allow-list `GET /api/auth/me`,
       `GET /api/clubs` (minimal entries: `id`, `name`, `timezone`, `role`), `GET /api/clubs/{clubId}` (same minimal
       fields plus `calendars`) and leaving the club (and the own-data and resource routes); a new route is staff-only
-      unless it is allow-listed on purpose. Exception: a **calendar permission** (`/api/calendars/{calendarId}/members`,
-      admin-managed) lets a club member below editor read and edit events, series, templates, badges and extras of that
-      one calendar and read the club's locations and audiences; holiday calendars, calendar settings, feeds, members
-      and club settings stay closed to them. *Viewer* (the lowest
+      unless it is allow-listed on purpose. Exception: **roles with entity entries** for a calendar (`/api/clubs/{clubId}/roles`)
+      let a club member below editor read and edit what their scopes name on that calendar only, e.g. events, series,
+      templates, badges and extras, and read the club's locations and audiences (`calendar.read`). *Viewer* (the lowest
       staff role) reads (club, calendars, events, reference data, members, `events.ics`, `events.pdf`); *editor* also
       creates, changes and deletes events, series, templates, locations, badges (properties), extras (features), audiences (target groups) and
       holiday calendars (import, bulk and series included) and reads the feeds of the club (their addresses
@@ -346,7 +345,6 @@ info:
     | `targetGroupsPerClub` | 500 target groups per club |
     | `feedsPerClub` | 50 feeds per club |
     | `feedMembersPerFeed` | 5000 people with stored access per feed (assign, claim) |
-    | `calendarMembersPerCalendar` | 500 calendar permissions per calendar (`POST /api/calendars/{calendarId}/members`) |
     | `rolesPerClub` | 50 custom roles per club (`POST /api/clubs/{clubId}/roles`) |
     | `rolesPerUserAndClub` | 20 stored roles per member and club (`PUT …/members/{userId}/roles`; the implicit Member role does not count) |
     | `holidayCalendarsPerCalendar` | 20 holiday calendars |
@@ -696,7 +694,7 @@ paths:
         (`missing_token` / `invalid_token`). After authentication: `429 rate_limited` (per client IP and per grant),
         `403 consent_required` (current legal documents), `403 email_not_verified`. `Origin` / `Host` must be one
         of the trusted hosts (`403` from the MCP transport otherwise). Tools check the scope and the caller's current
-        access (club role and calendar permissions) on every call.
+        access (roles and their scopes) on every call.
       operationId: mcpEndpoint
       security: []
       requestBody:
@@ -2281,7 +2279,7 @@ paths:
     get:
       tags: [Clubs]
       summary: One club with counters
-      description: 'Plain members get only `id`, `name`, `timezone`, `role` and `calendars` (the calendars they hold a calendar permission for, possibly empty; staff get `feedSignup` instead). `eventCount` includes archived calendars; `feedCount` counts the feeds of the club (what deleting the club removes).'
+      description: 'Plain members get only `id`, `name`, `timezone`, `role` and `calendars` (the calendars they hold `calendar.read` on through roles, possibly empty; staff get `feedSignup` instead). `eventCount` includes archived calendars; `feedCount` counts the feeds of the club (what deleting the club removes).'
       operationId: getClub
       responses:
         '200':
@@ -2890,7 +2888,7 @@ paths:
       summary: Calendars of a club
       description: >-
         Active calendars first, then by name. Staff (viewer and above) see all calendars; a plain member sees only the
-        calendars they hold a calendar permission for (see `/api/calendars/{calendarId}/members`) and is otherwise 403.
+        calendars they hold `calendar.read` on through roles and is otherwise 403.
       operationId: listCalendars
       parameters:
         - { name: includeArchived, in: query, schema: { type: string, enum: ['true', 'false'], default: 'false' } }
@@ -2939,7 +2937,7 @@ paths:
     get:
       tags: [Calendars]
       summary: One calendar
-      description: Staff, or a plain member with a calendar permission for this calendar.
+      description: Staff, or a plain member with a role granting `calendar.read` on this calendar.
       operationId: getCalendar
       responses:
         '200':
@@ -3927,7 +3925,7 @@ paths:
     get:
       tags: [Target groups]
       summary: Audiences (target groups) of a club
-      description: Staff, or a plain member with a calendar permission in this club (read-only, for the event form).
+      description: Staff, or a plain member with `calendar.read` on a calendar of this club (read-only, for the event form).
       operationId: listTargetGroups
       responses:
         '200':
@@ -4008,7 +4006,7 @@ paths:
     get:
       tags: [Locations]
       summary: Locations of a club
-      description: Staff, or a plain member with a calendar permission in this club (read-only, for the event form).
+      description: Staff, or a plain member with `calendar.read` on a calendar of this club (read-only, for the event form).
       operationId: listLocations
       responses:
         '200':
@@ -5149,78 +5147,6 @@ paths:
         '422': { $ref: '#/components/responses/HolidaySourceOrFetchFailed' }
         '429': { $ref: '#/components/responses/AuthRateLimited' }
 
-  /api/calendars/{calendarId}/members:
-    parameters:
-      - { $ref: '#/components/parameters/CalendarId' }
-    get:
-      tags: [Calendars]
-      summary: People with a calendar permission
-      description: >-
-        Club admins only. Calendar permissions let a club member (typically role `member`) read and edit events,
-        series, templates, badges (properties) and extras (features) of THIS calendar, plus read club locations and
-        audiences. Holiday calendars and calendar settings stay read-only for them; managing permissions, feeds and
-        club settings is closed to them (403). The MCP tools use the same permissions (see "MCP server and OAuth"), for this calendar only.
-      operationId: listCalendarMembers
-      responses:
-        '200':
-          description: Ordered by name.
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/CalendarMember' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-    post:
-      tags: [Calendars]
-      summary: Give a club member a calendar permission
-      description: >-
-        Club admins only. `userId` must be a member of the calendar's club (any role), else 422 `unknown_reference`
-        (field `userId`). Idempotent: 201 when new, 200 when the permission already existed. Quota
-        `calendarMembersPerCalendar` (422 `quota_exceeded`).
-      operationId: addCalendarMember
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [userId]
-              properties:
-                userId: { type: string, maxLength: 36 }
-      responses:
-        '200':
-          description: The permission existed already.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CalendarMember' }
-        '201':
-          description: Created.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CalendarMember' }
-        '400': { $ref: '#/components/responses/InvalidInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
-
-  /api/calendars/{calendarId}/members/{userId}:
-    parameters:
-      - { $ref: '#/components/parameters/CalendarId' }
-      - { name: userId, in: path, required: true, schema: { type: string } }
-    delete:
-      tags: [Calendars]
-      summary: Withdraw a calendar permission
-      description: Club admins only. Idempotent (no permission is fine). Leaving or being removed from the club removes all permissions of that club.
-      operationId: deleteCalendarMember
-      responses:
-        '200': { $ref: '#/components/responses/Ok' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-
   /api/calendars/{calendarId}/holiday-events:
     parameters:
       - { $ref: '#/components/parameters/CalendarId' }
@@ -6026,13 +5952,13 @@ components:
         Complete personal data export. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). Secrets (password hash, TOTP
         secret, backup codes, passkey keys, tokens, feed and subscription addresses) and data of other people are
         never included; `meta.excluded` lists this in words.
-      required: [meta, account, memberships, feedAccess, calendarAccess, favoriteResources, subscription, signInMethods, consents, securityEvents, auditLog, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
+      required: [meta, account, memberships, feedAccess, favoriteResources, subscription, signInMethods, consents, securityEvents, auditLog, connectedApps, sessions, invitations, pendingEmailChange, clubContent]
       properties:
         meta:
           type: object
           required: [version, schema, generatedAt, userId, excluded]
           properties:
-            version: { type: integer, const: 1 }
+            version: { type: integer, const: 2 }
             schema: { type: string, const: club-calendar-user-export }
             generatedAt: { type: string, format: date-time }
             userId: { type: string }
@@ -6075,17 +6001,6 @@ components:
               feedName: { type: string }
               clubId: { type: string }
               source: { type: string, enum: [assigned, claimed] }
-              createdAt: { type: [string, 'null'], format: date-time }
-        calendarAccess:
-          type: array
-          description: Calendar permissions handed out to the user (who granted them is not included).
-          items:
-            type: object
-            properties:
-              calendarId: { type: string }
-              calendarName: { type: string }
-              clubId: { type: string }
-              clubName: { type: string }
               createdAt: { type: [string, 'null'], format: date-time }
         favoriteResources:
           type: array
@@ -6401,7 +6316,7 @@ components:
           required: [role]
           properties:
             role: { $ref: '#/components/schemas/ClubRole' }
-            calendars: { type: array, items: { $ref: '#/components/schemas/MemberCalendar' }, description: 'Only for role `member`: the calendars the user holds a calendar permission for (possibly empty).' }
+            calendars: { type: array, items: { $ref: '#/components/schemas/MemberCalendar' }, description: 'Only for role `member`: the calendars the user holds `calendar.read` on through roles (possibly empty).' }
             calendarCount: { type: integer, description: Active calendars. }
             archivedCalendarCount: { type: integer }
             memberCount: { type: integer }
@@ -6419,7 +6334,7 @@ components:
           required: [role]
           properties:
             role: { $ref: '#/components/schemas/ClubRole' }
-            calendars: { type: array, items: { $ref: '#/components/schemas/MemberCalendar' }, description: 'Only for role `member`: the calendars the user holds a calendar permission for (possibly empty).' }
+            calendars: { type: array, items: { $ref: '#/components/schemas/MemberCalendar' }, description: 'Only for role `member`: the calendars the user holds `calendar.read` on through roles (possibly empty).' }
             calendarCount: { type: integer }
             archivedCalendarCount: { type: integer }
             memberCount: { type: integer }
@@ -6496,15 +6411,6 @@ components:
           type: object
           description: Closure of the entries per calendar or resource id (additions only).
           additionalProperties: { type: array, items: { type: string } }
-    CalendarMember:
-      type: object
-      required: [userId, name, email, clubRole, createdAt]
-      properties:
-        userId: { type: string }
-        name: { type: string }
-        email: { type: string, format: email }
-        clubRole: { $ref: '#/components/schemas/ClubRole' }
-        createdAt: { type: string, format: date-time }
     MemberCalendar:
       type: object
       required: [id, name, timezone, archivedAt]

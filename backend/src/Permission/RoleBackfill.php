@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Derives the role model from the legacy data (club_user.role while it exists, calendar_member, resource.visibility).
+ * Derives the role model from the legacy data (club_user.role, calendar_member and resource.visibility while they exist).
  * Idempotent; plain SQL so the migration can run it without entities.
  */
 class RoleBackfill
@@ -58,8 +58,12 @@ class RoleBackfill
         }
     }
 
-    private function backfillCalendarMembers(): void
+    /** Creates the calendar roles for legacy calendar_member rows; a no-op once the table is gone. */
+    public function backfillCalendarMembers(): void
     {
+        if (!$this->connection->createSchemaManager()->tablesExist(['calendar_member'])) {
+            return;
+        }
         $calendars = $this->connection->fetchAllAssociative(
             'SELECT c.id, c.club_id, c.name FROM calendar c
              WHERE EXISTS (SELECT 1 FROM calendar_member m WHERE m.calendar_id = c.id)
