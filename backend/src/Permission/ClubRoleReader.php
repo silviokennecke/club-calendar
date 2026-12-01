@@ -59,6 +59,27 @@ class ClubRoleReader
         return array_map(static fn ($v) => ClubRole::from((string) $v), $rows);
     }
 
+    /**
+     * System roles held through club_user_role (admin|editor|viewer); the implicit member role is not listed.
+     *
+     * @return list<string>
+     */
+    public function systemRoles(Club|string $club, User|string $user): array
+    {
+        $ids = $this->connection->fetchFirstColumn(
+            'SELECT role_id FROM club_user_role WHERE club_id = ? AND user_id = ?',
+            [$club instanceof Club ? $club->getId() : $club, $user instanceof User ? $user->getId() : $user],
+        );
+        $out = [];
+        foreach (SystemRole::cases() as $role) {
+            if (SystemRole::Member !== $role && \in_array($role->id(), $ids, true)) {
+                $out[] = $role->value;
+            }
+        }
+
+        return $out;
+    }
+
     public function countAdmins(Club|string $club): int
     {
         return (int) $this->connection->fetchOne(

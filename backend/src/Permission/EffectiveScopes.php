@@ -117,6 +117,57 @@ final class EffectiveScopes
         return $ids;
     }
 
+    /** @return list<string> sorted club-level scope values */
+    public function clubScopes(): array
+    {
+        return $this->member ? $this->sorted($this->club) : [];
+    }
+
+    /** @return array<string, list<string>> calendar id => sorted scope values (calendars without scope omitted) */
+    public function calendarScopeMap(): array
+    {
+        return $this->member ? $this->scopeMap($this->calendarIds(), $this->calendarGlobal, $this->calendarEntity) : [];
+    }
+
+    /** @return array<string, list<string>> resource id => sorted scope values (resources without scope omitted) */
+    public function resourceScopeMap(): array
+    {
+        return $this->member ? $this->scopeMap($this->resourceIds(), $this->resourceGlobal, $this->resourceEntity) : [];
+    }
+
+    /**
+     * @param list<string>                       $ids
+     * @param array<string, true>                $global
+     * @param array<string, array<string, true>> $entity
+     *
+     * @return array<string, list<string>>
+     */
+    private function scopeMap(array $ids, array $global, array $entity): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $scopes = $this->sorted($global + ($entity[$id] ?? []));
+            if ([] !== $scopes) {
+                $out[$id] = $scopes;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param array<string, true> $set
+     *
+     * @return list<string>
+     */
+    private function sorted(array $set): array
+    {
+        $values = array_map('strval', array_keys($set));
+        sort($values);
+
+        return $values;
+    }
+
     /** @return list<string> */
     private function calendarIds(): array
     {

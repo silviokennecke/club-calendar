@@ -8,7 +8,9 @@ use App\Dto\Club\CreateClubDto;
 use App\Entity\Club;
 use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
+use App\Permission\ClubRoleReader;
 use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
 use App\Service\ClubService;
@@ -29,6 +31,8 @@ class ClubController extends AbstractApiController
 {
     public function __construct(
         private readonly ClubService $clubService,
+        private readonly ScopeChecker $scopeChecker,
+        private readonly ClubRoleReader $roleReader,
         private readonly CurrentUserResolver $userResolver,
         private readonly ValidatorInterface $validator,
         private readonly SerializerInterface $serializer,
@@ -62,6 +66,23 @@ class ClubController extends AbstractApiController
     public function getOne(#[MapEntity(id: 'clubId')] Club $club): JsonResponse
     {
         return new JsonResponse($this->clubService->getClub($club, $this->userResolver->resolve()));
+    }
+
+    /** Own resolved scopes (club, per calendar, per resource); an empty map or list means none. */
+    #[Route('/{clubId}/my-permissions', methods: ['GET'])]
+    #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
+    public function myPermissions(#[MapEntity(id: 'clubId')] Club $club): JsonResponse
+    {
+        $user = $this->userResolver->resolve();
+        $effective = $this->scopeChecker->effective($user, $club);
+
+        return new JsonResponse([
+            'clubScopes' => $effective->clubScopes(),
+            'calendars' => (object) $effective->calendarScopeMap(),
+            'resources' => (object) $effective->resourceScopeMap(),
+            'canDeleteClub' => $effective->canDeleteClub(),
+            'systemRoles' => $this->roleReader->systemRoles($club, $user),
+        ]);
     }
 
     #[Route('/{clubId}', methods: ['PATCH'])]

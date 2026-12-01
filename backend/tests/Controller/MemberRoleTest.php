@@ -31,6 +31,7 @@ class MemberRoleTest extends WebTestCase
     private const array MEMBER_ALLOWED = [
         'GET /api/clubs/{clubId}',
         'DELETE /api/clubs/{clubId}/members/{userId}',
+        'GET /api/clubs/{clubId}/my-permissions',
         'GET /api/clubs/{clubId}/my-subscription',
         'PUT /api/clubs/{clubId}/my-subscription',
         'POST /api/clubs/{clubId}/my-subscription/rotate-secret',

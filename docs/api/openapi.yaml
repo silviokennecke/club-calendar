@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.24'
+  version: '1.25'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -4673,6 +4673,27 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /api/clubs/{clubId}/my-permissions:
+    parameters:
+      - { $ref: '#/components/parameters/ClubId' }
+    get:
+      tags: [Clubs]
+      summary: Own effective permissions in the club
+      description: >-
+        Every club member, including a plain member without roles (all maps empty). Fully resolved scopes
+        (dependencies and the calendar scopes implied by `club.calendars.manage` included), sorted alphabetically.
+        Calendars (also archived) and resources without any scope are omitted.
+      operationId: getMyPermissions
+      responses:
+        '200':
+          description: Own permissions.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyPermissions' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /api/clubs/{clubId}/my-feeds:
     parameters:
       - { $ref: '#/components/parameters/ClubId' }
@@ -6988,6 +7009,25 @@ components:
             properties:
               feedId: { type: string }
               targetGroupId: { type: string }
+    MyPermissions:
+      type: object
+      required: [clubScopes, calendars, resources, canDeleteClub, systemRoles]
+      properties:
+        clubScopes: { type: array, items: { type: string }, description: 'Resolved club-level scopes.' }
+        calendars:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+          description: 'Calendar id => resolved calendar scopes (global and per-calendar entries, implied scopes).'
+        resources:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+          description: 'Resource id => resolved resource scopes (`club.resources.manage` adds none).'
+        canDeleteClub: { type: boolean, description: 'Only the system role Admin.' }
+        systemRoles:
+          type: array
+          items: { type: string, enum: [admin, editor, viewer] }
+          description: 'System roles held through assignments; the implicit member role is not listed (plain member = empty).'
+
     MemberSubscription:
       type: object
       required: [id, secret, selectedFeedIds, targetGroupIds, updatedAt]
