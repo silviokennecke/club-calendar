@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.20'
+  version: '1.21'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -291,8 +291,8 @@ info:
     | `list_properties`, `list_features` | read | viewer; calendar | calendar-scoped |
     | `list_event_templates`, `get_event_template` | read | viewer; calendar | |
     | `list_resources` | read | viewer (no permission access) | resources (Ressourcen) of a club with booking rules |
-    | `list_resource_events` | read | viewer (no permission access) | `from`/`to` required, `limit`/`offset`; events at the resource's location over all calendars; drafts only for editors |
-    | `check_event_conflicts` | read | editor; calendar | without a staff (viewer+) club role the conflicts carry no event id or title; resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
+    | `list_resource_events` | read | viewer (no permission access) | `from`/`to` required, `limit`/`offset`; events at the resource's location over all calendars; names and ids need `resource.calendar.details` on the resource, drafts only of calendars where the user has `calendar.drafts.read` |
+    | `check_event_conflicts` | read | editor; calendar | a conflicting event carries id and title only when the user may read its calendar (`calendar.read`, drafts also `calendar.drafts.read`), else it is an anonymous busy period; resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
     | `list_feeds`, `get_feed` | read | editor (no permission access) | include the shared secret |
     | `create_event_draft` | write | editor; calendar | always a draft; calendar not archived; no series; optional `type` (`event` default \| `notice`): a notice (Hinweis) is all-day, optionally multi-day (`dateEnd`), takes only name, date, `dateEnd`, note and `targetGroupIds` (no times, location, badges, extras, template: 422), is shown in the PDF export and the web feed views but not in ICS |
     | `update_event_draft` | write | editor; calendar | also for notices (type cannot change); only events that are still drafts (else `event_not_draft`); stays a draft; only this event |
@@ -414,7 +414,7 @@ tags:
   - name: Locations
     description: Venues with address and map position.
   - name: Resources
-    description: Resources (bookable locations of a club; admins manage, viewers and up read).
+    description: Resources (bookable locations of a club; read per scope, `club.resources.manage` manages).
   - name: Feeds
     description: Feed management (admins; editors may read).
   - name: Public feed
@@ -3235,14 +3235,15 @@ paths:
       summary: Check an event against the bookings of a resource
       description: >-
         Live check for the event form; writes nothing. Compares the event with the events of ALL calendars of the club that
-        use the same location, when that location is a resource (resource type `location`; independent of the resource's
-        `visibility`). Interval = `date` + `timeBegin` .. (`dateEnd` or `date`) + `timeEnd` in the event's zone (`timezone`,
+        use the same location, when that location is a resource (resource type `location`). Interval = `date` + `timeBegin` .. (`dateEnd` or `date`) + `timeEnd` in the event's zone (`timezone`,
         else the calendar's, else the club's), compared as absolute instants; all-day events occupy whole days. Non-all-day
         events keep the resource's `bufferMinutes` free before and after. Severity: overlap with a draft = `warning`; overlap
         with a published event = `error` when the resource has `allowDoubleBooking=false`, else `warning`; buffer-only
         collision = always `warning`. An event sent with `isDraft` true (the default) never gets `error`. `blocking` is true
-        when saving it as sent would fail with 422 `resource_conflict`. `eventId` and `eventName` only for club staff
-        (viewer or above). Editor or admin; archived calendar 403.
+        when saving it as sent would fail with 422 `resource_conflict`. `eventId` and `eventName` of a colliding event
+        only when the user has `calendar.read` on THAT event's calendar (for a draft also `calendar.drafts.read` there); every
+        other conflict is an anonymous busy period (date, times, `calendarName`, no title or id). `calendarName` is always
+        given, the calendar id never. Whether it conflicts (and `blocking`) does not depend on this view. Editor or admin; archived calendar 403.
       operationId: checkEventConflicts
       requestBody:
         required: true
@@ -4078,13 +4079,14 @@ paths:
       tags: [Resources]
       summary: Resources of a club
       description: >-
-        Viewers, editors and admins get all resources in full. A plain `member` gets only the resources with
-        `visibility=members`, reduced to `id`, `name`, `type`, `locationId`, `favorite` (`MemberResource`). Sorted by
-        name. Every item carries `favorite`: whether the signed-in user marked it as a favourite (one extra query).
+        Only resources the user may see: `resource.calendar.read` on the resource, or `club.resources.manage` in the club
+        (management sees every resource, which gives no access to the resource calendar). With `club.resources.manage` or
+        `resource.calendar.details` on the resource the item is the full `Resource`, else the minimal `MemberResource`
+        (`id`, `name`, `type`, `locationId`, `favorite`). Sorted by name. Every item carries `favorite`: whether the signed-in user marked it as a favourite (one extra query).
       operationId: listResources
       responses:
         '200':
-          description: Resources (`Resource` for staff, `MemberResource` for a plain member).
+          description: Resources (`Resource` with management or details right, else `MemberResource`).
           content:
             application/json:
               schema:
@@ -4167,10 +4169,10 @@ paths:
       tags: [Resources]
       summary: Mark a resource as a personal favourite
       description: >-
-        Own data, any club member. Idempotent. Allowed for the resources the user sees in the list (staff: all,
-        a plain `member`: only `visibility=members`); unknown id, other club or a hidden resource is the same 404
+        Own data, any club member. Idempotent. Allowed for the resources the user sees in the list;
+        unknown id, other club or a resource the user cannot see is the same 404
         `resource_not_found`. At most 100 favourites per user and club (422 `quota_exceeded`,
-        `resourceFavoritesPerUserAndClub`). A favourite the user can no longer see (visibility change) is
+        `resourceFavoritesPerUserAndClub`). A favourite the user can no longer see (scope change) is
         ignored; leaving or being removed from the club deletes the favourites of that club.
       operationId: addResourceFavorite
       responses:
@@ -4201,10 +4203,11 @@ paths:
         All events of the club whose location is the resource's location, over all calendars of the club including
         archived ones (they still occupy the place), sorted by date, start time, id; overlap filter like the event
         list. `from` and `to` (YYYY-MM-DD) are required, at most 1830 days apart (400 on `to`). Plain query, no
-        cache. Viewers see published events in full, editors and admins also drafts. A plain `member` may call it
-        only for `visibility=members` resources and gets busy-only items (`BusyItem`: no id, name or calendar id)
-        of published events. Member on a `staff` resource, unknown id and a resource of another club are the same
-        404 `resource_not_found` for members (no existence leak); a non-member is 403.
+        cache. Needs `resource.calendar.read` on the resource (`club.resources.manage` does not
+        grant it). With `resource.calendar.details` on the resource the items are full (`ResourceEvent`), drafts only of
+        calendars where the user has `calendar.drafts.read`; without it only busy-only items (`ResourceBusyItem`: no id,
+        name or calendar id) of published events. A resource without the read right, an unknown id and a resource of
+        another club are the same 404 `resource_not_found` (no existence leak); a non-member is 403.
       operationId: listResourceEvents
       parameters:
         - { name: from, in: query, required: true, schema: { type: string, format: date } }
@@ -4227,7 +4230,7 @@ paths:
         '400': { $ref: '#/components/responses/InvalidInput' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { description: '`resource_not_found` (unknown id, other club, or a `staff` resource for a plain member).', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '404': { description: '`resource_not_found` (unknown id, other club, or no `resource.calendar.read` on it).', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
 
   # ------------------------------------------------------------------ Feeds (management)
   /api/clubs/{clubId}/feeds:
@@ -5796,7 +5799,7 @@ components:
         | `event_not_draft` | 409 | MCP tool `update_event_draft` only: the event is published (not a draft) and stays unchanged |
         | `duplicate_resource` | 422 | Create resource: the location (field `locationId`) is already a resource |
         | `resource_not_found` | 404 | Resource calendar: unknown resource, resource of another club, or (for a plain `member`) a resource that is not visible to members. |
-        | `resource_conflict` | 422 | Saving a published event (create, update, from-template, series create and rule change, import, bulk `publish`) would double-book a resource (overlap with a published event, `allowDoubleBooking=false`); nothing is saved. Extra member `conflicts`: list of `ResourceConflict` (error items only). Drafts always save. |
+        | `resource_conflict` | 422 | Saving a published event (create, update, from-template, series create and rule change, import, bulk `publish`) would double-book a resource (overlap with a published event, `allowDoubleBooking=false`); nothing is saved. Extra member `conflicts`: list of `ResourceConflict` (error items only; title and id of a colliding event only with `calendar.read` on its calendar, else an anonymous busy period with the calendar name). Drafts always save. |
         | `duplicate_name` | 422 | Name of a badge (property) or extra (feature) already used in the calendar, or of an audience (target group) in the club |
         | `too_many_events` | 413 / 422 | 413: import > 5000 events/locations, bulk > 5000 ids; 422: series > 366 events (preview, create, rule change) |
         | `quota_exceeded` | 422 | A create/import would exceed a quota (clubs per user, calendars/members/open invitations per club, events/templates/properties/features/holiday calendars per calendar, locations/resources/target groups/feeds per club); extra members `resource`, `limit`. List: "Quotas and input limits" |
@@ -6548,14 +6551,13 @@ components:
         longitude: { type: [number, 'null'], minimum: -180, maximum: 180, description: Degrees (JSON number); see `latitude`. }
     Resource:
       type: object
-      required: [id, clubId, type, name, locationId, visibility, allowDoubleBooking, bufferMinutes, updatedAt]
+      required: [id, clubId, type, name, locationId, allowDoubleBooking, bufferMinutes, updatedAt]
       properties:
         id: { type: string }
         clubId: { type: string }
         type: { type: string, enum: [location] }
         name: { type: string }
         locationId: { type: string }
-        visibility: { type: string, enum: [staff, members], description: '`staff` = viewer, editor, admin; `members` = every club member (list and busy-only calendar).' }
         allowDoubleBooking: { type: boolean }
         bufferMinutes: { type: integer, minimum: 0, maximum: 1440 }
         updatedAt: { type: integer, description: Unix timestamp. }
@@ -6613,18 +6615,17 @@ components:
         timeEnd: { type: string }
         isAllDay: { type: boolean }
         isDraft: { type: boolean }
-        eventId: { type: string, description: Only for club staff. }
-        eventName: { type: string, description: Only for club staff. }
+        eventId: { type: string, description: 'Only when the user has `calendar.read` on the calendar of this booking (drafts: also `calendar.drafts.read`).' }
+        eventName: { type: string, description: 'Same rule as `eventId`.' }
         forEventId: { type: string }
         forDate: { type: string, format: date }
     ResourceInput:
       type: object
-      description: 'Create: `name` and `locationId` are required. Update: any subset of `name`, `visibility`, `allowDoubleBooking`, `bufferMinutes`.'
+      description: 'Create: `name` and `locationId` are required. Update: any subset of `name`, `allowDoubleBooking`, `bufferMinutes`.'
       properties:
         name: { type: string, maxLength: 255 }
         locationId: { type: string, description: 'Create only; a location of the club that is no resource yet.' }
         type: { type: string, enum: [location], default: location }
-        visibility: { type: string, enum: [staff, members], default: staff }
         allowDoubleBooking: { type: boolean, default: false }
         bufferMinutes: { type: integer, minimum: 0, maximum: 1440, default: 0, description: 'JSON integer; otherwise 400 `validation_failed` with the field.' }
     LocationUsage:

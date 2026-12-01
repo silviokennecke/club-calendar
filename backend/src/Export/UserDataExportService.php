@@ -46,6 +46,8 @@ use App\Entity\UserConsent;
 use App\Entity\UserTotp;
 use App\OAuth\RedirectUriPolicy;
 use App\Permission\ClubRoleSql;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Clock\ClockInterface;
 
@@ -125,6 +127,7 @@ class UserDataExportService
         private readonly Connection $connection,
         private readonly ClubContentExporter $clubContent,
         private readonly ClockInterface $clock,
+        private readonly ScopeChecker $scopes,
     ) {
     }
 
@@ -243,17 +246,23 @@ class UserDataExportService
     private function favoriteResources(string $uid): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            "SELECT r.id AS resource_id, r.name, r.club_id, c.name AS club_name, f.created_at FROM resource_favorite f
+            'SELECT r.id AS resource_id, r.name, r.club_id, c.name AS club_name, f.created_at FROM resource_favorite f
              INNER JOIN resource r ON r.id = f.resource_id INNER JOIN club c ON c.id = r.club_id
              INNER JOIN club_user cu ON cu.club_id = r.club_id AND cu.user_id = f.user_id
-             WHERE f.user_id = :u AND (r.visibility = 'members' OR (".ClubRoleSql::expr('cu').") != 'member') ORDER BY c.name, r.name, f.id",
+             WHERE f.user_id = :u ORDER BY c.name, r.name, f.id',
             ['u' => $uid],
         );
+
+        $rows = array_filter($rows, function (array $r) use ($uid): bool {
+            $effective = $this->scopes->effective($uid, $r['club_id']);
+
+            return $effective->hasResource($r['resource_id'], Scope::ResourceCalendarRead) || $effective->hasClub(Scope::ClubResourcesManage);
+        });
 
         return array_map(static fn (array $r) => [
             'resourceId' => $r['resource_id'], 'resourceName' => $r['name'],
             'clubId' => $r['club_id'], 'clubName' => $r['club_name'], 'createdAt' => self::utc($r['created_at']),
-        ], $rows);
+        ], array_values($rows));
     }
 
     /** Calendar permissions handed out to the user; who granted them is not included. @return list<array<string, mixed>> */

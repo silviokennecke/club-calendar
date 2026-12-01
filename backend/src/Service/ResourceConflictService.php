@@ -7,9 +7,9 @@ namespace App\Service;
 use App\Entity\Calendar;
 use App\Entity\Event;
 use App\Entity\User;
-use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
-use App\Permission\ClubRoleReader;
+use App\Permission\Scope;
+use App\Permission\ScopeChecker;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -30,22 +30,34 @@ readonly class ResourceConflictService
     /** Days around the candidates read from the database (buffer max. 1 day plus zone differences). */
     private const WINDOW_DAYS = 3;
 
-    public function __construct(private EntityManagerInterface $em, private Security $security)
+    public function __construct(private EntityManagerInterface $em, private Security $security, private ScopeChecker $scopes)
     {
     }
 
-    /**
-     * Whether the signed-in user sees titles and ids of other events (club role viewer or above). A calendar member
-     * with a lower club role sees only calendar name and time. No signed-in user (CLI, tests) counts as staff.
-     */
-    public function isStaff(string $clubId): bool
+    /** The signed-in user; null (CLI, tests without a request user) sees every conflict in full. */
+    public function viewer(): ?User
     {
         $user = $this->security->getUser();
-        if (!$user instanceof User) {
+
+        return $user instanceof User ? $user : null;
+    }
+
+    /**
+     * Title, id and details of a colliding event only with `calendar.read` on ITS calendar (plus
+     * `calendar.drafts.read` for a draft); otherwise it is an anonymous busy period.
+     *
+     * @param array<string, mixed> $other
+     */
+    private function mayDescribe(?User $viewer, string $clubId, array $other): bool
+    {
+        if (null === $viewer) {
             return true;
         }
+        $effective = $this->scopes->effective($viewer, $clubId);
+        $calendarId = (string) $other['calendarId'];
 
-        return new ClubRoleReader($this->em->getConnection())->role($clubId, $user)?->atLeast(ClubRole::VIEWER) ?? false;
+        return $effective->hasCalendar($calendarId, Scope::CalendarRead)
+            && (!$other['draft'] || $effective->hasCalendar($calendarId, Scope::CalendarDraftsRead));
     }
 
     /**
@@ -55,17 +67,18 @@ readonly class ResourceConflictService
      *
      * @return array{conflicts: list<array<string, mixed>>, blocking: bool}
      */
-    public function check(Calendar $calendar, array $data, bool $staff): array
+    public function check(Calendar $calendar, array $data, ?User $viewer): array
     {
         $slot = $this->slotFromInput($calendar, $data);
         $exclude = [];
         if (isset($data['eventId']) && is_string($data['eventId'])) {
             $exclude[] = strtolower($data['eventId']);
         }
-        $hits = $this->evaluate($calendar->getClub()->getId(), [$slot], $exclude, false);
+        $clubId = $calendar->getClub()->getId();
+        $hits = $this->evaluate($clubId, [$slot], $exclude, false);
 
         return [
-            'conflicts' => array_map(fn (array $h) => $this->serialize($h, $staff, false), $hits),
+            'conflicts' => array_map(fn (array $h) => $this->serialize($h, $this->mayDescribe($viewer, $clubId, $h['other']), false), $hits),
             'blocking' => [] !== array_filter($hits, fn (array $h) => 'error' === $h['severity']),
         ];
     }
@@ -102,9 +115,9 @@ readonly class ResourceConflictService
             return;
         }
 
-        $staff = $this->isStaff($club);
+        $viewer = $this->viewer();
 
-        throw new ApiProblemException(422, 'The resource is already booked at this time', self::CODE, null, [], null, ['conflicts' => array_map(fn (array $h) => $this->serialize($h, $staff, true), $hits)]);
+        throw new ApiProblemException(422, 'The resource is already booked at this time', self::CODE, null, [], null, ['conflicts' => array_map(fn (array $h) => $this->serialize($h, $this->mayDescribe($viewer, $club, $h['other']), true), $hits)]);
     }
 
     /**
@@ -198,7 +211,7 @@ readonly class ResourceConflictService
 
         $skip = array_flip(array_merge($exclude, array_column($slots, 'id')));
         $rows = $conn->fetchAllAssociative(
-            'SELECT e.id, e.name, e.location_id, e.date, e.date_end, e.time_begin, e.time_end, e.is_all_day, e.is_draft,'
+            'SELECT e.id, e.name, e.calendar_id, e.location_id, e.date, e.date_end, e.time_begin, e.time_end, e.is_all_day, e.is_draft,'
             .' cal.name AS calendar_name, COALESCE(e.timezone, cal.timezone, club.timezone) AS tz'
             .' FROM event e JOIN calendar cal ON cal.id = e.calendar_id JOIN club ON club.id = cal.club_id'
             .' WHERE e.type = \'event\' AND e.location_id IN (?) AND e.date <= ? AND COALESCE(e.date_end, e.date) >= ?'
@@ -216,6 +229,7 @@ readonly class ResourceConflictService
                 'id' => $row['id'],
                 'name' => $row['name'],
                 'calendarName' => $row['calendar_name'],
+                'calendarId' => $row['calendar_id'],
                 'locationId' => $row['location_id'],
                 'date' => $row['date'],
                 'dateEnd' => $row['date_end'],
@@ -319,6 +333,7 @@ readonly class ResourceConflictService
             'id' => $event->getId(),
             'name' => $event->getName(),
             'calendarName' => $calendar->getName(),
+            'calendarId' => $calendar->getId(),
             'locationId' => $event->getLocation()?->getId(),
             'date' => $event->getDate()->format('Y-m-d'),
             'dateEnd' => $event->getDateEnd()?->format('Y-m-d'),
@@ -349,6 +364,7 @@ readonly class ResourceConflictService
             'id' => 'candidate',
             'name' => '',
             'calendarName' => $calendar->getName(),
+            'calendarId' => $calendar->getId(),
             'locationId' => strtolower($locationId),
             'date' => Input::date($data, 'date')->format('Y-m-d'),
             'dateEnd' => null === $dateEnd || '' === $dateEnd ? null : Input::parseDate($dateEnd, 'dateEnd')->format('Y-m-d'),
@@ -365,7 +381,7 @@ readonly class ResourceConflictService
      *
      * @return array<string, mixed>
      */
-    private function serialize(array $hit, bool $staff, bool $forEvent): array
+    private function serialize(array $hit, bool $describe, bool $forEvent): array
     {
         $o = $hit['other'];
         $item = [
@@ -381,7 +397,7 @@ readonly class ResourceConflictService
             'isAllDay' => $o['allDay'],
             'isDraft' => $o['draft'],
         ];
-        if ($staff) {
+        if ($describe) {
             $item['eventId'] = $o['id'];
             $item['eventName'] = $o['name'];
         }

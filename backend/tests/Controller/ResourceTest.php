@@ -86,7 +86,7 @@ class ResourceTest extends WebTestCase
         $this->assertSame(201, $r['status']);
         $this->assertSame('Hall', $r['body']['name']);
         $this->assertSame('location', $r['body']['type']);
-        $this->assertSame('staff', $r['body']['visibility']);
+        $this->assertArrayNotHasKey('visibility', $r['body']);
         $this->assertFalse($r['body']['allowDoubleBooking']);
         $this->assertSame(0, $r['body']['bufferMinutes']);
         $this->assertSame($location->getId(), $r['body']['locationId']);
@@ -95,10 +95,9 @@ class ResourceTest extends WebTestCase
 
     public function testCreateWithAllFieldsListUpdateDelete(): void
     {
-        $r = $this->create('Hall', null, ['visibility' => 'members', 'allowDoubleBooking' => true, 'bufferMinutes' => 90]);
+        $r = $this->create('Hall', null, ['allowDoubleBooking' => true, 'bufferMinutes' => 90]);
         $this->assertSame(201, $r['status']);
         $id = $r['body']['id'];
-        $this->assertSame('members', $r['body']['visibility']);
         $this->assertTrue($r['body']['allowDoubleBooking']);
         $this->assertSame(90, $r['body']['bufferMinutes']);
 
@@ -106,10 +105,9 @@ class ResourceTest extends WebTestCase
         $this->assertSame(200, $list['status']);
         $this->assertCount(1, $list['body']);
 
-        $r = $this->req($this->admin, 'PATCH', "{$this->base}/$id", ['name' => 'Big Hall', 'visibility' => 'staff', 'allowDoubleBooking' => false, 'bufferMinutes' => 1440]);
+        $r = $this->req($this->admin, 'PATCH', "{$this->base}/$id", ['name' => 'Big Hall', 'allowDoubleBooking' => false, 'bufferMinutes' => 1440]);
         $this->assertSame(200, $r['status']);
         $this->assertSame('Big Hall', $r['body']['name']);
-        $this->assertSame('staff', $r['body']['visibility']);
         $this->assertFalse($r['body']['allowDoubleBooking']);
         $this->assertSame(1440, $r['body']['bufferMinutes']);
 
@@ -132,7 +130,7 @@ class ResourceTest extends WebTestCase
         }
 
         $member = $this->userWithRole(ClubRole::MEMBER);
-        // plain members may list, but only `members` resources (see ResourceCalendarTest)
+        // a plain member sees only resources with an entity grant (see ResourceScopeTest)
         $this->assertSame([], $this->req($member, 'GET', $this->base)['body']);
 
         $stranger = TestHelper::createUser(self::$em, self::$hasher, 'stranger@example.com');
@@ -187,7 +185,6 @@ class ResourceTest extends WebTestCase
             'long name' => [['name' => str_repeat('a', 256)], 'name'],
             'no location' => [['locationId' => null], 'locationId'],
             'bad type' => [['type' => 'room'], 'type'],
-            'bad visibility' => [['visibility' => 'public'], 'visibility'],
             'double booking string' => [['allowDoubleBooking' => 'yes'], 'allowDoubleBooking'],
             'buffer negative' => [['bufferMinutes' => -1], 'bufferMinutes'],
             'buffer too large' => [['bufferMinutes' => 1441], 'bufferMinutes'],
@@ -224,10 +221,6 @@ class ResourceTest extends WebTestCase
     {
         $created = $this->create()['body'];
         $other = $this->location('Other');
-        $r = $this->req($this->admin, 'PATCH', "{$this->base}/{$created['id']}", ['visibility' => 'nope']);
-        $this->assertSame(400, $r['status']);
-        $this->assertSame('visibility', $r['body']['field']);
-
         $r = $this->req($this->admin, 'PATCH', "{$this->base}/{$created['id']}", ['locationId' => $other->getId(), 'name' => 'Renamed']);
         $this->assertSame(200, $r['status']);
         $this->assertSame($created['locationId'], $r['body']['locationId']);
@@ -258,7 +251,7 @@ class ResourceTest extends WebTestCase
         for ($i = 0; $i < $limit; ++$i) {
             $locId = sprintf('00000000-0000-7000-8000-%012d', $i);
             $conn->insert('location', ['id' => $locId, 'club_id' => $clubId, 'updated_at' => $now]);
-            $conn->insert('resource', ['id' => sprintf('00000000-0000-7001-8000-%012d', $i), 'club_id' => $clubId, 'location_id' => $locId, 'type' => 'location', 'name' => "R$i", 'visibility' => 'staff', 'allow_double_booking' => 0, 'buffer_minutes' => 0, 'updated_at' => $now]);
+            $conn->insert('resource', ['id' => sprintf('00000000-0000-7001-8000-%012d', $i), 'club_id' => $clubId, 'location_id' => $locId, 'type' => 'location', 'name' => "R$i", 'allow_double_booking' => 0, 'buffer_minutes' => 0, 'updated_at' => $now]);
         }
 
         $r = $this->create('One too many');

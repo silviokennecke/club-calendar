@@ -23,7 +23,7 @@ Seitenleiste, unter **Ressourcen** der Eintrag **Verwaltung**. Du kannst auch un
 1. Wähle **Ressource anlegen**.
 2. Wähle den **Ort**. Es stehen nur Orte zur Auswahl, die noch keine Ressource sind.
 3. Prüfe den **Namen**. Er ist zuerst der Name des Ortes.
-4. Stelle ein, wer die Ressource sieht, ob **Doppelbelegung erlauben** gelten soll und wie viele Stunden **Pufferzeit** zwischen zwei Terminen liegen sollen (0 bis 24).
+4. Stelle ein, ob **Doppelbelegung erlauben** gelten soll und wie viele Stunden **Pufferzeit** zwischen zwei Terminen liegen sollen (0 bis 24).
 5. Wähle **Speichern**.
 
 ![Dialog zum Anlegen einer Ressource](shot:resources-form)
@@ -42,8 +42,8 @@ Bei jeder Ressource führt die Schaltfläche **Kalender** zu einer Monats- und W
 
 Mit **Ressource wechseln** über dem Kalender suchst du eine andere Ressource und öffnest direkt ihren Kalender; Monats- oder Wochenansicht und Datum bleiben erhalten.
 
-- Betrachter sehen veröffentlichte Termine mit Name und Kalender, Bearbeiter und Admins zusätzlich Entwürfe.
-- Mitglieder ohne weitere Rechte sehen nur, wann die Ressource **Belegt** ist, mit Kalender und Uhrzeit, und nur bei Ressourcen, die für alle Mitglieder sichtbar sind.
+- Mit dem Recht für Details siehst du veröffentlichte Termine mit Name und Kalender, Entwürfe nur bei Kalendern, deren Entwürfe du sehen darfst.
+- Wer den Kalender einer Ressource sehen darf, aber nicht deren Details, sieht nur, wann sie **Belegt** ist, mit Kalender und Uhrzeit. Welche Ressourcen jemand sieht, legst du in den Berechtigungen fest.
 - Der Kalender dient zum Nachschauen. Wenn du Termine anlegen darfst, legst du hier mit **Termin anlegen** oder über einen Tag im Monat einen Termin an: Du wählst den Kalender (gibt es nur einen passenden, entfällt die Frage), danach öffnet sich das Terminformular mit dem Ort der Ressource schon eingetragen.
 
 ![Frage, für welchen Kalender der Termin angelegt wird](shot:resources-create-event-dialog)

@@ -99,15 +99,21 @@ class RoleBackfillTest extends KernelTestCase
             "INSERT INTO location (id, club_id, name, updated_at) SELECT 'loc-staff', ?, 'A', NOW() UNION ALL SELECT 'loc-members', ?, 'B', NOW()",
             [$club->getId(), $club->getId()],
         );
-        foreach (['staff', 'members'] as $vis) {
-            $this->conn->executeStatement(
-                'INSERT INTO resource (id, club_id, type, name, location_id, visibility, allow_double_booking, buffer_minutes, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, NOW())',
-                ["res-$vis", $club->getId(), 'location', $vis, "loc-$vis", $vis],
-            );
-        }
+        // The column is gone since the migration that drops it: bring it back for the legacy data.
+        $this->conn->executeStatement("ALTER TABLE resource ADD visibility VARCHAR(20) NOT NULL DEFAULT 'staff'");
+        try {
+            foreach (['staff', 'members'] as $vis) {
+                $this->conn->executeStatement(
+                    'INSERT INTO resource (id, club_id, type, name, location_id, visibility, allow_double_booking, buffer_minutes, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, NOW())',
+                    ["res-$vis", $club->getId(), 'location', $vis, "loc-$vis", $vis],
+                );
+            }
 
-        $backfill = new RoleBackfill($this->conn);
-        $backfill->run();
+            $backfill = new RoleBackfill($this->conn);
+            $backfill->run();
+        } finally {
+            $this->conn->executeStatement('ALTER TABLE resource DROP visibility');
+        }
 
         // System roles, fixed ids
         $this->assertSame(4, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM role WHERE club_id IS NULL'));

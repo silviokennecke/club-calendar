@@ -176,7 +176,7 @@ class McpReadToolsTest extends WebTestCase
         $club = $this->club->getId();
 
         $list = $this->ok($this->viewer, 'list_resources', ['clubId' => $club]);
-        $this->assertEquals([['id' => $res->getId(), 'name' => 'Grosse Halle', 'type' => 'location', 'locationId' => $loc->getId(), 'visibility' => 'staff', 'allowDoubleBooking' => false, 'bufferMinutes' => 15]], $list);
+        $this->assertEquals([['id' => $res->getId(), 'name' => 'Grosse Halle', 'type' => 'location', 'locationId' => $loc->getId(), 'allowDoubleBooking' => false, 'bufferMinutes' => 15]], $list);
         $this->assertError($this->call($this->plainMember, 'list_resources', ['clubId' => $club]), 'Forbidden');
 
         $args = ['clubId' => $club, 'resourceId' => $res->getId(), 'from' => '2026-07-01', 'to' => '2026-07-31'];

@@ -6,7 +6,6 @@ namespace App\Telemetry;
 
 use App\Enum\ClubRole;
 use App\Enum\FeedVisibility;
-use App\Enum\ResourceVisibility;
 use App\Permission\ClubRoleSql;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
@@ -89,10 +88,8 @@ class InstanceMetricsReporter
         $t->gauge('club_calendar.mcp.clients', '{client}', 'Registered OAuth clients')
             ->record($this->scalar('SELECT COUNT(*) FROM oauth_client'));
 
-        $gauge = $t->gauge('club_calendar.resources', '{resource}', 'Resources per visibility');
-        foreach ($this->grouped('SELECT visibility AS k, COUNT(*) AS n FROM resource GROUP BY visibility', ResourceVisibility::values()) as $k => $n) {
-            $gauge->record($n, ['visibility' => (string) $k]);
-        }
+        $t->gauge('club_calendar.resources', '{resource}', 'Resources')
+            ->record($this->scalar('SELECT COUNT(*) FROM resource'));
         $t->gauge('club_calendar.calendar_members', '{member}', 'Per-calendar member permissions')
             ->record($this->scalar('SELECT COUNT(*) FROM calendar_member'));
 

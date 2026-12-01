@@ -7,8 +7,12 @@ namespace App\Tests\Controller;
 use App\Entity\Calendar;
 use App\Entity\Club;
 use App\Entity\Location;
+use App\Entity\Role;
+use App\Entity\RoleScope;
 use App\Entity\User;
 use App\Enum\ClubRole;
+use App\Permission\Scope;
+use App\Permission\SystemRole;
 use App\Service\TokenService;
 use App\Tests\Helper\DatabaseResetter;
 use App\Tests\Helper\QueryCounter;
@@ -67,12 +71,17 @@ class ResourceCalendarTest extends WebTestCase
         return $user;
     }
 
-    private function resource(string $visibility, ?string $locationId = null): string
+    /** `$forMembers` = the system role Member gets resource.calendar.read on this resource (what visibility `members` used to be). */
+    private function resource(bool $forMembers, ?string $locationId = null): string
     {
         $r = TestHelper::jsonRequest(self::$client, 'POST', "/api/clubs/{$this->clubId}/resources", [
-            'name' => 'Hall', 'locationId' => $locationId ?? $this->locationId, 'visibility' => $visibility,
+            'name' => 'Hall', 'locationId' => $locationId ?? $this->locationId,
         ], TestHelper::authHeader($this->admin, self::$tokens));
         $this->assertSame(201, $r['status']);
+        if ($forMembers) {
+            self::$em->persist(new RoleScope(self::$em->find(Role::class, SystemRole::Member->id()), Scope::ResourceCalendarRead, $r['body']['id']));
+            self::$em->flush();
+        }
 
         return $r['body']['id'];
     }
@@ -92,7 +101,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testStaffSeesFullItemsAndDraftsOnlyForEditors(): void
     {
-        $id = $this->resource('staff');
+        $id = $this->resource(false);
         $this->event('Pub', '2026-07-02', false);
         $this->event('Draft', '2026-07-03', true);
         $this->event('Elsewhere', '2026-07-04', false, null, TestHelper::createLocation(self::$em, self::$em->getRepository(Club::class)->find($this->clubId), 'Other')->getId());
@@ -118,7 +127,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testMemberGetsBusyOnlyItemsOfMembersResource(): void
     {
-        $id = $this->resource('members');
+        $id = $this->resource(true);
         $this->event('Pub', '2026-07-02', false);
         $this->event('Draft', '2026-07-03', true);
 
@@ -138,7 +147,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testMemberCannotSeeStaffOnlyOrUnknownResource(): void
     {
-        $hidden = $this->resource('staff');
+        $hidden = $this->resource(false);
         $member = $this->user(ClubRole::MEMBER);
 
         foreach ([$hidden, '00000000-0000-7000-8000-000000000000'] as $id) {
@@ -150,8 +159,8 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testListForMemberIsMinimalAndFiltered(): void
     {
-        $this->resource('staff');
-        $visible = $this->resource('members', TestHelper::createLocation(self::$em, self::$em->getRepository(Club::class)->find($this->clubId), 'Open')->getId());
+        $this->resource(false);
+        $visible = $this->resource(true, TestHelper::createLocation(self::$em, self::$em->getRepository(Club::class)->find($this->clubId), 'Open')->getId());
 
         $r = $this->req($this->user(ClubRole::MEMBER), "/api/clubs/{$this->clubId}/resources");
         $this->assertSame(200, $r['status']);
@@ -161,12 +170,13 @@ class ResourceCalendarTest extends WebTestCase
 
         $full = $this->req($this->user(ClubRole::VIEWER), "/api/clubs/{$this->clubId}/resources");
         $this->assertCount(2, $full['body']);
-        $this->assertArrayHasKey('visibility', $full['body'][0]);
+        $this->assertArrayHasKey('allowDoubleBooking', $full['body'][0]);
+        $this->assertArrayNotHasKey('visibility', $full['body'][0]);
     }
 
     public function testRangeValidation(): void
     {
-        $id = $this->resource('staff');
+        $id = $this->resource(false);
         $this->assertSame(400, $this->req($this->admin, "/api/clubs/{$this->clubId}/resources/$id/events")['status']);
         $this->assertSame(400, $this->req($this->admin, $this->url($id, 'from=2026-07-01'))['status']);
         $this->assertSame(400, $this->req($this->admin, $this->url($id, 'from=2026-07-31&to=2026-07-01'))['status']);
@@ -178,7 +188,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testComposesCalendarsIncludingArchivedAndPaginates(): void
     {
-        $id = $this->resource('staff');
+        $id = $this->resource(false);
         $archived = TestHelper::createCalendar(self::$em, self::$em->getRepository(Club::class)->find($this->clubId), 'Old');
         $archived->setArchivedAt(new \DateTimeImmutable());
         self::$em->flush();
@@ -197,7 +207,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testOtherClubIsNotFoundAndStrangerForbidden(): void
     {
-        $id = $this->resource('members');
+        $id = $this->resource(true);
         $otherAdmin = TestHelper::createUser(self::$em, self::$hasher, 'other@example.com');
         $otherClub = TestHelper::createClub(self::$em, $otherAdmin, 'Other');
 
@@ -208,7 +218,7 @@ class ResourceCalendarTest extends WebTestCase
 
     public function testQueryCountIndependentOfEventCount(): void
     {
-        $id = $this->resource('staff');
+        $id = $this->resource(false);
         $this->event('E0', '2026-07-01', false);
         $this->req($this->admin, $this->url($id));
         $count = fn () => $this->queries($id);

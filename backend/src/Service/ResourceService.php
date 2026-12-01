@@ -9,7 +9,6 @@ use App\Entity\Location;
 use App\Entity\Resource;
 use App\Entity\User;
 use App\Enum\ResourceType;
-use App\Enum\ResourceVisibility;
 use App\Exception\ApiProblemException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,31 +22,37 @@ readonly class ResourceService
         private EntityManagerInterface $em,
         private Quota $quota,
         private ResourceFavoriteService $favorites,
+        private ResourceAccess $access,
     ) {
     }
 
-    /** With `$user` every item carries `favorite` (one extra query); without it (MCP) the list is unchanged. */
+    /**
+     * With `$user` (REST): only resources the user may see, full shape with management right or event details,
+     * else minimal; every item carries `favorite`. Without it (MCP, role-checked by the caller) all resources, full.
+     */
     public function list(Club $club, ?User $user = null): array
     {
         $items = $this->em->getRepository(Resource::class)->findBy(['club' => $club], ['name' => 'ASC', 'id' => 'ASC']);
-        $favorites = null === $user ? null : $this->favorites->idsOf($club, $user);
+        if (null === $user) {
+            return array_map($this->serialize(...), $items);
+        }
 
-        return array_map(fn (Resource $r) => $this->serialize($r) + (null === $favorites ? [] : ['favorite' => isset($favorites[$r->getId()])]), $items);
-    }
-
-    /** Plain members: only `members` resources, minimal fields (no settings of the booking rules). */
-    public function listForMember(Club $club, User $user): array
-    {
         $favorites = $this->favorites->idsOf($club, $user);
-        $items = $this->em->getRepository(Resource::class)->findBy(['club' => $club, 'visibility' => ResourceVisibility::MEMBERS], ['name' => 'ASC', 'id' => 'ASC']);
+        $out = [];
+        foreach ($items as $r) {
+            if (!$this->access->canSee($user, $r)) {
+                continue;
+            }
+            $favorite = ['favorite' => isset($favorites[$r->getId()])];
+            $out[] = $this->access->hasFullView($user, $r) ? $this->serialize($r) + $favorite : [
+                'id' => $r->getId(),
+                'name' => $r->getName(),
+                'type' => $r->getType()->value,
+                'locationId' => $r->getLocation()->getId(),
+            ] + $favorite;
+        }
 
-        return array_map(fn (Resource $r) => [
-            'id' => $r->getId(),
-            'name' => $r->getName(),
-            'type' => $r->getType()->value,
-            'locationId' => $r->getLocation()->getId(),
-            'favorite' => isset($favorites[$r->getId()]),
-        ], $items);
+        return $out;
     }
 
     public function create(Club $club, array $data): array
@@ -59,9 +64,6 @@ readonly class ResourceService
         $resource->setType(self::type($data));
         $resource->setName(trim(Input::string($data, 'name')));
         $resource->setLocation($this->location($club, $data));
-        if (array_key_exists('visibility', $data)) {
-            $resource->setVisibility(self::visibility($data));
-        }
         if (array_key_exists('allowDoubleBooking', $data)) {
             $resource->setAllowDoubleBooking(Input::bool($data, 'allowDoubleBooking'));
         }
@@ -81,9 +83,6 @@ readonly class ResourceService
 
         if (array_key_exists('name', $data)) {
             $resource->setName(trim(Input::string($data, 'name')));
-        }
-        if (array_key_exists('visibility', $data)) {
-            $resource->setVisibility(self::visibility($data));
         }
         if (array_key_exists('allowDoubleBooking', $data)) {
             $resource->setAllowDoubleBooking(Input::bool($data, 'allowDoubleBooking'));
@@ -137,12 +136,6 @@ readonly class ResourceService
             ?? throw Input::invalid('type', 'type must be one of: '.implode(', ', ResourceType::values()));
     }
 
-    private static function visibility(array $data): ResourceVisibility
-    {
-        return ResourceVisibility::tryFrom(is_string($data['visibility'] ?? null) ? $data['visibility'] : '')
-            ?? throw Input::invalid('visibility', 'visibility must be one of: '.implode(', ', ResourceVisibility::values()));
-    }
-
     private static function buffer(array $data): int
     {
         $value = $data['bufferMinutes'];
@@ -161,7 +154,6 @@ readonly class ResourceService
             'type' => $resource->getType()->value,
             'name' => $resource->getName(),
             'locationId' => $resource->getLocation()->getId(),
-            'visibility' => $resource->getVisibility()->value,
             'allowDoubleBooking' => $resource->isAllowDoubleBooking(),
             'bufferMinutes' => $resource->getBufferMinutes(),
             'updatedAt' => $resource->getUpdatedAt()->getTimestamp(),

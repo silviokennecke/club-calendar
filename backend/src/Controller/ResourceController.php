@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Club;
-use App\Enum\ClubRole;
 use App\Permission\Scope;
 use App\Security\ClubMemberVoter;
 use App\Security\CurrentUserResolver;
@@ -30,21 +29,12 @@ class ResourceController extends AbstractApiController
     ) {
     }
 
-    /**
-     * Viewer+ get the full list; a plain member (allowed by CLUB_ANY_MEMBER, role re-checked here) only gets
-     * the `members` resources with minimal fields.
-     */
+    /** Only resources the user may see (scope `resource.calendar.read` or `club.resources.manage`); the shape follows the details right. */
     #[Route('', methods: ['GET'])]
     #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
     public function list(#[MapEntity(id: 'clubId')] Club $club): JsonResponse
     {
-        $user = $this->userResolver->resolve();
-        $role = $this->calendarService->role($club, $user);
-        if (null === $role || !$role->atLeast(ClubRole::VIEWER)) {
-            return new JsonResponse($this->resourceService->listForMember($club, $user));
-        }
-
-        return new JsonResponse($this->resourceService->list($club, $user));
+        return new JsonResponse($this->resourceService->list($club, $this->userResolver->resolve()));
     }
 
     /** Own favourite flag; idempotent. Same visibility as the list (else 404 `resource_not_found`). */
@@ -66,7 +56,7 @@ class ResourceController extends AbstractApiController
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
-    /** Events at the resource's location (all calendars); `from`, `to` required. Busy-only items for plain members. */
+    /** Events at the resource's location (all calendars); `from`, `to` required. Needs `resource.calendar.read` on the resource; busy-only items without `resource.calendar.details`. */
     #[Route('/{id}/events', methods: ['GET'])]
     #[IsGranted(ClubMemberVoter::CLUB_ANY_MEMBER, subject: 'club')]
     public function events(#[MapEntity(id: 'clubId')] Club $club, string $id, Request $request): JsonResponse

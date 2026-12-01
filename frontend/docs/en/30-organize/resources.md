@@ -23,7 +23,7 @@ In the sidebar under **Resources**, choose **Manage**. You can also open **Place
 1. Choose **Create resource**.
 2. Choose the **Location**. Only locations that are not a resource yet are offered.
 3. Check the **Name**. It starts as the name of the location.
-4. Set who can see the resource, whether **Allow double booking** applies and how many hours of **buffer time** should lie between two events (0 to 24).
+4. Set whether **Allow double booking** applies and how many hours of **buffer time** should lie between two events (0 to 24).
 5. Choose **Save**.
 
 ![Dialog for creating a resource](shot:resources-form)
@@ -42,8 +42,8 @@ Each resource has a **Calendar** button that opens a month and week view. It sho
 
 Use **Switch resource** above the calendar to search for another resource and open its calendar directly; the month or week and the date stay as they are.
 
-- Viewers see published events with their name and calendar; editors and admins also see drafts.
-- Members without further rights only see when the resource is **Busy**, with the calendar and time, and only for resources that are visible to all members.
+- With the right to see details, you see published events with their name and calendar; drafts only for calendars where you may see drafts.
+- People who may see a resource's calendar but not its details only see when the resource is **Busy**, with the calendar and time. Which resources someone sees is set in the permissions.
 - The calendar is for looking things up. If you may create events, choose **Create event** here, or a day in the month view: you pick the calendar (skipped when only one fits), then the event form opens with the location of the resource already filled in.
 
 ![Question asking which calendar the event is created in](shot:resources-create-event-dialog)

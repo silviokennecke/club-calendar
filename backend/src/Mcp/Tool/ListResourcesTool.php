@@ -33,7 +33,7 @@ final class ListResourcesTool
         $club = $this->context->club($clubId, ClubRole::VIEWER);
 
         return $this->context->run(fn () => array_map(
-            static fn (array $r): array => array_intersect_key($r, array_flip(['id', 'name', 'type', 'locationId', 'visibility', 'allowDoubleBooking', 'bufferMinutes'])),
+            static fn (array $r): array => array_intersect_key($r, array_flip(['id', 'name', 'type', 'locationId', 'allowDoubleBooking', 'bufferMinutes'])),
             $this->resources->list($club),
         ));
     }

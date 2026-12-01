@@ -128,8 +128,12 @@ class RoleBackfill
         return false !== $this->connection->fetchOne('SELECT 1 FROM role WHERE club_id = ? AND name = ?', [$clubId, $name]);
     }
 
-    private function backfillResourceVisibility(): void
+    /** Gives the Member role resource.calendar.read on every resource with visibility `members`; a no-op once the column is gone. */
+    public function backfillResourceVisibility(): void
     {
+        if (!$this->connection->createSchemaManager()->introspectTable('resource')->hasColumn('visibility')) {
+            return;
+        }
         $resources = $this->connection->fetchFirstColumn("SELECT id FROM resource WHERE visibility = 'members'");
         foreach ($resources as $resourceId) {
             $exists = $this->connection->fetchOne(

@@ -8,21 +8,19 @@ use App\Entity\Club;
 use App\Entity\Resource;
 use App\Entity\ResourceFavorite;
 use App\Entity\User;
-use App\Enum\ClubRole;
-use App\Enum\ResourceVisibility;
 use App\Exception\ApiProblemException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Personal favourites of resources, per user and club. Visible resources = the ones of the resource list:
- * staff (viewer+) all, a plain member only `members` ones; everything else is 404 `resource_not_found`.
+ * Personal favourites of resources, per user and club. Only resources of the user's resource list (see
+ * ResourceAccess::canSee) can be favourites; everything else is 404 `resource_not_found`.
  */
 readonly class ResourceFavoriteService
 {
     public function __construct(
         private EntityManagerInterface $em,
-        private ResourceCalendarService $access,
+        private ResourceAccess $access,
     ) {
     }
 
@@ -77,11 +75,9 @@ readonly class ResourceFavoriteService
 
     private function visibleResource(Club $club, string $id, User $user): Resource
     {
-        $role = $this->access->role($club, $user);
-        $staff = null !== $role && $role->atLeast(ClubRole::VIEWER);
         $resource = $this->em->getRepository(Resource::class)->find($id);
         if (!$resource || $resource->getClub()->getId() !== $club->getId()
-            || (!$staff && ResourceVisibility::MEMBERS !== $resource->getVisibility())) {
+            || !$this->access->canSee($user, $resource)) {
             throw new ApiProblemException(404, 'Resource not found', ResourceCalendarService::CODE_NOT_FOUND);
         }
 

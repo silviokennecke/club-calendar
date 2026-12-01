@@ -250,9 +250,7 @@ class EventController extends AbstractApiController
     #[IsGranted(ArchivedCalendarVoter::NOT_ARCHIVED, subject: 'calendar')]
     public function conflicts(#[MapEntity(id: 'calendarId')] Calendar $calendar, Request $request): JsonResponse
     {
-        $staff = $this->conflictService->isStaff($calendar->getClub()->getId());
-
-        return new JsonResponse($this->conflictService->check($calendar, $this->decodeJson($request), $staff));
+        return new JsonResponse($this->conflictService->check($calendar, $this->decodeJson($request), $this->conflictService->viewer()));
     }
 
     #[Route('', methods: ['POST'])]

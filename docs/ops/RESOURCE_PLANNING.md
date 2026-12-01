@@ -17,7 +17,7 @@ Planungsdokument (maintainer-only). Feature 1 (Ressourcen) wird umgesetzt, Featu
 
 | Entität | Felder |
 |---|---|
-| `Resource` | id (UUID v7), club, `type` (`location`), name, `location` (FK, unique, CASCADE), `visibility` (`staff`\|`members`), `allow_double_booking` (bool), `buffer_minutes`, Audit-Felder |
+| `Resource` | id (UUID v7), club, `type` (`location`), name, `location` (FK, unique, CASCADE), `allow_double_booking` (bool), `buffer_minutes`, Audit-Felder |
 | `CalendarMember` | id (UUID v7), calendar (CASCADE), user (CASCADE), `created_by` (SET NULL), `created_at`, Audit-Felder; unique (calendar, user) |
 
 Neuer Index `event(location_id, date)`. Kein Cache für den Ressourcen-Kalender (reine Abfrage).
@@ -31,13 +31,13 @@ Neuer Index `event(location_id, date)`. Kein Cache für den Ressourcen-Kalender 
    - Überschneidung mit einem Entwurf: Warnung.
    - Überschneidung mit einem veröffentlichten Termin: Fehler `resource_conflict` (422), nur wenn `allow_double_booking=false`, sonst Warnung. Der neue Termin darf als Entwurf gespeichert werden.
    - Kollision nur im Pufferbereich: immer nur Warnung.
-5. Jeder Konflikt nennt mindestens Kalendername und Zeitraum, außerdem Entwurf ja/nein und Art (Überschneidung oder Puffer). Staff zusätzlich Titel und Link.
+5. Jeder Konflikt nennt mindestens Kalendername und Zeitraum, außerdem Entwurf ja/nein und Art (Überschneidung oder Puffer). Titel und Termin-ID nur, wenn der Benutzer `calendar.read` auf dem Kalender des kollidierenden Termins hat (Entwürfe zusätzlich `calendar.drafts.read`), sonst anonym als belegter Zeitraum; der Kalendername kommt immer, die Kalender-ID nie.
 6. Veröffentlichen (Einzeltermin, Bulk, Serie, Import, Termin aus Vorlage mit `isDraft=false`) prüft serverseitig im selben Request mengenbasiert (Self-Join), unter `FOR UPDATE` auf der Resource-Zeile.
 7. Prüfpunkte: `EventService::applyInput`/`buildEvent`, `EventService::bulk` (publish), `EventSeriesService`, Import.
 
 ### Berechtigungen
 
-- Ressourcen verwalten: Club-Admin. Lesen: viewer/editor/admin; bei `visibility=members` auch alle Mitglieder, aber nur als "belegt" mit Zeitraum und Kalendername.
+- Ressourcen verwalten: `club.resources.manage` (sieht alle Ressourcen in der Liste, aber nicht den Ressourcen-Kalender). Lesen: `resource.calendar.read` (global oder je Ressource); mit `resource.calendar.details` Titel/IDs, Entwürfe nur mit `calendar.drafts.read` am Kalender des Termins, sonst nur "belegt" mit Zeitraum und Kalendername. `visibility` ist entfallen (Migration: Member-Rolle bekommt `resource.calendar.read` je früherer `members`-Ressource).
 - `CalendarMember`: Mitglieder mit Club-Rolle `member` dürfen im zugewiesenen Kalender Termine, Serien, Vorlagen, Besonderheiten (properties) und Zusatzangebote (features) lesen und bearbeiten. Feiertage und allgemeine Kalendereinstellungen nur lesen, die Berechtigungsverwaltung ist ihnen verschlossen.
 - Orte und Gruppen (club-weit) nur lesend, damit das Formular funktioniert.
 - Verwaltung im Kalender als eigener Tab "Berechtigungen" (Club-Admin). Autocomplete bietet alle Vereinsmitglieder, unabhängig von der Rolle.

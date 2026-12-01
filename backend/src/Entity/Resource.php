@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\ResourceType;
-use App\Enum\ResourceVisibility;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
@@ -32,9 +31,6 @@ class Resource implements UpdateAudited
     #[ORM\OneToOne(targetEntity: Location::class)]
     #[ORM\JoinColumn(name: 'location_id', nullable: false, onDelete: 'CASCADE')]
     private Location $location;
-
-    #[ORM\Column(length: 20, enumType: ResourceVisibility::class)]
-    private ResourceVisibility $visibility = ResourceVisibility::STAFF;
 
     #[ORM\Column]
     private bool $allowDoubleBooking = false;
@@ -96,18 +92,6 @@ class Resource implements UpdateAudited
     public function setLocation(Location $location): static
     {
         $this->location = $location;
-
-        return $this;
-    }
-
-    public function getVisibility(): ResourceVisibility
-    {
-        return $this->visibility;
-    }
-
-    public function setVisibility(ResourceVisibility $visibility): static
-    {
-        $this->visibility = $visibility;
 
         return $this;
     }
