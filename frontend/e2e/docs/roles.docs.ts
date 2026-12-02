@@ -99,6 +99,8 @@ for (const lang of LANGS) {
       const dlg = page.getByRole("dialog");
       await expect(dlg).toBeVisible();
       await dlg.getByLabel(/^(Name)/).fill(lang === "de" ? "Schriftführer" : "Secretary");
+      await page.waitForTimeout(800);
+      await expect(dlg).toBeVisible();
       await shot(page, lang, "roles-create-dialog");
 
       await page.goto(`/clubs/${s.clubId}/members`);
