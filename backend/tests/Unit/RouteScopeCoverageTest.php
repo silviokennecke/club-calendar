@@ -86,6 +86,27 @@ class RouteScopeCoverageTest extends KernelTestCase
         self::assertSame([], array_values(array_diff(array_keys(self::ALLOWED), array_keys($used))), 'Stale ALLOWED entries that match no route');
     }
 
+    /**
+     * Every MCP tool reaches its club or calendar only through McpContext, which demands `club.mcp.access`
+     * (club(), clubForCalendarAccess(), calendar(), writableCalendar(), accessibleClubIds()); a tool with an own
+     * lookup or role check would bypass that ceiling.
+     */
+    public function testEveryMcpToolGoesThroughTheMcpAccessCeiling(): void
+    {
+        $files = glob(\dirname(__DIR__, 2).'/src/Mcp/Tool/*Tool.php') ?: [];
+        self::assertGreaterThan(20, \count($files));
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+            self::assertMatchesRegularExpression(
+                '/context->(club|clubForCalendarAccess|calendar|writableCalendar|accessibleClubIds)\(/',
+                $source,
+                basename($file).' must resolve its club/calendar through McpContext (club.mcp.access)',
+            );
+            self::assertStringNotContainsString('ClubRole::', $source, basename($file).' must not check roles itself');
+            self::assertStringNotContainsString('->find(Calendar::class', $source, basename($file).' must not look up calendars itself');
+        }
+    }
+
     private function enforcesScope(string $controller): bool
     {
         if (!str_contains($controller, '::')) {
