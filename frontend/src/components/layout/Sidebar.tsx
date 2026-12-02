@@ -171,7 +171,7 @@ export function Sidebar({ data }: { data: ShellData }) {
         <UserMenu
           initials={initials(data.userName)}
           name={data.userName}
-          subtitle={club?.role ? t(`club.roles.${club.role}`) : undefined}
+          subtitle={club?.role ? t(`permissions.systemRoles.${club.role}`) : undefined}
           menuLabel={t("shell.userMenu")}
           profileHref="/profile"
           profileLabel={t("shell.profileSettings")}

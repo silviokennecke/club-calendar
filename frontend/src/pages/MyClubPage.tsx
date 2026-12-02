@@ -57,7 +57,7 @@ export default function MyClubPage() {
           <p className="t-body">
             {t("myClub.subtitle", {
               name: club.name,
-              role: t(`club.roles.${club.role ?? "member"}`),
+              role: t(`permissions.systemRoles.${club.role ?? "member"}`),
             })}
           </p>
         </div>
