@@ -19,6 +19,7 @@ import {
   UnsavedChangesDialog,
   toast,
 } from "@/components/ui/shared";
+import { EntityPermissionMatrix } from "@/components/permissions/EntityPermissionMatrix";
 import { ClubSettingsLayout } from "@/components/settings/ClubSettingsLayout";
 import { useClubSettingsPage } from "@/components/settings/useClubSettingsPage";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
@@ -36,6 +37,7 @@ import {
 import type { Location, Resource } from "@/lib/types";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 import { enterListRef } from "@/lib/pageMotion";
+import { useCan } from "@/lib/permissions";
 
 type Problem = ResourceProblem | "duplicate" | "unknownLocation";
 
@@ -57,6 +59,8 @@ export default function ResourcesPage() {
   const page = useClubSettingsPage();
   const { clubId } = page;
   const canManage = page.canManageResources;
+  const canManagePermissions = useCan("club.permissions.manage", { clubId });
+  const [permsDirty, setPermsDirty] = useState(false);
   const base = `/api/clubs/${clubId}/resources`;
   const queryKey = ["resources", clubId];
 
@@ -101,7 +105,7 @@ export default function ResourcesPage() {
   const [nameTouched, setNameTouched] = useState(false);
   const [deleting, setDeleting] = useState<Resource | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const guard = useUnsavedChanges(!!editing && !sameResourceForm(form, baseline));
+  const guard = useUnsavedChanges(!!editing && (!sameResourceForm(form, baseline) || permsDirty));
   const creating = editing === "new";
 
   function open(target: Resource | "new") {
@@ -441,6 +445,22 @@ export default function ResourcesPage() {
               onChange={(e) => change({ bufferHours: e.target.value })}
             />
           </Field>
+          {!creating && canManagePermissions && (
+            <section className="ap-stack" aria-labelledby="res-perm-h">
+              <h3 className="t-label" id="res-perm-h">
+                {t("permissions.entity.resourceTitle")}
+              </h3>
+              <p className="t-sm t-muted">{t("permissions.entity.resourceText")}</p>
+              <EntityPermissionMatrix
+                key={editing.id}
+                clubId={clubId}
+                level="resource"
+                entityId={editing.id}
+                guardNavigation={false}
+                onDirtyChange={setPermsDirty}
+              />
+            </section>
+          )}
         </FormDialog>
       )}
       <UnsavedChangesDialog {...guard.dialog} />

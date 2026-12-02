@@ -59,6 +59,11 @@ function setup(userRole: ClubRole = "admin") {
     (path: string) => {
       if (path === "/api/clubs/c1/roles") return Promise.resolve(roles);
       if (path === "/api/permissions/scopes") return Promise.resolve(registry);
+      if (path.startsWith("/api/clubs/c1/calendars"))
+        return Promise.resolve([
+          { id: "k1", name: "Schießbetrieb" },
+          { id: "k2", name: "Jugend" },
+        ]);
       return Promise.resolve([]);
     },
     userRole,
@@ -87,7 +92,7 @@ describe("RolesPage", () => {
     const adminCell = await box("Kalender ansehen", "Admin");
     expect(adminCell).toBeChecked();
     expect(adminCell).toBeDisabled();
-    expect(await box("Entwürfe sehen", "Viewer")).not.toBeChecked();
+    expect(await box("Entwürfe sehen", "Betrachter")).not.toBeChecked();
     expect(await box("Kalender ansehen", "Kassenwart")).toBeChecked();
     expect(await box("Kalender ansehen", "Kassenwart")).toBeEnabled();
     const tabs = screen.getByRole("navigation", { name: "Einstellungen des Vereins" });
@@ -143,6 +148,35 @@ describe("RolesPage", () => {
       entries: [{ scope: "club.members.read", entityId: null }],
     });
     await waitFor(() => expect(screen.queryByText(/Rollen? geändert/)).not.toBeInTheDocument());
+  });
+
+  it("switches to the matrix of a single calendar and saves its entries per role", async () => {
+    setup();
+    const user = userEvent.setup();
+    await screen.findByRole("table");
+    await user.selectOptions(screen.getByLabelText("Gilt für"), "calendar");
+    const pick = await screen.findByLabelText("Kalender");
+    expect(pick).toHaveValue("k1");
+    expect(await box("Termine bearbeiten", "Kassenwart")).toBeChecked();
+    await user.selectOptions(pick, "k2");
+    expect(await box("Termine bearbeiten", "Kassenwart")).not.toBeChecked();
+    expect(await box("Kalender ansehen", "Kassenwart")).toBeDisabled();
+    await user.click(await box("Kalender ansehen", "Leer"));
+    await user.click(screen.getByRole("button", { name: "Änderungen speichern" }));
+    await waitFor(() => expect(apiPut).toHaveBeenCalledTimes(1));
+    expect(apiPut).toHaveBeenCalledWith("/api/clubs/c1/roles/r-leer/scopes", {
+      entries: [{ scope: "calendar.read", entityId: "k2" }],
+    });
+  });
+
+  it("asks before leaving a mode with unsaved entity changes", async () => {
+    setup();
+    const user = userEvent.setup();
+    await screen.findByRole("table");
+    await user.selectOptions(screen.getByLabelText("Gilt für"), "calendar");
+    await user.click(await box("Kalender ansehen", "Leer"));
+    await user.selectOptions(screen.getByLabelText("Gilt für"), "global");
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("discards changes", async () => {

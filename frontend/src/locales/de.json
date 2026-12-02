@@ -1962,7 +1962,8 @@
       "holidays": "Feiertage",
       "clubLabel": "Einstellungen des Vereins",
       "resources": "Ressourcen",
-      "roles": "Rollen"
+      "roles": "Rollen",
+      "permissions": "Berechtigungen"
     },
     "unavailable": "Nicht verfügbar",
     "toClubPicker": "Zur Vereinsauswahl",
@@ -3055,8 +3056,8 @@
     },
     "systemRoles": {
       "admin": "Admin",
-      "editor": "Editor",
-      "viewer": "Viewer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter",
       "member": "Mitglied"
     },
     "scopes": {
@@ -3258,6 +3259,35 @@
       "confirm": "Rolle löschen",
       "done": "Rolle {{name}} gelöscht.",
       "failed": "Die Rolle konnte nicht gelöscht werden."
+    },
+    "entity": {
+      "caption": "Rechte-Matrix: Zeilen sind Rollen, Spalten sind Rechte",
+      "role": "Rolle",
+      "roleLabel": "Alle ergänzbaren Rechte, Rolle {{role}}",
+      "scopeLabel": "{{scope}} für alle Rollen",
+      "global": "Gilt für {{target}} ({{source}})",
+      "target": {
+        "calendar": "alle Kalender",
+        "resource": "alle Ressourcen"
+      },
+      "source": {
+        "system": "fest durch die Systemrolle",
+        "custom": "globales Recht der Rolle"
+      },
+      "calendarTitle": "Berechtigungen",
+      "calendarText": "Hier ergänzt du Rechte von Rollen nur für diesen Kalender. Rechte, die eine Rolle ohnehin für alle Kalender hat, sind abgehakt und gesperrt. Entzogen werden kann hier nichts.",
+      "resourceTitle": "Berechtigungen",
+      "resourceText": "Hier ergänzt du Rechte von Rollen nur für diese Ressource. Rechte, die eine Rolle ohnehin für alle Ressourcen hat, sind abgehakt und gesperrt. Entzogen werden kann hier nichts."
+    },
+    "scopeSwitch": {
+      "label": "Gilt für",
+      "global": "Alle Kalender und Ressourcen (global)",
+      "calendar": "Einzelner Kalender",
+      "resource": "Einzelne Ressource",
+      "calendarPick": "Kalender",
+      "resourcePick": "Ressource",
+      "noCalendars": "Es gibt noch keine Kalender.",
+      "noResources": "Es gibt noch keine Ressourcen."
     }
   }
 }

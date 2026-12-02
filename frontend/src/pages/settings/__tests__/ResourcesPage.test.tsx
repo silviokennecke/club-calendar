@@ -3,7 +3,17 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ResourcesPage from "../ResourcesPage";
 import { CLUB_BASE, CLUB_PATTERN, renderRoute } from "../../events/__tests__/testUtils";
-import { mockApiGet } from "@/test/clubRole";
+import { mockApiGet, permissionsForRole } from "@/test/clubRole";
+import { registry as baseRegistry } from "@/test/scopeRegistry";
+import type { ScopeRegistry } from "@/lib/permissions";
+
+const registry: ScopeRegistry = {
+  ...baseRegistry,
+  scopes: [
+    ...baseRegistry.scopes,
+    { scope: "resource.calendar.read", level: "resource", requires: [], impliedCalendarScopes: [] },
+  ],
+};
 import type { ClubRole } from "@/lib/types";
 
 const apiGet = vi.fn();
@@ -39,16 +49,42 @@ const res = {
 
 let resources: unknown[];
 
-function setup(role: ClubRole = "admin") {
+function setup(role: ClubRole = "admin", withoutScope?: string) {
   mockApiGet(
     apiGet,
     (path: string) => {
       if (path === "/api/clubs/c1/resources") return Promise.resolve(resources);
       if (path === "/api/clubs/c1/locations") return Promise.resolve([halle, raum, garten]);
+      if (path === "/api/permissions/scopes") return Promise.resolve(registry);
+      if (path === "/api/clubs/c1/roles")
+        return Promise.resolve([
+          {
+            id: "s-member",
+            name: "Member",
+            system: true,
+            systemKey: "member",
+            userCount: 1,
+            scopes: [{ scope: "resource.calendar.read", entityId: "r1" }],
+            resolved: [],
+            resolvedByEntity: {},
+          },
+        ]);
       return Promise.resolve([]);
     },
     role,
   );
+  if (withoutScope) {
+    const impl = apiGet.getMockImplementation() as (p: string) => Promise<unknown>;
+    const base = permissionsForRole(role);
+    apiGet.mockImplementation((path: string) =>
+      path === "/api/clubs/c1/my-permissions"
+        ? Promise.resolve({
+            ...base,
+            clubScopes: base.clubScopes.filter((s) => s !== withoutScope),
+          })
+        : impl(path),
+    );
+  }
   renderRoute(route, url, <ResourcesPage />);
 }
 
@@ -191,5 +227,33 @@ describe("ResourcesPage", () => {
     expect(await screen.findByText(/erlaubt nur das Ansehen/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ressource anlegen" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /bearbeiten|löschen/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the permission matrix of the resource in the edit dialog and saves entity entries", async () => {
+    setup();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Große Halle bearbeiten/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      await within(dialog).findByRole("heading", { name: "Berechtigungen" }),
+    ).toBeInTheDocument();
+    const cell = await within(dialog).findByRole("checkbox", {
+      name: "Ressourcen-Kalender ansehen, Rolle Mitglied",
+    });
+    expect(cell).toBeChecked();
+    await user.click(cell);
+    await user.click(within(dialog).getByRole("button", { name: "Änderungen speichern" }));
+    await waitFor(() =>
+      expect(apiPut).toHaveBeenCalledWith("/api/clubs/c1/roles/s-member/scopes", { entries: [] }),
+    );
+  });
+
+  it("hides the permissions without club.permissions.manage", async () => {
+    setup("admin", "club.permissions.manage");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Große Halle bearbeiten/ }));
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText("Pufferzeit in Stunden");
+    expect(within(dialog).queryByRole("heading", { name: "Berechtigungen" })).toBeNull();
   });
 });

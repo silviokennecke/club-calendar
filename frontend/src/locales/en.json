@@ -1962,7 +1962,8 @@
       "holidays": "Holidays",
       "clubLabel": "Club settings",
       "resources": "Resources",
-      "roles": "Roles"
+      "roles": "Roles",
+      "permissions": "Permissions"
     },
     "unavailable": "Not available",
     "toClubPicker": "Go to club selection",
@@ -3258,6 +3259,35 @@
       "confirm": "Delete role",
       "done": "Role {{name}} deleted.",
       "failed": "The role could not be deleted."
+    },
+    "entity": {
+      "caption": "Permission matrix: rows are roles, columns are permissions",
+      "role": "Role",
+      "roleLabel": "All permissions that can be added, role {{role}}",
+      "scopeLabel": "{{scope}} for all roles",
+      "global": "Applies to {{target}} ({{source}})",
+      "target": {
+        "calendar": "all calendars",
+        "resource": "all resources"
+      },
+      "source": {
+        "system": "fixed by the system role",
+        "custom": "global permission of the role"
+      },
+      "calendarTitle": "Permissions",
+      "calendarText": "Add permissions of roles for this calendar only. Permissions a role already has for all calendars are ticked and locked. Nothing can be taken away here.",
+      "resourceTitle": "Permissions",
+      "resourceText": "Add permissions of roles for this resource only. Permissions a role already has for all resources are ticked and locked. Nothing can be taken away here."
+    },
+    "scopeSwitch": {
+      "label": "Applies to",
+      "global": "All calendars and resources (global)",
+      "calendar": "Single calendar",
+      "resource": "Single resource",
+      "calendarPick": "Calendar",
+      "resourcePick": "Resource",
+      "noCalendars": "There are no calendars yet.",
+      "noResources": "There are no resources yet."
     }
   }
 }

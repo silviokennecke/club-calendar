@@ -83,6 +83,11 @@ describe("navigation", () => {
         t.href.replace("/clubs/c1/calendars/k1/settings", ""),
       ),
     ).toEqual(["", "/properties", "/features", "/holiday-calendars"]);
+    expect(
+      buildSettingsTabs("c1", "k1", permissionsForRole("admin")).map(
+        (t) => t.href.split("/settings")[1],
+      ),
+    ).toContain("/permissions");
   });
 
   it("feeds link to the club settings in sidebar and tab bar and stay hidden for viewers", () => {

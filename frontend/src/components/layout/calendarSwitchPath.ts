@@ -10,6 +10,7 @@ const KEEP_SECTIONS = new Set([
   "settings/properties",
   "settings/features",
   "settings/holiday-calendars",
+  "settings/permissions",
 ]);
 
 /** Same section of another calendar; calendar-specific sub-pages (an event, a template) fall back to their list. */

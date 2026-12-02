@@ -305,7 +305,11 @@ export interface SettingsTab {
 }
 
 /** Calendar settings sub-pages (design: SettingsTabs.dc.html). */
-export function buildSettingsTabs(clubId: string, calendarId: string): SettingsTab[] {
+export function buildSettingsTabs(
+  clubId: string,
+  calendarId: string,
+  perms?: MyPermissions,
+): SettingsTab[] {
   const base = `${calendarBase(clubId, calendarId)}/settings`;
   const tabs: SettingsTab[] = [
     { labelKey: "shell.settingsTabs.general", href: base },
@@ -313,6 +317,9 @@ export function buildSettingsTabs(clubId: string, calendarId: string): SettingsT
     { labelKey: "shell.settingsTabs.features", href: `${base}/features` },
     { labelKey: "shell.settingsTabs.holidays", href: `${base}/holiday-calendars` },
   ];
+  if (can(perms, "club.permissions.manage")) {
+    tabs.push({ labelKey: "shell.settingsTabs.permissions", href: `${base}/permissions` });
+  }
   return tabs;
 }
 

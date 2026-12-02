@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Banner,
@@ -17,10 +17,11 @@ import {
   UnsavedChangesDialog,
   toast,
 } from "@/components/ui/shared";
+import { EntityPermissionMatrix } from "@/components/permissions/EntityPermissionMatrix";
 import { PermissionMatrix, type MatrixColumn } from "@/components/permissions/PermissionMatrix";
 import { ClubSettingsLayout } from "@/components/settings/ClubSettingsLayout";
 import { clubSettingsRoutes } from "@/components/settings/clubSettingsRoutes";
-import { apiDelete, apiPatch, apiPost, apiPut } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import {
   entriesWithGlobal,
   globalScopes,
@@ -40,6 +41,9 @@ import {
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useParams } from "react-router-dom";
+import type { Calendar, Resource } from "@/lib/types";
+
+type Mode = "global" | "calendar" | "resource";
 
 const LEVELS: ScopeLevel[] = ["club", "calendar", "resource"];
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
@@ -68,8 +72,27 @@ export default function RolesPage() {
   const [renaming, setRenaming] = useState<Role | null>(null);
   const [deleting, setDeleting] = useState<Role | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [mode, setMode] = useState<Mode>("global");
+  const [entityIds, setEntityIds] = useState<Record<string, string>>({});
+  const [entityDirty, setEntityDirty] = useState(false);
   const dirty = Object.keys(drafts).length > 0;
-  const guard = useUnsavedChanges(dirty);
+  const guard = useUnsavedChanges(dirty || entityDirty);
+
+  const calendars = useQuery<Calendar[]>({
+    queryKey: ["calendars", clubId, "all"],
+    queryFn: () => apiGet<Calendar[]>(`/api/clubs/${clubId}/calendars?includeArchived=true`),
+    enabled: allowed && mode === "calendar",
+  });
+  const resources = useQuery<Resource[]>({
+    queryKey: ["resources", clubId],
+    queryFn: () => apiGet<Resource[]>(`/api/clubs/${clubId}/resources`),
+    enabled: allowed && mode === "resource",
+  });
+  const entities = (mode === "calendar" ? calendars.data : resources.data) ?? [];
+  const entityId =
+    mode === "global"
+      ? ""
+      : (entities.find((e) => e.id === entityIds[mode])?.id ?? entities[0]?.id ?? "");
 
   const list = roles.data ?? [];
   const roleName = (r: Role) =>
@@ -237,9 +260,32 @@ export default function RolesPage() {
         {t("permissions.loadError.text")}
       </Banner>
     );
-  } else {
+  } else if (mode === "global") {
     content = (
       <PermissionMatrix graph={graph} groups={groups} columns={columns} onChange={change} />
+    );
+  } else if (entityId) {
+    content = (
+      <EntityPermissionMatrix
+        key={mode}
+        clubId={clubId}
+        level={mode}
+        entityId={entityId}
+        guardNavigation={false}
+        onDirtyChange={setEntityDirty}
+      />
+    );
+  } else if (calendars.isLoading || resources.isLoading) {
+    content = <Skeleton style={{ display: "block", height: 160 }} />;
+  } else {
+    content = (
+      <p className="t-body t-muted" role="status">
+        {t(
+          mode === "calendar"
+            ? "permissions.scopeSwitch.noCalendars"
+            : "permissions.scopeSwitch.noResources",
+        )}
+      </p>
     );
   }
 
@@ -256,8 +302,40 @@ export default function RolesPage() {
         {t("permissions.title")}
       </h2>
       <p className="t-body t-muted t-prose">{t("permissions.intro")}</p>
+      <div className="ap-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+        <Field id="roles-scope" label={t("permissions.scopeSwitch.label")}>
+          <NativeSelect
+            value={mode}
+            onChange={(e) => {
+              const next = e.target.value as Mode;
+              guard.guard(() => {
+                setDrafts({});
+                setMode(next);
+              });
+            }}
+          >
+            <option value="global">{t("permissions.scopeSwitch.global")}</option>
+            <option value="calendar">{t("permissions.scopeSwitch.calendar")}</option>
+            <option value="resource">{t("permissions.scopeSwitch.resource")}</option>
+          </NativeSelect>
+        </Field>
+        {mode !== "global" && entities.length > 0 && (
+          <Field id="roles-entity" label={t(`permissions.scopeSwitch.${mode}Pick`)}>
+            <NativeSelect
+              value={entityId}
+              onChange={(e) => setEntityIds((m) => ({ ...m, [mode]: e.target.value }))}
+            >
+              {entities.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        )}
+      </div>
       {content}
-      {dirty && (
+      {dirty && mode === "global" && (
         <div className="ap-savebar" role="region" aria-label={t("permissions.save.submit")}>
           <span role="status">
             {t("permissions.save.changed", { count: Object.keys(drafts).length })}

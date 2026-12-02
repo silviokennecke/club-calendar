@@ -17,6 +17,7 @@ import {
   AuthCallbackPage,
   CalendarPage,
   CalendarSettingsPage,
+  CalendarPermissionsPage,
   ClubPage,
   ClubsPage,
   EmailVerifyPage,
@@ -167,6 +168,10 @@ function AppRoutes() {
             <Route
               path={`${CAL}/settings/feeds/:feedId`}
               element={<LegacyClubSettingsRedirect />}
+            />
+            <Route
+              path="/clubs/:clubId/calendars/:calendarId/settings/permissions"
+              element={<CalendarPermissionsPage />}
             />
             <Route
               path="/clubs/:clubId/calendars/:calendarId/settings/holiday-calendars"

@@ -743,7 +743,7 @@ describe("ClubPage", () => {
   it("shows all roles of a member as tags, plain members as Mitglied", async () => {
     renderClub("members");
     const mara = (await screen.findByText("Mara Sommer")).closest("tr")!;
-    expect(within(mara).getByText("Editor")).toBeInTheDocument();
+    expect(within(mara).getByText("Bearbeiter")).toBeInTheDocument();
     expect(within(mara).getByText("Kassenwart")).toBeInTheDocument();
     const nora = screen.getByText("Nora Neu").closest("tr")!;
     expect(within(nora).getByText("Mitglied")).toBeInTheDocument();
@@ -755,7 +755,7 @@ describe("ClubPage", () => {
     await user.click(await screen.findByRole("button", { name: "Rollen von Nora Neu bearbeiten" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("checkbox", { name: /Mitglied/ })).toBeDisabled();
-    await user.click(within(dialog).getByRole("checkbox", { name: /Viewer/ }));
+    await user.click(within(dialog).getByRole("checkbox", { name: /Betrachter/ }));
     await user.click(within(dialog).getByRole("checkbox", { name: /Kassenwart/ }));
     await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
     await waitFor(() =>
@@ -774,7 +774,7 @@ describe("ClubPage", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("checkbox", { name: /Admin/ })).toBeChecked();
-    await user.click(within(dialog).getByRole("checkbox", { name: /Editor/ }));
+    await user.click(within(dialog).getByRole("checkbox", { name: /Bearbeiter/ }));
     await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
     await waitFor(() => expect(apiPut).toHaveBeenCalled());
     await waitFor(() =>
@@ -850,7 +850,7 @@ describe("ClubPage", () => {
     clubRole = "editor";
     renderClub("members");
     const table = await screen.findByRole("table", { name: "Mitglieder des Vereins (3)" });
-    expect(within(table).getByText("Editor")).toBeInTheDocument();
+    expect(within(table).getByText("Bearbeiter")).toBeInTheDocument();
     expect(within(table).getByText("Admin")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Rollen von .* bearbeiten/ }),
