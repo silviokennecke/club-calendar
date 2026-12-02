@@ -1961,7 +1961,8 @@
       "locations": "Orte",
       "holidays": "Feiertage",
       "clubLabel": "Einstellungen des Vereins",
-      "resources": "Ressourcen"
+      "resources": "Ressourcen",
+      "roles": "Rollen"
     },
     "unavailable": "Nicht verfügbar",
     "toClubPicker": "Zur Vereinsauswahl",
@@ -3018,6 +3019,242 @@
       "cancel": "Abbrechen",
       "confirm": "Weiter",
       "button": "Termin anlegen"
+    }
+  },
+  "permissions": {
+    "title": "Rollen",
+    "intro": "Rollen legen fest, was Mitglieder im Verein tun dürfen. Ein Mitglied kann mehrere Rollen haben, die Rechte addieren sich. Die vier Systemrollen sind fest, eigene Rollen kannst du frei zusammenstellen.",
+    "loading": "Rollen werden geladen",
+    "loadError": {
+      "title": "Die Rollen konnten nicht geladen werden",
+      "text": "Prüfe deine Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen"
+    },
+    "forbidden": {
+      "title": "Kein Zugriff",
+      "text": "Rollen und Rechte können nur Mitglieder mit dem Recht „Rollen und Rechte verwalten“ ansehen und ändern.",
+      "back": "Zum Verein"
+    },
+    "create": "Rolle anlegen",
+    "levels": {
+      "club": {
+        "title": "Verein",
+        "text": "Rechte für den ganzen Verein."
+      },
+      "calendar": {
+        "title": "Kalender (alle Kalender)",
+        "text": "Gelten für alle Kalender des Vereins. Einzelne Kalender lassen sich später gezielt ergänzen."
+      },
+      "resource": {
+        "title": "Ressource (alle Ressourcen)",
+        "text": "Gelten für alle Ressourcen des Vereins. Einzelne Ressourcen lassen sich später gezielt ergänzen."
+      }
+    },
+    "systemRoles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "member": "Mitglied"
+    },
+    "scopes": {
+      "club": {
+        "settings": {
+          "edit": {
+            "name": "Vereinseinstellungen ändern",
+            "description": "Name, Zeitzone und Beitrittsregeln des Vereins ändern."
+          }
+        },
+        "calendars": {
+          "manage": {
+            "name": "Kalender verwalten",
+            "description": "Kalender anlegen, duplizieren, archivieren und löschen. Schließt Einstellungen, Besonderheiten, Zusatzangebote und Feiertage aller Kalender ein."
+          }
+        },
+        "permissions": {
+          "manage": {
+            "name": "Rollen und Rechte verwalten",
+            "description": "Rollen anlegen und bearbeiten, Rollen an Mitglieder vergeben und Mitglieder entfernen."
+          }
+        },
+        "members": {
+          "read": {
+            "name": "Mitglieder sehen",
+            "description": "Die Mitgliederliste ansehen."
+          },
+          "invite": {
+            "name": "Mitglieder einladen",
+            "description": "Einladungen verschicken, erneut senden und zurückziehen."
+          }
+        },
+        "locations": {
+          "manage": {
+            "name": "Orte verwalten",
+            "description": "Orte anlegen, ändern und löschen."
+          }
+        },
+        "groups": {
+          "manage": {
+            "name": "Gruppen verwalten",
+            "description": "Gruppen anlegen, ändern und löschen."
+          }
+        },
+        "resources": {
+          "manage": {
+            "name": "Ressourcen verwalten",
+            "description": "Ressourcen anlegen, ändern und löschen, einschließlich Doppelbuchung und Puffer."
+          }
+        },
+        "feeds": {
+          "read": {
+            "name": "Feeds ansehen",
+            "description": "Feeds ansehen, ohne die geheime Adresse privater Feeds."
+          },
+          "secret": {
+            "name": "Adresse privater Feeds sehen",
+            "description": "Die geheime Adresse privater Feeds ansehen und kopieren."
+          },
+          "manage": {
+            "name": "Feeds verwalten",
+            "description": "Feeds anlegen, ändern und löschen, die geheime Adresse erneuern und Feed-Mitglieder verwalten."
+          },
+          "private_access": {
+            "name": "Alle privaten Feeds öffnen",
+            "description": "Private Feeds öffnen und in „Mein Abo“ aufnehmen, ohne einzeln zugewiesen zu sein."
+          }
+        },
+        "mcp": {
+          "access": {
+            "name": "KI-Assistenten zulassen",
+            "description": "KI-Assistenten dürfen in diesem Verein im Namen der Person arbeiten."
+          }
+        }
+      },
+      "calendar": {
+        "read": {
+          "name": "Kalender ansehen",
+          "description": "Veröffentlichte Termine, Serien, Vorlagen, Besonderheiten, Zusatzangebote und Feiertage ansehen sowie exportieren."
+        },
+        "drafts": {
+          "read": {
+            "name": "Entwürfe sehen",
+            "description": "Entwürfe von Terminen ansehen."
+          }
+        },
+        "events": {
+          "write": {
+            "name": "Termine bearbeiten",
+            "description": "Termine und Serien als Entwurf anlegen und bearbeiten, Termine importieren."
+          },
+          "publish": {
+            "name": "Termine veröffentlichen",
+            "description": "Termine veröffentlichen und zurückziehen; veröffentlichte Termine bearbeiten und löschen."
+          }
+        },
+        "templates": {
+          "manage": {
+            "name": "Vorlagen verwalten",
+            "description": "Terminvorlagen anlegen, ändern und löschen."
+          }
+        },
+        "properties": {
+          "manage": {
+            "name": "Besonderheiten verwalten",
+            "description": "Besonderheiten anlegen, ändern und löschen."
+          }
+        },
+        "features": {
+          "manage": {
+            "name": "Zusatzangebote verwalten",
+            "description": "Zusatzangebote anlegen, ändern und löschen."
+          }
+        },
+        "holidays": {
+          "manage": {
+            "name": "Feiertage verwalten",
+            "description": "Feiertagskalender hinzufügen, aktualisieren und entfernen."
+          }
+        },
+        "settings": {
+          "edit": {
+            "name": "Kalendereinstellungen ändern",
+            "description": "Name, Zeitzone und weitere Einstellungen eines Kalenders ändern."
+          }
+        }
+      },
+      "resource": {
+        "calendar": {
+          "read": {
+            "name": "Ressourcen-Kalender ansehen",
+            "description": "Ressourcen und ihre Belegung ansehen. Ohne „Belegung im Detail“ nur als „Belegt“."
+          },
+          "details": {
+            "name": "Belegung im Detail sehen",
+            "description": "Namen von Terminen und Entwürfe im Ressourcen-Kalender sehen."
+          }
+        },
+        "booking": {
+          "override": {
+            "name": "Doppelbuchung bestätigen",
+            "description": "Eine Ressource trotz Überschneidung doppelt buchen, auch wenn das für die Ressource nicht erlaubt ist."
+          }
+        }
+      }
+    },
+    "matrix": {
+      "caption": "Rechte-Matrix: Zeilen sind Rechte, Spalten sind Rollen",
+      "scope": "Recht",
+      "system": "Systemrolle, fest",
+      "memberCount_one": "{{count}} Mitglied",
+      "memberCount_other": "{{count}} Mitglieder",
+      "changed": "Geändert",
+      "cellLabel": "{{scope}}, Rolle {{role}}",
+      "groupLabel": "Alle Rechte der Gruppe „{{group}}“, Rolle {{role}}",
+      "requiredFor": "Benötigt für: {{scopes}}",
+      "fixedBySystem": "Von der Systemrolle festgelegt",
+      "renameRole": "Rolle {{name}} umbenennen",
+      "deleteRole": "Rolle {{name}} löschen"
+    },
+    "save": {
+      "changed_one": "{{count}} Rolle geändert",
+      "changed_other": "{{count}} Rollen geändert",
+      "submit": "Änderungen speichern",
+      "discard": "Verwerfen",
+      "done": "Rechte gespeichert.",
+      "failed": "Die Rechte konnten nicht gespeichert werden.",
+      "failedSome": "Nicht alle Rollen konnten gespeichert werden. Die übrigen Änderungen bleiben markiert."
+    },
+    "problem": {
+      "nameRequired": "Gib einen Namen ein.",
+      "duplicate": "Eine Rolle mit diesem Namen gibt es schon.",
+      "immutable": "Systemrollen lassen sich nicht ändern.",
+      "saveFailed": "Die Rolle konnte nicht gespeichert werden.",
+      "errorSummary": "Bitte prüfe deine Eingabe"
+    },
+    "createDialog": {
+      "title": "Rolle anlegen",
+      "text": "Lege eine neue Rolle an und wähle danach ihre Rechte in der Matrix.",
+      "name": "Name",
+      "template": "Rechte übernehmen von",
+      "templateNone": "Keine, leer beginnen",
+      "submit": "Rolle anlegen",
+      "done": "Rolle {{name}} angelegt."
+    },
+    "renameDialog": {
+      "title": "Rolle umbenennen",
+      "text": "Neuer Name für die Rolle {{name}}.",
+      "name": "Name",
+      "submit": "Speichern",
+      "done": "Rolle umbenannt."
+    },
+    "deleteDialog": {
+      "title": "Rolle {{name}} löschen?",
+      "text": "Die Rolle und ihre Rechte werden entfernt. Mitglieder behalten ihre übrigen Rollen.",
+      "members_zero": "Niemand hat diese Rolle.",
+      "members_one": "{{count}} Mitglied hat diese Rolle.",
+      "members_other": "{{count}} Mitglieder haben diese Rolle.",
+      "confirm": "Rolle löschen",
+      "done": "Rolle {{name}} gelöscht.",
+      "failed": "Die Rolle konnte nicht gelöscht werden."
     }
   }
 }

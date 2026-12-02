@@ -4427,6 +4427,109 @@
   }
 }
 
+/* Permission matrix (role management): sticky header row and first column inside one scroll area. */
+@layer components {
+  .ap-matrix-scroll {
+    overflow: auto;
+    max-height: min(75vh, 52rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--surface-raised);
+  }
+  .ap-matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+  }
+  .ap-matrix th,
+  .ap-matrix td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-raised);
+    vertical-align: middle;
+  }
+  .ap-matrix thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-width: 7.5rem;
+    text-align: center;
+    font: 600 0.8125rem/1.125rem var(--font-sans);
+    background: var(--surface-sunken);
+  }
+  .ap-matrix th[scope="row"],
+  .ap-matrix thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 11rem;
+    max-width: 18rem;
+    text-align: left;
+  }
+  .ap-matrix thead th:first-child {
+    z-index: 3;
+  }
+  .ap-matrix td {
+    text-align: center;
+  }
+  .ap-matrix th[scope="row"] {
+    font-weight: 400;
+    border-right: 1px solid var(--border);
+  }
+  .ap-matrix th[scope="row"] b {
+    display: block;
+    font-weight: 600;
+  }
+  .ap-matrix tr.ap-matrix-group > * {
+    background: var(--surface-sunken);
+  }
+  .ap-matrix tr.ap-matrix-group th b {
+    font-size: 0.9375rem;
+  }
+  .ap-matrix-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .ap-matrix-col > .ap-row {
+    gap: 0;
+  }
+  .ap-matrix th[data-changed="true"],
+  .ap-matrix td[data-changed="true"] {
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+  .ap-matrix td[data-fixed="true"] {
+    color: var(--ink-muted);
+  }
+  .ap-savebar {
+    position: sticky;
+    bottom: var(--space-3);
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-md, 0 4px 16px rgb(0 0 0 / 0.12));
+  }
+  @media (max-width: 720px) {
+    .ap-matrix th[scope="row"],
+    .ap-matrix thead th:first-child {
+      min-width: 9rem;
+      max-width: 11rem;
+    }
+    .ap-matrix th,
+    .ap-matrix td {
+      padding: var(--space-2);
+    }
+  }
+}
+
 /* Phones: toasts sit above the fixed tab bar (64px) and the safe area; sonner sets these inline */
 @media (max-width: 720px) {
   [data-sonner-toaster] {

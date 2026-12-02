@@ -94,6 +94,7 @@ export const FeaturesPage = lazyPage(() => import("./settings/FeaturesPage"));
 export const LocationsPage = lazyPage(() => import("./settings/LocationsPage"));
 export const ResourceCalendarPage = lazyPage(() => import("./ResourceCalendarPage"));
 export const ResourcesPage = lazyPage(() => import("./settings/ResourcesPage"));
+export const RolesPage = lazyPage(() => import("./settings/RolesPage"));
 export const TargetGroupsPage = lazyPage(() => import("./settings/TargetGroupsPage"));
 export const HolidayCalendarsPage = lazyPage(() => import("./settings/HolidayCalendarsPage"));
 export const LegalPage = lazyPage(() => import("./LegalPage"));

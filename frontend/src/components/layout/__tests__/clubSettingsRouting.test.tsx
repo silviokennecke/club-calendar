@@ -63,11 +63,12 @@ describe("old calendar-level addresses of club data redirect to the club setting
 });
 
 describe("navigation", () => {
-  it("club settings tabs hold locations, target groups and resources", () => {
+  it("club settings tabs hold locations, target groups, resources and roles", () => {
     expect(buildClubSettingsTabs("c1", permissionsForRole("admin")).map((t) => t.href)).toEqual([
       "/clubs/c1/settings/locations",
       "/clubs/c1/settings/target-groups",
       "/clubs/c1/settings/resources",
+      "/clubs/c1/settings/roles",
     ]);
     expect(buildClubSettingsTabs("c1", permissionsForRole("editor")).map((t) => t.href)).toEqual([
       "/clubs/c1/settings/locations",

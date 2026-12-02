@@ -1961,7 +1961,8 @@
       "locations": "Locations",
       "holidays": "Holidays",
       "clubLabel": "Club settings",
-      "resources": "Resources"
+      "resources": "Resources",
+      "roles": "Roles"
     },
     "unavailable": "Not available",
     "toClubPicker": "Go to club selection",
@@ -3018,6 +3019,242 @@
       "cancel": "Cancel",
       "confirm": "Continue",
       "button": "Create event"
+    }
+  },
+  "permissions": {
+    "title": "Roles",
+    "intro": "Roles decide what members may do in the club. A member can have several roles and their rights add up. The four system roles are fixed, you can put together your own roles freely.",
+    "loading": "Loading roles",
+    "loadError": {
+      "title": "The roles could not be loaded",
+      "text": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "forbidden": {
+      "title": "No access",
+      "text": "Only members with the permission “Manage roles and permissions” can view and change roles and permissions.",
+      "back": "To the club"
+    },
+    "create": "Create role",
+    "levels": {
+      "club": {
+        "title": "Club",
+        "text": "Permissions for the whole club."
+      },
+      "calendar": {
+        "title": "Calendar (all calendars)",
+        "text": "Apply to every calendar of the club. Single calendars can be extended later."
+      },
+      "resource": {
+        "title": "Resource (all resources)",
+        "text": "Apply to every resource of the club. Single resources can be extended later."
+      }
+    },
+    "systemRoles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "member": "Member"
+    },
+    "scopes": {
+      "club": {
+        "settings": {
+          "edit": {
+            "name": "Edit club settings",
+            "description": "Change the club's name, time zone and sign-up rules."
+          }
+        },
+        "calendars": {
+          "manage": {
+            "name": "Manage calendars",
+            "description": "Create, duplicate, archive and delete calendars. Includes the settings, badges, extras and holidays of every calendar."
+          }
+        },
+        "permissions": {
+          "manage": {
+            "name": "Manage roles and permissions",
+            "description": "Create and edit roles, give roles to members and remove members."
+          }
+        },
+        "members": {
+          "read": {
+            "name": "See members",
+            "description": "View the list of members."
+          },
+          "invite": {
+            "name": "Invite members",
+            "description": "Send, resend and withdraw invitations."
+          }
+        },
+        "locations": {
+          "manage": {
+            "name": "Manage locations",
+            "description": "Create, change and delete locations."
+          }
+        },
+        "groups": {
+          "manage": {
+            "name": "Manage audiences",
+            "description": "Create, change and delete audiences."
+          }
+        },
+        "resources": {
+          "manage": {
+            "name": "Manage resources",
+            "description": "Create, change and delete resources, including double booking and buffer."
+          }
+        },
+        "feeds": {
+          "read": {
+            "name": "View feeds",
+            "description": "View feeds, without the secret address of private feeds."
+          },
+          "secret": {
+            "name": "See the address of private feeds",
+            "description": "See and copy the secret address of private feeds."
+          },
+          "manage": {
+            "name": "Manage feeds",
+            "description": "Create, change and delete feeds, renew the secret address and manage feed members."
+          },
+          "private_access": {
+            "name": "Open all private feeds",
+            "description": "Open private feeds and add them to “My subscription” without being assigned one by one."
+          }
+        },
+        "mcp": {
+          "access": {
+            "name": "Allow AI assistants",
+            "description": "AI assistants may work in this club on behalf of the person."
+          }
+        }
+      },
+      "calendar": {
+        "read": {
+          "name": "View calendars",
+          "description": "View and export published events, series, templates, badges, extras and holidays."
+        },
+        "drafts": {
+          "read": {
+            "name": "See drafts",
+            "description": "See draft events."
+          }
+        },
+        "events": {
+          "write": {
+            "name": "Edit events",
+            "description": "Create and edit events and series as drafts, import events."
+          },
+          "publish": {
+            "name": "Publish events",
+            "description": "Publish and withdraw events; edit and delete published events."
+          }
+        },
+        "templates": {
+          "manage": {
+            "name": "Manage templates",
+            "description": "Create, change and delete event templates."
+          }
+        },
+        "properties": {
+          "manage": {
+            "name": "Manage badges",
+            "description": "Create, change and delete badges."
+          }
+        },
+        "features": {
+          "manage": {
+            "name": "Manage extras",
+            "description": "Create, change and delete extras."
+          }
+        },
+        "holidays": {
+          "manage": {
+            "name": "Manage holidays",
+            "description": "Add, refresh and remove holiday calendars."
+          }
+        },
+        "settings": {
+          "edit": {
+            "name": "Edit calendar settings",
+            "description": "Change the name, time zone and other settings of a calendar."
+          }
+        }
+      },
+      "resource": {
+        "calendar": {
+          "read": {
+            "name": "View resource calendars",
+            "description": "See resources and their bookings. Without “See booking details” only as “Busy”."
+          },
+          "details": {
+            "name": "See booking details",
+            "description": "See event names and drafts in the resource calendar."
+          }
+        },
+        "booking": {
+          "override": {
+            "name": "Confirm double booking",
+            "description": "Book a resource twice despite an overlap, even if the resource does not allow it."
+          }
+        }
+      }
+    },
+    "matrix": {
+      "caption": "Permission matrix: rows are permissions, columns are roles",
+      "scope": "Permission",
+      "system": "System role, fixed",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "changed": "Changed",
+      "cellLabel": "{{scope}}, role {{role}}",
+      "groupLabel": "All permissions of the group “{{group}}”, role {{role}}",
+      "requiredFor": "Required for: {{scopes}}",
+      "fixedBySystem": "Set by the system role",
+      "renameRole": "Rename role {{name}}",
+      "deleteRole": "Delete role {{name}}"
+    },
+    "save": {
+      "changed_one": "{{count}} role changed",
+      "changed_other": "{{count}} roles changed",
+      "submit": "Save changes",
+      "discard": "Discard",
+      "done": "Permissions saved.",
+      "failed": "The permissions could not be saved.",
+      "failedSome": "Not all roles could be saved. The remaining changes stay marked."
+    },
+    "problem": {
+      "nameRequired": "Enter a name.",
+      "duplicate": "A role with this name already exists.",
+      "immutable": "System roles cannot be changed.",
+      "saveFailed": "The role could not be saved.",
+      "errorSummary": "Please check your input"
+    },
+    "createDialog": {
+      "title": "Create role",
+      "text": "Create a new role, then choose its permissions in the matrix.",
+      "name": "Name",
+      "template": "Copy permissions from",
+      "templateNone": "None, start empty",
+      "submit": "Create role",
+      "done": "Role {{name}} created."
+    },
+    "renameDialog": {
+      "title": "Rename role",
+      "text": "New name for the role {{name}}.",
+      "name": "Name",
+      "submit": "Save",
+      "done": "Role renamed."
+    },
+    "deleteDialog": {
+      "title": "Delete role {{name}}?",
+      "text": "The role and its permissions are removed. Members keep their other roles.",
+      "members_zero": "Nobody has this role.",
+      "members_one": "{{count}} member has this role.",
+      "members_other": "{{count}} members have this role.",
+      "confirm": "Delete role",
+      "done": "Role {{name}} deleted.",
+      "failed": "The role could not be deleted."
     }
   }
 }

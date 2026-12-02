@@ -56,6 +56,7 @@ import {
   SetupPage,
   ResourceCalendarPage,
   ResourcesPage,
+  RolesPage,
   TargetGroupsPage,
   TemplateEditPage,
   TemplatesPage,
@@ -147,6 +148,7 @@ function AppRoutes() {
             <Route path="/clubs/:clubId/settings/locations" element={<LocationsPage />} />
             <Route path="/clubs/:clubId/settings/target-groups" element={<TargetGroupsPage />} />
             <Route path="/clubs/:clubId/settings/resources" element={<ResourcesPage />} />
+            <Route path="/clubs/:clubId/settings/roles" element={<RolesPage />} />
             <Route
               path="/clubs/:clubId/resources/:resourceId/calendar"
               element={<ResourceCalendarPage />}

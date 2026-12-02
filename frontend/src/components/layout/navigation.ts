@@ -76,9 +76,10 @@ export function shellCalendarId(data: {
 /** Club settings landing page: the first tab the user may use (feeds and resources have their own entries). */
 function clubSettingsHref(clubId: string, perms: MyPermissions | undefined): string {
   const routes = clubSettingsRoutes(clubId);
-  if (can(perms, "club.locations.manage") || !can(perms, "club.groups.manage"))
-    return routes.locations;
-  return routes.targetGroups;
+  if (can(perms, "club.locations.manage")) return routes.locations;
+  if (can(perms, "club.groups.manage")) return routes.targetGroups;
+  if (can(perms, "club.permissions.manage")) return routes.roles;
+  return routes.locations;
 }
 
 export function buildNavGroups(
@@ -171,7 +172,11 @@ export function buildNavGroups(
       titleKey: "shell.groups.club",
       items: [
         myClub,
-        ...(canAnyOf(perms, ["club.locations.manage", "club.groups.manage"])
+        ...(canAnyOf(perms, [
+          "club.locations.manage",
+          "club.groups.manage",
+          "club.permissions.manage",
+        ])
           ? [
               {
                 key: "clubSettings",
@@ -332,6 +337,11 @@ export function buildClubSettingsTabs(
       labelKey: "shell.settingsTabs.resources",
       href: routes.resources,
       show: can(perms, "club.resources.manage"),
+    },
+    {
+      labelKey: "shell.settingsTabs.roles",
+      href: routes.roles,
+      show: can(perms, "club.permissions.manage"),
     },
   ];
   return tabs.filter((tab) => tab.show).map(({ labelKey, href }) => ({ labelKey, href }));
