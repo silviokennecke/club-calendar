@@ -29,6 +29,12 @@ interface EntityPermissionMatrixProps {
   onDirtyChange?: (dirty: boolean) => void;
 }
 
+const FIXED = { checked: true, locked: true } as const;
+/** Cell state for select-all: globally granted cells count as selected but cannot be toggled. */
+function stateOf(cell: unknown): { checked: boolean; locked: boolean } {
+  return cell === "global" ? FIXED : (cell as { checked: boolean; locked: boolean });
+}
+
 type Drafts = Record<string, Record<string, Set<Scope>>>;
 
 /**
@@ -200,13 +206,9 @@ export function EntityPermissionMatrix({
               <th scope="col">{t("permissions.entity.role")}</th>
               {scopes.map((scope) => {
                 const open = rows.filter((r) => r.editable.includes(scope));
-                const cellOf = (r: (typeof rows)[number]) =>
-                  r.cells.get(scope) as {
-                    checked: boolean;
-                    locked: boolean;
-                  };
-                const all = open.length > 0 && open.every((r) => cellOf(r).checked);
-                const some = open.some((r) => cellOf(r).checked);
+                const states = rows.map((r) => stateOf(r.cells.get(scope)));
+                const all = states.length > 0 && states.every((c) => c.checked);
+                const some = states.some((c) => c.checked);
                 return (
                   <th key={scope} scope="col" title={t(`permissions.scopes.${scope}.description`)}>
                     <div className="ap-matrix-col">
@@ -214,7 +216,7 @@ export function EntityPermissionMatrix({
                       <PermissionCheck
                         checked={all}
                         indeterminate={some && !all}
-                        disabled={open.length === 0 || open.every((r) => cellOf(r).locked)}
+                        disabled={open.every((r) => stateOf(r.cells.get(scope)).locked)}
                         label={t("permissions.entity.scopeLabel", { scope: scopeName(scope) })}
                         onChange={() =>
                           apply(
@@ -231,10 +233,10 @@ export function EntityPermissionMatrix({
           <tbody>
             {rows.map((row) => {
               const { role } = row;
-              const open = row.editable.map(
-                (s) => row.cells.get(s) as { checked: boolean; locked: boolean },
-              );
-              const all = open.length > 0 && open.every((c) => c.checked);
+              const open = row.editable.map((s) => stateOf(row.cells.get(s)));
+              const states = scopes.map((s) => stateOf(row.cells.get(s)));
+              const all = states.length > 0 && states.every((c) => c.checked);
+              const some = states.some((c) => c.checked);
               const changed = role.id in (drafts[entityId] ?? {});
               return (
                 <tr key={role.id}>
@@ -246,8 +248,8 @@ export function EntityPermissionMatrix({
                     {changed && <Tag tone="brand">{t("permissions.matrix.changed")}</Tag>}
                     <PermissionCheck
                       checked={all}
-                      indeterminate={open.some((c) => c.checked) && !all}
-                      disabled={open.length === 0 || open.every((c) => c.locked)}
+                      indeterminate={some && !all}
+                      disabled={open.every((c) => c.locked)}
                       label={t("permissions.entity.roleLabel", { role: roleName(role) })}
                       onChange={() =>
                         apply([[role, graph.setGroup(row.explicit, row.editable, !all)]])

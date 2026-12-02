@@ -26,6 +26,7 @@ export function PermissionCheck({
       <input
         type="checkbox"
         aria-label={label}
+        aria-checked={indeterminate ? "mixed" : checked}
         aria-describedby={hint ? hintId : undefined}
         checked={checked}
         disabled={disabled}

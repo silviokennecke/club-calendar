@@ -189,4 +189,30 @@ describe("EntityPermissionMatrix", () => {
     expect(await box("Belegung im Detail sehen", "Mitglied")).toBeEnabled();
     expect(screen.queryByRole("checkbox", { name: "Kalender ansehen, Rolle Mitglied" })).toBeNull();
   });
+
+  it("shows checked, unchecked and mixed select-all states and selects all from mixed", async () => {
+    setup();
+    const user = userEvent.setup();
+    const roleBox = () =>
+      screen.findByRole("checkbox", { name: "Alle ergänzbaren Rechte, Rolle Mitglied" });
+    // Mitglied has only "Kalender ansehen" on this entity: some, not all
+    const mixed = (await roleBox()) as HTMLInputElement;
+    expect(mixed.indeterminate).toBe(true);
+    expect(mixed).toHaveAttribute("aria-checked", "mixed");
+    await user.click(mixed);
+    const all = (await roleBox()) as HTMLInputElement;
+    expect(all.indeterminate).toBe(false);
+    expect(all).toBeChecked();
+    // column header: Verwalter still open -> mixed; selecting all checks it
+    const col = (await screen.findByRole("checkbox", {
+      name: "Entwürfe sehen für alle Rollen",
+    })) as HTMLInputElement;
+    expect(col.indeterminate).toBe(true);
+    await user.click(col);
+    expect(
+      (await screen.findByRole("checkbox", {
+        name: "Entwürfe sehen für alle Rollen",
+      })) as HTMLInputElement,
+    ).toBeChecked();
+  });
 });
