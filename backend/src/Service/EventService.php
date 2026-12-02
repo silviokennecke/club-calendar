@@ -260,7 +260,7 @@ readonly class EventService
         $series = $event->getSeries();
 
         return $this->serializeEvent($event) + [
-            'series' => $series ? $this->serializeSeries($series, $this->countSeriesEvents($series)) : null,
+            'series' => $series ? $this->serializeSeries($series, $this->countSeriesEvents($series, $includeDrafts)) : null,
         ];
     }
 
@@ -499,14 +499,19 @@ readonly class EventService
         );
     }
 
-    public function countSeriesEvents(EventSeries $series): int
+    /** Without `$includeDrafts` (no `calendar.drafts.read`) only published events are counted, so drafts stay invisible. */
+    public function countSeriesEvents(EventSeries $series, bool $includeDrafts = true): int
     {
-        return (int) $this->em->createQueryBuilder()
+        $qb = $this->em->createQueryBuilder()
             ->select('COUNT(e.id)')
             ->from(Event::class, 'e')
             ->where('e.series = :series')
-            ->setParameter('series', $series->getId())
-            ->getQuery()
+            ->setParameter('series', $series->getId());
+        if (!$includeDrafts) {
+            $qb->andWhere('e.isDraft = false');
+        }
+
+        return (int) $qb->getQuery()
             ->getSingleScalarResult();
     }
 

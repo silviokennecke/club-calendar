@@ -142,11 +142,11 @@ readonly class EventSeriesService
     }
 
     /** `GET …/event-series/{id}`: rule, template and `eventCount`; a series of another calendar is 404. */
-    public function get(Calendar $calendar, string $id): array
+    public function get(Calendar $calendar, string $id, bool $includeDrafts = true): array
     {
         $series = $this->findSeries($calendar, $id);
 
-        return $this->events->serializeSeries($series, $this->events->countSeriesEvents($series));
+        return $this->events->serializeSeries($series, $this->events->countSeriesEvents($series, $includeDrafts));
     }
 
     /** 409: the series has no events left that could serve as the prototype of new events. */

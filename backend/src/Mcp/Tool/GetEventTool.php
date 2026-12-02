@@ -33,7 +33,7 @@ final class GetEventTool
     ): array {
         $this->context->requireScope(McpScope::Read);
         $calendar = $this->context->calendar($calendarId);
-        $event = $this->context->run(fn () => $this->events->getEvent($eventId, $calendar));
+        $event = $this->context->run(fn () => $this->events->getEvent($eventId, $calendar, $this->context->hasCalendarScope($calendar, Scope::CalendarDraftsRead)));
         if (true === ($event['isDraft'] ?? false) && !$this->context->hasCalendarScope($calendar, Scope::CalendarDraftsRead)) {
             throw new ToolCallException('Event not found');
         }

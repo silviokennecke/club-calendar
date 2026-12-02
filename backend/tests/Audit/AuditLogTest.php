@@ -177,6 +177,7 @@ class AuditLogTest extends KernelTestCase
     public function testWarmerLogsNoticeOnlyWhenOff(): void
     {
         $logger = new class extends \Psr\Log\AbstractLogger {
+            /** @var list<array{mixed, string}> */
             public array $records = [];
 
             public function log($level, string|\Stringable $message, array $context = []): void
@@ -185,7 +186,7 @@ class AuditLogTest extends KernelTestCase
             }
         };
         (new \App\Audit\AuditConfigCacheWarmer(new AuditConfig('180'), $logger))->warmUp('/tmp');
-        self::assertSame([], $logger->records);
+        self::assertCount(0, $logger->records);
         (new \App\Audit\AuditConfigCacheWarmer(new AuditConfig('0'), $logger))->warmUp('/tmp');
         self::assertSame('notice', $logger->records[0][0]);
         self::assertFalse((new \App\Audit\AuditConfigCacheWarmer(new AuditConfig('0'), $logger))->isOptional());

@@ -28,7 +28,7 @@ class EventSeriesController extends AbstractApiController
     #[IsGranted(CalendarMemberVoter::CALENDAR_MEMBER, subject: 'calendar')]
     public function get(#[MapEntity(id: 'calendarId')] Calendar $calendar, string $seriesId): JsonResponse
     {
-        return new JsonResponse($this->seriesService->get($calendar, $seriesId));
+        return new JsonResponse($this->seriesService->get($calendar, $seriesId, $this->hasScope(Scope::CalendarDraftsRead, $calendar)));
     }
 
     /**

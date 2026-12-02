@@ -286,4 +286,22 @@ class EventScopeTest extends WebTestCase
         $this->assertSame(200, $this->req($editor, 'PATCH', $this->base()."/$published", ['isDraft' => true])['status']);
         $this->assertSame(200, $this->req($editor, 'DELETE', $this->base()."/$published")['status']);
     }
+
+    public function testSeriesEventCountDoesNotRevealDrafts(): void
+    {
+        [$seriesId, $firstId] = $this->series(false);
+        $this->assertSame(200, $this->req($this->admin, 'PATCH', $this->base().'/'.$firstId, ['isDraft' => true])['status']);
+        $reader = $this->userWith([[Scope::CalendarRead, null]]);
+        $writer = $this->writer();
+        $seriesUri = '/api/calendars/'.$this->cal->getId().'/event-series/'.$seriesId;
+
+        $all = $this->req($writer, 'GET', $seriesUri)['body']['eventCount'];
+        $published = $this->req($reader, 'GET', $seriesUri)['body']['eventCount'];
+        $this->assertSame($all - 1, $published);
+
+        $second = $this->req($this->admin, 'GET', $this->base())['body'][1]['id'];
+        $detail = $this->req($reader, 'GET', $this->base().'/'.$second);
+        $this->assertSame(200, $detail['status']);
+        $this->assertSame($published, $detail['body']['series']['eventCount']);
+    }
 }
