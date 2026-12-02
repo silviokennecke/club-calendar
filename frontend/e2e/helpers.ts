@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 export const API = process.env.E2E_API_URL ?? "http://localhost:3001";
 export const PASSWORD = "Sicheres-Passwort-1";
 
+// Mirrors --tap-min in src/index.css.
+export const MIN_TAP_TARGET = 35;
+
 const BACKEND_DIR = fileURLToPath(new URL("../../backend/", import.meta.url));
 
 /**

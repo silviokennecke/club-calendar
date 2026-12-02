@@ -1,6 +1,14 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { API, authHeaders, createVerifiedUser, login, seedClub, resourceUrl } from "./helpers";
+import {
+  API,
+  MIN_TAP_TARGET,
+  authHeaders,
+  createVerifiedUser,
+  login,
+  seedClub,
+  resourceUrl,
+} from "./helpers";
 
 // ——— Events (phase 4): list, create, edit, publish, delete, template, export, mobile ———
 
@@ -505,8 +513,8 @@ test.describe("Termine", () => {
       .getByRole("checkbox", { name: "Jugendtraining am 05.10.2026 auswählen" })
       .locator("..")
       .boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+    expect(box!.width).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
 
     const fab = page.locator(".ap-fab");
     await expect(fab).toBeVisible();
@@ -522,7 +530,7 @@ test.describe("Termine", () => {
     await page.getByLabel("Startdatum (Pflicht)").fill("2026-10-09");
     const save = page.getByRole("button", { name: "Termin speichern" });
     const saveBox = await save.boundingBox();
-    expect(saveBox!.height).toBeGreaterThanOrEqual(44);
+    expect(saveBox!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
     await save.click();
     await expect(rowLink(page, "Mobil angelegt")).toBeVisible();
   });

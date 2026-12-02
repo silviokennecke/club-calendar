@@ -5,6 +5,7 @@ import {
   continueWithEmail,
   createVerifiedUser,
   login,
+  MIN_TAP_TARGET,
   seedClub,
 } from "./helpers";
 
@@ -198,11 +199,11 @@ test.describe("Kalender (Redesign)", () => {
     await page.goForward();
     await expect(title).toHaveText("Oktober 2026");
 
-    // Tap targets of the navigation are at least 44px.
+    // Tap targets of the navigation are at least the app tap size.
     for (const name of ["Vorheriger Monat", "Heute", "Nächster Monat"]) {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
-      expect(box!.height).toBeGreaterThanOrEqual(44);
-      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+      expect(box!.width).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
     }
 
     // Keyboard: arrows move the roving focus, Enter opens the day, Escape closes it.
@@ -339,7 +340,7 @@ test.describe("Kalender (Redesign)", () => {
 
     const day8 = grid.getByRole("button", { name: "8. Oktober, 2 Termine" });
     const box = await day8.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
     await day8.click();
     await expect(
       page.getByRole("heading", { level: 2, name: "Donnerstag, 8. Oktober" }),
@@ -529,8 +530,8 @@ test.describe("Termin-Dialoge", () => {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
     const close = (await sheet.getByRole("button", { name: "Schließen" }).boundingBox())!;
-    expect(close.height).toBeGreaterThanOrEqual(44);
-    expect(close.width).toBeGreaterThanOrEqual(44);
+    expect(close.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+    expect(close.width).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
 
     const form = sheet;
     // Long form: the dialog scrolls, head reachable, footer sticks to the bottom.
@@ -539,7 +540,7 @@ test.describe("Termin-Dialoge", () => {
     const save = page.getByRole("button", { name: "Termin speichern" });
     await expect(save).toBeInViewport();
     const saveBox = (await save.boundingBox())!;
-    expect(saveBox.height).toBeGreaterThanOrEqual(44);
+    expect(saveBox.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
 
     // Text and surface contrast of the dialog in light and dark mode (WCAG AA 4.5:1).
     const contrast = () =>

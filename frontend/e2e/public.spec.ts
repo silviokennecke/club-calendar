@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { API, createVerifiedUser, seedClub, resourceUrl } from "./helpers";
+import { API, MIN_TAP_TARGET, createVerifiedUser, seedClub, resourceUrl } from "./helpers";
 
 // ——— Öffentlicher Zugriff (phase 8): Feed ohne Anmeldung, privater Feed mit Geheimnis, Termin-Detail ———
 
@@ -594,12 +594,12 @@ test.describe("Öffentlicher Kalender", () => {
       await expect(page.getByRole("button", { name: "Training Luftgewehr" })).toBeVisible();
       for (const name of ["Kalender abonnieren", "Weitere Wege, den Kalender zu abonnieren"]) {
         const box = await page.getByRole("button", { name }).boundingBox();
-        expect(box!.height).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
       }
       for (const name of ["Vorheriger Monat", "Nächster Monat", "Heute"]) {
         const box = await page.getByRole("button", { name, exact: true }).boundingBox();
-        expect(box!.height).toBeGreaterThanOrEqual(44);
-        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+        expect(box!.width).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
       }
       // Liste und Detail ohne Überlauf
       await page.getByRole("button", { name: "Liste" }).click();
@@ -624,8 +624,8 @@ test.describe("Öffentlicher Kalender", () => {
         ...(await sheet.getByRole("button", { name: "Schließen" }).all()),
       ]) {
         const box = (await target.boundingBox())!;
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+        expect(box.width).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
       }
       await sheet.getByRole("button", { name: "Schließen" }).first().click();
       await expect(sheet).toHaveCount(0);
