@@ -19,7 +19,11 @@ What someone may do in the club is decided by **permissions**, for example **Pub
 3. Enter a **Name**. With **Copy permissions from** you start with the permissions of an existing role, otherwise you start empty.
 4. Click **Create role**.
 
+![Create role dialog with name and template](shot:roles-create-dialog)
+
 The new role appears as a column in the matrix.
+
+![Rights matrix with the roles as columns and the permissions as rows](shot:roles-matrix)
 
 ## Use the matrix
 
@@ -39,6 +43,8 @@ A member can have several roles. Their permissions are everything the roles allo
 1. Open **Manage club** and the **Members** tab.
 2. Click **Roles** in the person's row.
 3. Choose all roles of the person and click **Save roles**.
+
+![A member's roles dialog with the list of all roles](shot:member-roles-dialog)
 
 :::note
 Only admins can give the **Admin** role. Every person in the club has the **Member** role, it cannot be removed.

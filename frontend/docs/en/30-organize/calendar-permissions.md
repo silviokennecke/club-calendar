@@ -23,6 +23,8 @@ The tab shows a matrix: the roles are in the rows, the calendar permissions in t
 1. For a role, tick what it should be allowed to do in this calendar in addition.
 2. Save the changes.
 
+![Permissions tab of the calendar settings with a matrix of roles and permissions](shot:calendar-permissions)
+
 - What a role may do in all calendars anyway is ticked and locked.
 - Dependent permissions are ticked automatically. **Publish events**, for example, requires **Edit events**.
 - You can only add here. You cannot take anything away.

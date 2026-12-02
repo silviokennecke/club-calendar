@@ -19,7 +19,11 @@ Was jemand im Verein tun darf, legen **Berechtigungen** fest, zum Beispiel **Ter
 3. Gib einen **Namen** ein. Mit **Rechte übernehmen von** startest du mit den Berechtigungen einer vorhandenen Rolle, sonst beginnst du leer.
 4. Klicke auf **Rolle anlegen**.
 
+![Dialog „Rolle anlegen“ mit Name und Vorlage](shot:roles-create-dialog)
+
 Die neue Rolle erscheint als Spalte in der Matrix.
+
+![Rechte-Matrix mit den Rollen als Spalten und den Berechtigungen als Zeilen](shot:roles-matrix)
 
 ## Die Matrix bedienen
 
@@ -39,6 +43,8 @@ Ein Mitglied kann mehrere Rollen haben. Seine Berechtigungen sind alles zusammen
 1. Öffne **Verein verwalten** und den Reiter **Mitglieder**.
 2. Klicke in der Zeile der Person auf **Rollen**.
 3. Wähle alle Rollen der Person und klicke auf **Rollen speichern**.
+
+![Dialog „Rollen“ eines Mitglieds mit der Liste aller Rollen](shot:member-roles-dialog)
 
 :::note
 Die Rolle **Admin** können nur Admins vergeben. Die Rolle **Mitglied** hat jede Person im Verein, sie lässt sich nicht entfernen.

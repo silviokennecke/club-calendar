@@ -23,6 +23,8 @@ Der Tab zeigt eine Matrix: Die Rollen stehen in den Zeilen, die Berechtigungen f
 1. Hake bei der Rolle an, was sie in diesem Kalender zusätzlich dürfen soll.
 2. Speichere die Änderungen.
 
+![Tab „Berechtigungen“ der Kalender-Einstellungen mit einer Matrix aus Rollen und Berechtigungen](shot:calendar-permissions)
+
 - Was eine Rolle ohnehin für alle Kalender darf, ist abgehakt und gesperrt.
 - Abhängige Berechtigungen werden automatisch mit angehakt. **Termine veröffentlichen** setzt zum Beispiel **Termine bearbeiten** voraus.
 - Hier lässt sich nur ergänzen. Entziehen kannst du nichts.

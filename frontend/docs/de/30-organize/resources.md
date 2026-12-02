@@ -57,11 +57,15 @@ Beim Anlegen oder Ändern eines Termins zeigt das Formular unter dem Ort, ob die
 
 Wer die Berechtigung **Doppelbuchung bestätigen** hat (standardmäßig nur Admins) und Termine veröffentlichen darf, bekommt bei einer untersagten Doppelbuchung eine Bestätigungsabfrage mit den betroffenen Terminen. Bestätigst du, wird der Termin trotzdem gespeichert und veröffentlicht. Das wird im Protokoll des Vereins festgehalten. Ohne diese Berechtigung bleibt es bei der Ablehnung.
 
+![Abfrage „Trotzdem doppelt buchen?“ mit den betroffenen Terminen](shot:double-booking-confirm)
+
 Als **Entwurf** lässt sich ein Termin immer speichern. Deine Eingaben bleiben erhalten, wenn das Speichern abgelehnt wird.
 
 ## Wer eine Ressource sehen darf
 
 Ob jemand den Kalender einer Ressource sehen darf, legt die Berechtigung **Ressourcen-Kalender ansehen** fest, die Belegung im Detail die Berechtigung **Belegung im Detail sehen**. Für normale Mitglieder sind beide standardmäßig aus. Du kannst sie für eine einzelne Ressource ergänzen: Wähle bei der Ressource „bearbeiten“ und öffne den Bereich **Berechtigungen**. Mehr dazu unter [Rollen und Berechtigungen](help:settings/roles).
+
+![Bereich „Berechtigungen“ im Dialog „Ressource bearbeiten“](shot:resource-permissions)
 
 ## Bearbeiten und löschen
 

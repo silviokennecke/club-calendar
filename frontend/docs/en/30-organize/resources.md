@@ -57,11 +57,15 @@ When you create or change an event, the form shows below the location whether th
 
 Whoever has the permission **Confirm double booking** (by default admins only) and may publish events gets a confirmation prompt with the affected events when a double booking is not allowed. If you confirm, the event is saved and published anyway. This is recorded in the club's log. Without this permission the event is still refused.
 
+![Confirmation prompt Book anyway with the affected events](shot:double-booking-confirm)
+
 You can always save an event as a **draft**. Your input is kept when saving is refused.
 
 ## Who may see a resource
 
 Whether someone may see a resource's calendar is decided by the permission **View resource calendars**, and the booking details by the permission **See booking details**. For ordinary members both are off by default. You can add them for a single resource: choose "edit" on the resource and open the **Permissions** section. More under [Roles and permissions](help:settings/roles).
+
+![Permissions section in the Edit resource dialog](shot:resource-permissions)
 
 ## Edit and delete
 
