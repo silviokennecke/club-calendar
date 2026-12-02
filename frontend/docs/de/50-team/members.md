@@ -6,7 +6,7 @@ description: Mitgliederliste ansehen, Rollen ändern, Mitglieder entfernen und d
 
 # Mitglieder
 
-Hier siehst du, wer zu deinem Verein gehört, und verwaltest die Rollen.
+Hier siehst du, wer zu deinem Verein gehört, und verwaltest die Rollen. Die Liste sehen Personen mit der Berechtigung **Mitglieder sehen**.
 
 ## Mitgliederliste ansehen
 
@@ -19,21 +19,21 @@ Im Suchfeld findest du Personen nach Name oder E-Mail, mit **Nach Rolle filtern*
 
 ![Reiter Mitglieder mit Mitgliederliste, Suchfeld und Rollenfilter](shot:club-members-list)
 
-## Rolle ändern
+## Rollen ändern
 
 :::note
-Dafür brauchst du die Rolle Admin.
+Dafür brauchst du die Berechtigung **Rollen und Rechte verwalten** (standardmäßig nur Admins). Die Rolle Admin können nur Admins vergeben.
 :::
 
-1. Öffne im Reiter **Mitglieder** die Rollenauswahl in der Zeile der Person.
-2. Wähle **Mitglied**, **Betrachter**, **Bearbeiter** oder **Admin**.
+1. Klicke im Reiter **Mitglieder** in der Zeile der Person auf **Rollen**.
+2. Wähle alle Rollen der Person und klicke auf **Rollen speichern**.
 
-Du siehst eine Bestätigung, sobald die Rolle gespeichert ist. Was die Rollen bedeuten, steht unter [Rollen](help:getting-started/roles).
+Eine Person kann mehrere Rollen haben. Wie das zusammenspielt und wie du eigene Rollen anlegst, steht unter [Rollen und Berechtigungen](help:settings/roles). Was die Standard-Rollen dürfen, steht unter [Rollen](help:getting-started/roles).
 
 ## Mitglied entfernen
 
 :::note
-Dafür brauchst du die Rolle Admin.
+Dafür brauchst du die Berechtigung **Rollen und Rechte verwalten**.
 :::
 
 1. Klicke in der Zeile der Person auf **Entfernen**.
@@ -63,3 +63,4 @@ Ein Verein braucht immer mindestens ein Mitglied und, solange es weitere Mitglie
 
 - [Einladungen](help:team/invitations)
 - [Rollen](help:getting-started/roles)
+- [Rollen und Berechtigungen](help:settings/roles)

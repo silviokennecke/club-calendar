@@ -7,7 +7,7 @@ description: How to create an event in the calendar and what each field means.
 # Your first event
 
 :::note
-You need the Editor or Admin role for this. Viewers can only look at events.
+You need the permission **Edit events**. To publish you also need **Publish events**. Without them you can only look at events.
 :::
 
 A new event starts as a **draft** that only your club can see. It appears in the feeds only once you publish it.

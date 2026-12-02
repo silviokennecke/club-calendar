@@ -9,7 +9,7 @@ description: Name und Zeitzone eines Kalenders ändern, Standard-Ort und vereinf
 Hier änderst du Name, Zeitzone, Standard-Ort und vereinfachte Verwaltung des Kalenders, in dem du gerade arbeitest.
 
 :::note
-Ändern dürfen das nur **Admins**. Alle anderen sehen die Angaben nur. Bei einem archivierten Kalender ist alles gesperrt, bis er wiederhergestellt ist, siehe [Kalender verwalten](help:settings/calendars).
+Ändern darfst du das mit der Berechtigung **Kalendereinstellungen ändern** (standardmäßig nur Admins). Alle anderen sehen die Angaben nur. Bei einem archivierten Kalender ist alles gesperrt, bis er wiederhergestellt ist, siehe [Kalender verwalten](help:settings/calendars).
 :::
 
 1. Öffne in der Seitenleiste **Einstellungen** und dort den Tab **Allgemein**.
@@ -18,6 +18,10 @@ Hier änderst du Name, Zeitzone, Standard-Ort und vereinfachte Verwaltung des Ka
 4. Klicke auf **Einstellungen speichern**.
 
 ![Kalendereinstellungen, Tab Allgemein](shot:calendar-settings-general)
+
+## Berechtigungen
+
+Wer in diesem Kalender was darf, stellst du im Tab **Berechtigungen** ein, siehe [Berechtigungen pro Kalender](help:organize/calendar-permissions).
 
 ## Zeitzone
 

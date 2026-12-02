@@ -52,6 +52,7 @@ export const DOC_SLUGS = [
   "settings/password",
   "settings/preferences",
   "settings/profile",
+  "settings/roles",
   "settings/sessions",
   "support/faq",
   "support/index",

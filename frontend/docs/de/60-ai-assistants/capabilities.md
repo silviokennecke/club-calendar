@@ -6,7 +6,7 @@ description: Was ein verbundener KI-Assistent für dich tun darf und was nicht.
 
 # Was Assistenten können
 
-Ein verbundener Assistent arbeitet mit deinen Rechten. Was du im Verein nicht darfst, darf er auch nicht, egal was er verspricht. Außerdem muss dein Verein dir den Zugriff für KI-Assistenten erlauben (Recht „MCP-Zugriff“); die Standardrollen Admin, Bearbeiter und Betrachter haben es. Ohne dieses Recht sieht der Assistent den Verein nicht.
+Ein verbundener Assistent arbeitet mit deinen Rechten. Was du im Verein nicht darfst, darf er auch nicht, egal was er verspricht. Außerdem muss dein Verein dir den Zugriff für KI-Assistenten erlauben (Berechtigung **KI-Assistenten zulassen**); die Standardrollen Admin, Bearbeiter und Betrachter haben es. Ohne dieses Recht sieht der Assistent den Verein nicht.
 
 ## Nur lesen
 
@@ -29,9 +29,9 @@ Mit **Lesen und Entwürfe** kann er zusätzlich, was du selbst darfst:
 - Terminvorlagen anlegen, ändern und löschen,
 - Feeds anlegen (wenn du Feeds verwalten darfst), aber nur mit Sichtbarkeit „Vereinsintern“ oder „Privat“.
 
-## Mit Kalender-Berechtigung
+## Mit Berechtigung für einen Kalender
 
-Gilt dein Recht nur für einen Kalender (zum Beispiel über eine [Kalender-Berechtigung](help:organize/calendar-permissions)), kann der Assistent auch nur in diesem Kalender arbeiten. Orte und Gruppen kann er dann nur ansehen. Entzieht ein Admin das Recht, endet der Zugriff des Assistenten sofort.
+Gilt dein Recht nur für einen Kalender (zum Beispiel über eine [Berechtigung pro Kalender](help:organize/calendar-permissions)), kann der Assistent auch nur in diesem Kalender arbeiten. Orte und Gruppen kann er dann nur ansehen. Entzieht ein Admin das Recht, endet der Zugriff des Assistenten sofort.
 
 ## Was bewusst nicht geht
 

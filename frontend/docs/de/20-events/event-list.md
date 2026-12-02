@@ -37,11 +37,11 @@ Klicke in der Spalte **Name** auf einen Termin. Er öffnet sich über der Liste,
 
 ## Neue Termine anlegen
 
-Bearbeiter und Admins sehen oben **Termin anlegen**. Das Menü daneben bietet **Aus Vorlage** und **Termine importieren**. Siehe [Der erste Termin](help:events/first-event).
+Mit der Berechtigung **Termine bearbeiten** siehst du oben **Termin anlegen**. Das Menü daneben bietet **Aus Vorlage** und **Termine importieren**. Siehe [Der erste Termin](help:events/first-event).
 
 ## Mehrere Termine auswählen
 
-Bearbeiter und Admins haben vor jedem Termin ein Kästchen. Wählst du Termine aus, erscheint unten eine Leiste für Sammelaktionen, zum Beispiel veröffentlichen oder löschen. Details unter [Sammelaktionen](help:organize/bulk).
+Mit der Berechtigung **Termine bearbeiten** hast du vor jedem Termin ein Kästchen. Wählst du Termine aus, erscheint unten eine Leiste für Sammelaktionen, zum Beispiel veröffentlichen oder löschen. Details unter [Sammelaktionen](help:organize/bulk).
 
 ## Wenn die Liste leer ist
 

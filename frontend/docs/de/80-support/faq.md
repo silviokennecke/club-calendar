@@ -8,11 +8,11 @@ description: Kurze Antworten auf die Fragen, die neue Vereinsmitglieder am häuf
 
 ## Warum kann ich nichts ändern?
 
-Entweder hast du die Rolle **Betrachter** oder der Kalender ist archiviert und damit schreibgeschützt. Was welche Rolle darf, steht unter [Rollen im Verein](help:getting-started/roles); Admins können die Rolle ändern ([Mitglieder](help:team/members)).
+Entweder fehlt dir die Berechtigung **Termine bearbeiten** (zum Beispiel als Betrachter) oder der Kalender ist archiviert und damit schreibgeschützt. Was die Rollen dürfen, steht unter [Rollen im Verein](help:getting-started/roles); wer Rollen verwalten darf, kann dir weitere Rollen geben ([Mitglieder](help:team/members)).
 
 ## Warum sehe ich den Bereich „Veröffentlichen“ nicht?
 
-Feeds sehen nur Bearbeiter und Admins. Als Betrachter fehlt dir die Rolle, siehe [Rollen im Verein](help:getting-started/roles).
+Feeds sehen nur Personen mit der Berechtigung **Feeds ansehen**, standardmäßig Bearbeiter und Admins. Siehe [Rollen im Verein](help:getting-started/roles).
 
 ## Was ist der Unterschied zwischen Entwurf und Veröffentlicht?
 

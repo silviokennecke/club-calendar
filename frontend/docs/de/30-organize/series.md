@@ -9,7 +9,7 @@ description: Wiederkehrende Termine als Serie anlegen, ändern und löschen.
 Mit einer Terminserie legst du viele gleichartige Termine auf einmal an, zum Beispiel das Training jeden Dienstag.
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin.
+Dafür brauchst du die Berechtigung **Termine bearbeiten**, zum Veröffentlichen der Termine zusätzlich **Termine veröffentlichen**.
 :::
 
 ## Serie anlegen

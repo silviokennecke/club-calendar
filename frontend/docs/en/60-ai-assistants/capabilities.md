@@ -6,7 +6,7 @@ description: What a connected AI assistant may and may not do for you.
 
 # What assistants can do
 
-A connected assistant works with your rights. What you are not allowed to do in the club, it cannot do either, whatever it promises. In addition, your club must allow you to use AI assistants (permission "MCP access"); the standard roles Admin, Editor and Viewer have it. Without it the assistant does not see the club.
+A connected assistant works with your rights. What you are not allowed to do in the club, it cannot do either, whatever it promises. In addition, your club must allow you to use AI assistants (permission **Allow AI assistants**); the standard roles Admin, Editor and Viewer have it. Without it the assistant does not see the club.
 
 ## Read only
 
@@ -29,9 +29,9 @@ With **Read and drafts** it can additionally do what you may do yourself:
 - create, change and delete event templates,
 - create feeds (if you may manage feeds), but only with visibility "Club-internal" or "Private".
 
-## With a calendar permission
+## With a permission for one calendar
 
-If your permission applies to one calendar only (for example through a [calendar permission](help:organize/calendar-permissions)), the assistant can work only in that calendar. It can then only view locations and audiences. When an admin removes the permission, the assistant loses access immediately.
+If your permission applies to one calendar only (for example through a [permission per calendar](help:organize/calendar-permissions)), the assistant can work only in that calendar. It can then only view locations and audiences. When an admin removes the permission, the assistant loses access immediately.
 
 ## What deliberately does not work
 

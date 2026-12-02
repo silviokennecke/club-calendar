@@ -11,13 +11,14 @@ Niemand wird einfach zu einem Verein hinzugefügt. Wer mitmachen soll, bekommt e
 ## Jemanden einladen
 
 :::note
-Dafür brauchst du die Rolle Admin.
+Dafür brauchst du die Berechtigung **Mitglieder einladen** (standardmäßig nur Admins).
 :::
 
 1. Öffne **Verein verwalten** und den Reiter **Mitglieder**.
 2. Gib im Bereich **Per E-Mail einladen** die **E-Mail-Adresse** ein.
-3. Wähle die **Rolle**: Betrachter dürfen nur lesen, Bearbeiter ändern, Admins verwalten auch Mitglieder.
-4. Klicke auf **Einladung senden**.
+3. Klicke auf **Einladung senden**.
+
+Eingeladene Personen werden zunächst **Mitglied**. Weitere Rollen vergibst du nach dem Annehmen in der Mitgliederliste, siehe [Rollen und Berechtigungen](help:settings/roles).
 
 Du siehst immer dieselbe Bestätigung, egal ob die Adresse bekannt ist oder nicht. Ist die Person schon Mitglied, wird nichts verschickt.
 
@@ -61,3 +62,4 @@ Die Einladung geht trotzdem raus. Die Person kann sich über den Link ein Konto 
 
 - [Mitglieder](help:team/members)
 - [Rollen](help:getting-started/roles)
+- [Rollen und Berechtigungen](help:settings/roles)

@@ -7,7 +7,7 @@ description: Define who an event is for, for example youth.
 # Audiences
 
 :::note
-Editors and admins can create, change and delete audiences. Viewers can only see them.
+You need the permission **Manage audiences** to create, change and delete audiences. Without it you can only see them.
 :::
 
 Audiences say who an event is for, e.g. "Youth". Visitors can filter the calendar by them, and subscriptions can be limited to audiences. Audiences belong to the whole club and apply in all calendars.

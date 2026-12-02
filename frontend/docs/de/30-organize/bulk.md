@@ -9,7 +9,7 @@ description: Termine auswählen und gemeinsam veröffentlichen, als Entwurf mark
 Statt jeden Termin einzeln zu öffnen, wählst du mehrere aus und änderst sie in einem Schritt.
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin. Betrachter sehen keine Auswahlfelder.
+Dafür brauchst du die Berechtigung **Termine bearbeiten**. Veröffentlichen, zurückziehen und löschen brauchen zusätzlich **Termine veröffentlichen**. Ohne Berechtigung siehst du keine Auswahlfelder.
 :::
 
 ## So gehst du vor

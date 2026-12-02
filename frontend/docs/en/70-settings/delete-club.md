@@ -7,7 +7,7 @@ description: Permanently delete a club with all its data.
 # Delete a club
 
 :::note
-Only **Admins** can do this. Everyone else does not see the section.
+Only members with the **Admin** role can do this. Everyone else does not see the section. It cannot be given to other roles.
 :::
 
 :::warning

@@ -7,7 +7,7 @@ description: Festlegen, für wen ein Termin gedacht ist, zum Beispiel Jugend.
 # Gruppen
 
 :::note
-Gruppen anlegen, ändern und löschen dürfen Bearbeiter und Admins. Betrachter sehen sie nur.
+Gruppen anlegen, ändern und löschen darfst du mit der Berechtigung **Gruppen verwalten**. Ohne sie kannst du Gruppen nur ansehen.
 :::
 
 Gruppen sagen, für wen ein Termin gedacht ist, z. B. „Jugend“. Besucher können den Kalender danach filtern, und Abos lassen sich auf Gruppen beschränken. Gruppen gehören zum ganzen Verein und gelten in allen Kalendern.

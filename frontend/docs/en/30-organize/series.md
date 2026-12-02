@@ -9,7 +9,7 @@ description: Create, change and delete recurring events as a series.
 A series creates many similar events at once, for example training every Tuesday.
 
 :::note
-You need the Editor or Admin role for this.
+You need the permission **Edit events**, and **Publish events** to publish the events.
 :::
 
 ## Create a series

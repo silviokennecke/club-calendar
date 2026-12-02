@@ -8,11 +8,11 @@ description: Short answers to the questions new club members ask most often.
 
 ## Why can't I change anything?
 
-Either your role is **Viewer** or the calendar is archived and therefore read-only. See [Roles in the club](help:getting-started/roles) for what each role may do; admins can change a role ([Members](help:team/members)).
+Either you lack the permission **Edit events** (for example as a viewer) or the calendar is archived and therefore read-only. See [Roles in the club](help:getting-started/roles) for what the roles may do; whoever may manage roles can give you more roles ([Members](help:team/members)).
 
 ## Why don't I see "Publish"?
 
-Only editors and admins see feeds. As a viewer you lack the role, see [Roles in the club](help:getting-started/roles).
+Only people with the permission **View feeds** see them, by default editors and admins. See [Roles in the club](help:getting-started/roles).
 
 ## What is the difference between draft and published?
 

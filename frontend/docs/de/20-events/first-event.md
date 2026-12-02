@@ -7,7 +7,7 @@ description: So legst du einen Termin im Kalender an und was die einzelnen Felde
 # Der erste Termin
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin. Betrachter können Termine nur ansehen.
+Dafür brauchst du die Berechtigung **Termine bearbeiten**. Zum Veröffentlichen brauchst du zusätzlich **Termine veröffentlichen**. Ohne sie siehst du Termine nur.
 :::
 
 Ein neuer Termin bleibt zunächst ein **Entwurf**, den nur dein Verein sieht. Erst wenn du ihn veröffentlichst, erscheint er in den Feeds.

@@ -9,7 +9,7 @@ description: Create, duplicate, archive, restore and delete calendars.
 A club can have several calendars, for example one per season or department. This is where you create and tidy them.
 
 :::note
-Only **Admins** can create, duplicate, archive and delete calendars. Everyone else can open or view them.
+You need the permission **Manage calendars** to create, duplicate, archive and delete calendars (by default admins only). Everyone else can open or view them.
 :::
 
 Open **Manage club** in the sidebar and switch to the **Calendars** tab.

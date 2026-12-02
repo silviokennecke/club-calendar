@@ -7,7 +7,7 @@ description: Change an event, move it to another day or delete it.
 # Edit, move and delete events
 
 :::note
-You need the Editor or Admin role for this. Viewers can only look at the event (**View event**).
+You need the permission **Edit events**. To publish, withdraw and delete published events you also need **Publish events**. Without them you can only look at the event (**View event**). More under [Roles in a club](help:getting-started/roles).
 :::
 
 ## Edit an event

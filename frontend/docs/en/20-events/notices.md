@@ -7,7 +7,7 @@ description: Short all-day messages in the calendar, such as "Shooting range clo
 # Notices
 
 :::note
-You need the Editor or Admin role for this. Viewers can only look at notices.
+You need the permission **Edit events**. To publish you also need **Publish events**. Without them you can only look at notices.
 :::
 
 A notice is a short message for one day or several days, for example “Shooting range closed” or “Summer break”. Unlike an event, it has no time, no location, no badges and no extras. It has a name, a date (or a period), an optional note and, if you like, audiences.

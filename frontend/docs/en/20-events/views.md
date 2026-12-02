@@ -14,8 +14,8 @@ The month grid shows all days with their events. If there are more than fit into
 
 - **Click a day**: the day panel opens on the right with all events of that day. Close it with the close button or the Esc key.
 - **Click an event**: opens the event.
-- **Double-click a day** (editors, admins): creates an event on that day.
-- As an editor or admin you can drag events to another day, see [Move an event](help:events/edit#move-an-event).
+- **Double-click a day** (with the permission **Edit events**): creates an event on that day.
+- With the permission **Edit events** you can drag events to another day, see [Move an event](help:events/edit#move-an-event).
 
 Holidays from your [holiday calendars](help:organize/holidays) appear in the grid and cannot be edited.
 
@@ -47,7 +47,7 @@ On a smartphone you get the month view with a list of events for the selected da
 
 ## Archived calendars
 
-If a calendar is archived, a notice at the top says it is read-only. You can view and export events but not change, create or move them. Admins can end the archiving with **Unarchive**, see [Manage calendars](help:settings/calendars).
+If a calendar is archived, a notice at the top says it is read-only. You can view and export events but not change, create or move them. Whoever may manage calendars can end the archiving with **Unarchive**, see [Manage calendars](help:settings/calendars).
 
 ![Month view with the day panel open](shot:views-month-day-panel)
 

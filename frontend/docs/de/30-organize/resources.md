@@ -7,7 +7,7 @@ description: Orte als Ressource festlegen, die nur einmal zur gleichen Zeit genu
 # Ressourcen
 
 :::note
-Ressourcen anlegen, ändern und löschen dürfen nur Admins. Betrachter und Bearbeiter sehen sie nur.
+Ressourcen anlegen, ändern und löschen darfst du mit der Berechtigung **Ressourcen verwalten** (standardmäßig nur Admins). Wer sie sehen darf, legen die Berechtigungen fest.
 :::
 
 Eine Ressource ist ein Ort, den dein Verein nur einmal zur gleichen Zeit nutzen kann, z. B. eine Halle oder ein Raum. Jede Ressource gehört zu einem [Ort](help:organize/locations) und gilt für den ganzen Verein.
@@ -55,9 +55,13 @@ Beim Anlegen oder Ändern eines Termins zeigt das Formular unter dem Ort, ob die
 - **Gelb (Warnung)**: Überschneidung mit einem Entwurf, Verletzung der Pufferzeit, oder Überschneidung mit einem veröffentlichten Termin bei erlaubter Doppelbelegung. Du kannst speichern und veröffentlichen.
 - **Rot (Fehler)**: Überschneidung mit einem veröffentlichten Termin, obwohl Doppelbelegung nicht erlaubt ist. Der Termin lässt sich dann nicht veröffentlichen, auch nicht über die Sammelaktion, eine Terminreihe, eine Vorlage oder den Import. In diesen Fällen zeigt die App dieselbe Liste und es wird nichts gespeichert.
 
-Admins (und alle, denen das Recht „Doppelbuchung bestätigen“ gegeben wurde) können eine untersagte Doppelbuchung bewusst bestätigen. Der Termin wird dann trotzdem veröffentlicht, die Bestätigung wird im Änderungsprotokoll des Vereins festgehalten. Ohne dieses Recht bleibt es bei der Ablehnung.
+Wer die Berechtigung **Doppelbuchung bestätigen** hat (standardmäßig nur Admins) und Termine veröffentlichen darf, bekommt bei einer untersagten Doppelbuchung eine Bestätigungsabfrage mit den betroffenen Terminen. Bestätigst du, wird der Termin trotzdem gespeichert und veröffentlicht. Das wird im Protokoll des Vereins festgehalten. Ohne diese Berechtigung bleibt es bei der Ablehnung.
 
 Als **Entwurf** lässt sich ein Termin immer speichern. Deine Eingaben bleiben erhalten, wenn das Speichern abgelehnt wird.
+
+## Wer eine Ressource sehen darf
+
+Ob jemand den Kalender einer Ressource sehen darf, legt die Berechtigung **Ressourcen-Kalender ansehen** fest, die Belegung im Detail die Berechtigung **Belegung im Detail sehen**. Für normale Mitglieder sind beide standardmäßig aus. Du kannst sie für eine einzelne Ressource ergänzen: Wähle bei der Ressource „bearbeiten“ und öffne den Bereich **Berechtigungen**. Mehr dazu unter [Rollen und Berechtigungen](help:settings/roles).
 
 ## Bearbeiten und löschen
 

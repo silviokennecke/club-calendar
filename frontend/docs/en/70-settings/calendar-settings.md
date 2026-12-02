@@ -9,7 +9,7 @@ description: Change the name and time zone of a calendar, default place and simp
 Here you change the name, time zone, default place and simplified management of the calendar you are working in.
 
 :::note
-Only **Admins** can change these. Everyone else can only view them. For an archived calendar everything is locked until it is restored, see [Managing calendars](help:settings/calendars).
+You need the permission **Edit calendar settings** to change these (by default admins only). Everyone else can only view them. For an archived calendar everything is locked until it is restored, see [Managing calendars](help:settings/calendars).
 :::
 
 1. Open **Settings** in the sidebar and then the **General** tab.
@@ -18,6 +18,10 @@ Only **Admins** can change these. Everyone else can only view them. For an archi
 4. Click **Save settings**.
 
 ![Calendar settings, General tab](shot:calendar-settings-general)
+
+## Permissions
+
+Who may do what in this calendar is set in the **Permissions** tab, see [Permissions per calendar](help:organize/calendar-permissions).
 
 ## Time zone
 

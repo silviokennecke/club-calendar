@@ -7,7 +7,7 @@ description: Badges with a symbol (emoji) that appear on the event in the calend
 # Badges
 
 :::note
-Editors and admins can create, change and delete badges. Viewers can only see them.
+You need the permission **Manage badges** to create, change and delete badges. Without it you can only see them.
 :::
 
 Badges have a symbol (emoji), e.g. "Costume". They appear on the event in the calendar. They belong to a single calendar.

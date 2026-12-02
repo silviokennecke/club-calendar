@@ -11,7 +11,7 @@ The club is the top level in this app: it holds all calendars, members, location
 ## Change the club name
 
 :::note
-Only an **Admin** can change the name. Everyone else can see it but not edit it.
+You need the permission **Edit club settings** to change the name (by default admins only). Everyone else can see it but not edit it.
 :::
 
 1. Open **Manage club** in the sidebar.
@@ -23,7 +23,7 @@ The name appears in the sidebar and for all members.
 ## Joining through feeds
 
 :::note
-Only an **Admin** can change this.
+You need the permission **Edit club settings** to change this (by default admins only).
 :::
 
 People who open a feed of your club while signed in can join the club by themselves. They become **Members** and only see what is shared with them, see [Roles](help:getting-started/roles). On the **General** tab, **Joining through feeds** decides who may do this:

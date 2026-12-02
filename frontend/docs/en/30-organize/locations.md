@@ -7,7 +7,7 @@ description: Create meeting places with an address and optional map position.
 # Locations
 
 :::note
-Editors and admins can create, change and delete locations. Viewers can only see them.
+You need the permission **Manage locations** to create, change and delete locations. Without it you can only see them.
 :::
 
 A location is a meeting place of your club, e.g. the clubhouse, with an address and optionally a position on the map. Locations belong to the whole club and are available in all of its calendars.

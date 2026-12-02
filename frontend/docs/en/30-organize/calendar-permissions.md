@@ -1,47 +1,40 @@
 ---
-title: Calendar permissions
+title: Permissions per calendar
 order: 27
-description: Allow single club members to edit one specific calendar.
+description: Add permissions for a single calendar.
 ---
 
-# Calendar permissions
+# Permissions per calendar
 
 :::note
-Only club admins can give permissions.
+You need the permission **Manage roles and permissions** for this. By default only admins have it.
 :::
 
-Regular members do not see the club calendar. With a calendar permission, a member may edit **one** specific calendar without becoming an editor for the whole club. This suits, for example, the person who looks after the youth group's calendar.
+Permissions for calendars, for example **Edit events**, first apply to a role in **all** calendars of the club. Here you add them for **one** calendar. This suits, for example, the person who looks after the youth group's calendar only: they keep their roles and also get a role of their own that allows more in that calendar only. More about roles under [Roles and permissions](help:settings/roles).
 
-## Where do I find them?
+## Where do I find it?
 
-Open the calendar's **Settings** and choose the **Permissions** tab.
+Open the **Settings** of the calendar and choose the **Permissions** tab.
 
-![The Permissions tab with two people](shot:calendar-permissions)
+## Add permissions
 
-## Give a permission
+The tab shows a matrix: the roles are in the rows, the calendar permissions in the columns.
 
-1. Under **Add a club member**, search by name or e-mail address. All members of the club are offered, with e-mail address and role.
-2. Choose the person and click **Add**.
+1. For a role, tick what it should be allowed to do in this calendar in addition.
+2. Save the changes.
 
-## Remove a permission
+- What a role may do in all calendars anyway is ticked and locked.
+- Dependent permissions are ticked automatically. **Publish events**, for example, requires **Edit events**.
+- You can only add here. You cannot take anything away.
 
-In the list, click **Remove** next to the person and confirm. The person stays in the club but can no longer open the calendar.
+## What cannot be set per calendar
 
-## What the person may do
+Permissions for the whole club, such as feeds, members, locations and audiences, exist for the club as a whole only. Someone with only this calendar permission therefore cannot create new locations: only the existing ones can be chosen.
 
-In this calendar they may:
-
-- create, change and delete events, event series and templates, and use import, export and bulk actions
-- manage [badges](help:organize/properties) and [extras](help:organize/features)
-- only view [holidays](help:organize/holidays) and the calendar's settings
-
-A connected [AI assistant](help:ai-assistants/capabilities) is then limited to this calendar as well.
-
-They cannot create new locations or audiences: only the existing ones are offered. In an import, only known locations are possible. Everything else in the club, such as feeds, members and other calendars, stays closed to them.
-
-When someone leaves the club or is removed, their permissions end too.
+A connected [AI assistant](help:ai-assistants/capabilities) may also work only in the calendars where you have the permission.
 
 ## See also
 
-- [Roles in the club](help:getting-started/roles)
-- [My club](help:getting-started/my-club)
+- [Roles and permissions](help:settings/roles)
+- [Roles in a club](help:getting-started/roles)
+- [Calendar settings](help:settings/calendar-settings)

@@ -7,7 +7,7 @@ description: Templates store time, location and audiences for recurring events.
 # Templates
 
 :::note
-Editors and admins can create, change and delete templates. Viewers can only look at them.
+You need the permission **Manage templates** to create, change and delete templates. Without it you can only look at them.
 :::
 
 A template is a preset for an event, for example your weekly training. You use it to create events or a [series](help:organize/series) in a few clicks. Templates belong to one calendar.

@@ -11,7 +11,7 @@ Der Verein ist die oberste Ebene in dieser Anwendung: Er enthält alle Kalender,
 ## Vereinsname ändern
 
 :::note
-Den Namen ändern darf nur ein **Admin**. Alle anderen sehen ihn, können ihn aber nicht bearbeiten.
+Den Namen ändern darfst du mit der Berechtigung **Vereinseinstellungen ändern** (standardmäßig nur Admins). Alle anderen sehen ihn, können ihn aber nicht bearbeiten.
 :::
 
 1. Öffne in der Seitenleiste **Verein verwalten**.
@@ -23,7 +23,7 @@ Der Name erscheint in der Seitenleiste und für alle Mitglieder.
 ## Beitritt über Feeds
 
 :::note
-Das kann nur ein **Admin** ändern.
+Das ändern darfst du mit der Berechtigung **Vereinseinstellungen ändern** (standardmäßig nur Admins).
 :::
 
 Wer angemeldet einen Feed deines Vereins öffnet, kann dem Verein selbst beitreten. Die Person wird **Mitglied** und sieht nur, was für sie freigegeben ist, siehe [Rollen](help:getting-started/roles). Auf dem Reiter **Allgemeines** legst du unter **Beitritt über Feeds** fest, wer das darf:

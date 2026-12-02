@@ -1,47 +1,40 @@
 ---
-title: Kalender-Berechtigungen
+title: Berechtigungen pro Kalender
 order: 27
-description: Einzelnen Vereinsmitgliedern erlauben, einen bestimmten Kalender zu bearbeiten.
+description: Berechtigungen für einen einzelnen Kalender ergänzen.
 ---
 
-# Kalender-Berechtigungen
+# Berechtigungen pro Kalender
 
 :::note
-Berechtigungen vergeben dürfen nur Admins des Vereins.
+Dafür brauchst du die Berechtigung **Rollen und Rechte verwalten**. Standardmäßig haben sie nur Admins.
 :::
 
-Normale Mitglieder sehen den Vereinskalender nicht. Mit einer Kalender-Berechtigung darf ein Mitglied **einen** bestimmten Kalender bearbeiten, ohne Bearbeiter für den ganzen Verein zu werden. Das passt zum Beispiel für die Person, die den Kalender der Jugendgruppe pflegt.
+Berechtigungen für Kalender, zum Beispiel **Termine bearbeiten**, gelten für eine Rolle zunächst in **allen** Kalendern des Vereins. Hier ergänzt du sie für **einen** Kalender. Das passt zum Beispiel für die Person, die nur den Kalender der Jugendgruppe pflegt: Sie behält ihre Rollen und bekommt zusätzlich eine eigene Rolle, die nur in diesem Kalender mehr erlaubt. Mehr zu Rollen steht unter [Rollen und Berechtigungen](help:settings/roles).
 
 ## Wo finde ich sie?
 
-Öffne **Einstellungen** des Kalenders und wähle den Tab **Berechtigungen**.
+Öffne die **Einstellungen** des Kalenders und wähle den Tab **Berechtigungen**.
 
-![Der Tab Berechtigungen mit zwei Personen](shot:calendar-permissions)
+## Berechtigungen ergänzen
 
-## Berechtigung vergeben
+Der Tab zeigt eine Matrix: Die Rollen stehen in den Zeilen, die Berechtigungen für Kalender in den Spalten.
 
-1. Suche unter **Vereinsmitglied hinzufügen** nach Name oder E-Mail-Adresse. Zur Auswahl stehen alle Mitglieder des Vereins, mit E-Mail-Adresse und Rolle.
-2. Wähle die Person aus und klicke auf **Hinzufügen**.
+1. Hake bei der Rolle an, was sie in diesem Kalender zusätzlich dürfen soll.
+2. Speichere die Änderungen.
 
-## Berechtigung entfernen
+- Was eine Rolle ohnehin für alle Kalender darf, ist abgehakt und gesperrt.
+- Abhängige Berechtigungen werden automatisch mit angehakt. **Termine veröffentlichen** setzt zum Beispiel **Termine bearbeiten** voraus.
+- Hier lässt sich nur ergänzen. Entziehen kannst du nichts.
 
-Klicke in der Liste bei der Person auf **Entfernen** und bestätige. Die Person bleibt im Verein, kann den Kalender aber nicht mehr öffnen.
+## Was sich nicht pro Kalender einstellen lässt
 
-## Was die Person darf
+Berechtigungen für den ganzen Verein, etwa Feeds, Mitglieder, Orte und Gruppen, gibt es nur für den Verein als Ganzes. Neue Orte legt jemand mit nur dieser Kalender-Berechtigung deshalb nicht an: Es stehen nur die vorhandenen zur Auswahl.
 
-In diesem Kalender darf sie:
-
-- Termine, Terminreihen und Vorlagen anlegen, ändern und löschen, auch Import, Export und Sammelaktionen nutzen
-- [Besonderheiten](help:organize/properties) und [Zusatzangebote](help:organize/features) pflegen
-- [Feiertage](help:organize/holidays) und die Einstellungen des Kalenders nur ansehen
-
-Auch ein verbundener [KI-Assistent](help:ai-assistants/capabilities) darf dann nur in diesem Kalender arbeiten.
-
-Neue Orte und Gruppen legt sie nicht an: Es stehen nur die vorhandenen zur Auswahl. Beim Import sind deshalb nur bekannte Orte möglich. Alles andere im Verein, etwa Feeds, Mitglieder und andere Kalender, bleibt ihr verschlossen.
-
-Verlässt jemand den Verein oder wird entfernt, erlöschen auch seine Berechtigungen.
+Auch ein verbundener [KI-Assistent](help:ai-assistants/capabilities) darf nur in den Kalendern arbeiten, in denen du die Berechtigung hast.
 
 ## Siehe auch
 
+- [Rollen und Berechtigungen](help:settings/roles)
 - [Rollen im Verein](help:getting-started/roles)
-- [Mein Verein](help:getting-started/my-club)
+- [Einstellungen eines Kalenders](help:settings/calendar-settings)

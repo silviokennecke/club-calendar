@@ -7,7 +7,7 @@ description: Mark locations as resources that can only be used once at a time.
 # Resources
 
 :::note
-Only admins can create, change and delete resources. Viewers and editors can only see them.
+You need the permission **Manage resources** to create, change and delete resources (by default admins only). Who may see them is set by permissions.
 :::
 
 A resource is a location your club can only use once at a time, for example a hall or a room. Each resource belongs to a [location](help:organize/locations) and applies to the whole club.
@@ -55,9 +55,13 @@ When you create or change an event, the form shows below the location whether th
 - **Yellow (warning)**: overlap with a draft, the buffer time is not kept, or overlap with a published event where double booking is allowed. You can still save and publish.
 - **Red (error)**: overlap with a published event although double booking is not allowed. The event cannot be published then, also not through the bulk action, an event series, a template or the import. In these cases the app shows the same list and nothing is saved.
 
-Admins (and anyone who was given the permission to confirm double bookings) can knowingly confirm a double booking that is not allowed. The event is then published anyway and the confirmation is kept in the club's audit log. Without this permission the event is still refused.
+Whoever has the permission **Confirm double booking** (by default admins only) and may publish events gets a confirmation prompt with the affected events when a double booking is not allowed. If you confirm, the event is saved and published anyway. This is recorded in the club's log. Without this permission the event is still refused.
 
 You can always save an event as a **draft**. Your input is kept when saving is refused.
+
+## Who may see a resource
+
+Whether someone may see a resource's calendar is decided by the permission **View resource calendars**, and the booking details by the permission **See booking details**. For ordinary members both are off by default. You can add them for a single resource: choose "edit" on the resource and open the **Permissions** section. More under [Roles and permissions](help:settings/roles).
 
 ## Edit and delete
 

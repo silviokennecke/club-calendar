@@ -7,7 +7,7 @@ description: Einen Termin ändern, auf einen anderen Tag verschieben oder lösch
 # Termine bearbeiten, verschieben und löschen
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin. Betrachter sehen den Termin nur (**Termin ansehen**).
+Dafür brauchst du die Berechtigung **Termine bearbeiten**. Zum Veröffentlichen, Zurückziehen und Löschen veröffentlichter Termine brauchst du zusätzlich **Termine veröffentlichen**. Ohne sie siehst du den Termin nur (**Termin ansehen**). Mehr dazu unter [Rollen im Verein](help:getting-started/roles).
 :::
 
 ## Termin bearbeiten

@@ -7,7 +7,7 @@ description: Besonderheiten mit Symbol, die am Termin im Kalender erscheinen.
 # Besonderheiten
 
 :::note
-Besonderheiten anlegen, ändern und löschen dürfen Bearbeiter und Admins. Betrachter sehen sie nur.
+Besonderheiten anlegen, ändern und löschen darfst du mit der Berechtigung **Besonderheiten verwalten**. Ohne sie kannst du sie nur ansehen.
 :::
 
 Besonderheiten haben ein Symbol (Emoji), z. B. „Schützentracht“. Sie erscheinen am Termin im Kalender. Sie gehören zu einem einzelnen Kalender.

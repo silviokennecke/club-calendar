@@ -9,7 +9,7 @@ description: Link holiday and school-break calendars as predefined (OpenHolidays
 With a holiday calendar, your calendar shows public holidays or school breaks. In [event series](help:organize/series) you can skip these days automatically.
 
 :::note
-Every member can view them. To add, update or delete you need the Editor or Admin role.
+You can view them with the permission **View calendars**. To add, update or delete you need **Manage holidays**.
 :::
 
 ## Add a holiday calendar

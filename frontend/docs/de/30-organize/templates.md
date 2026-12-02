@@ -7,7 +7,7 @@ description: Vorlagen speichern Zeit, Ort und Gruppen für wiederkehrende Termin
 # Vorlagen
 
 :::note
-Vorlagen anlegen, ändern und löschen dürfen Bearbeiter und Admins. Betrachter können sie nur ansehen.
+Vorlagen anlegen, ändern und löschen darfst du mit der Berechtigung **Vorlagen verwalten**. Ohne sie kannst du Vorlagen nur ansehen.
 :::
 
 Eine Vorlage ist eine Vorgabe für einen Termin, zum Beispiel dein wöchentliches Training. Daraus erzeugst du mit wenigen Klicks Termine oder eine [Terminreihe](help:organize/series). Vorlagen gehören zu einem Kalender.

@@ -7,7 +7,7 @@ description: So legst du einen Feed an, änderst ihn, kopierst die Adresse und l
 # Feed anlegen und verwalten
 
 :::note
-Dafür brauchst du die Rolle Admin. Bearbeiter können Feeds nur ansehen, Betrachter und Mitglieder sehen sie nicht.
+Dafür brauchst du die Berechtigung **Feeds verwalten** (standardmäßig nur Admins). Mit **Feeds ansehen** siehst du Feeds nur, die Adresse privater Feeds zusätzlich mit **Adresse privater Feeds sehen**. Feed-Mitglieder verwaltet nur, wer Feeds verwalten darf.
 :::
 
 ## Feed anlegen
@@ -44,7 +44,7 @@ Vereinsmitglieder können einen privaten Feed lesen, ohne das Geheimnis zu kenne
 2. Suche Mitglieder nach Name oder E-Mail und wähle sie aus, oder füge eine Liste von E-Mail-Adressen ein (eine pro Zeile oder durch Komma getrennt). Nur Adressen bestehender Vereinsmitglieder werden hinzugefügt.
 3. Bestätige mit **Hinzufügen** und dann **Fertig**.
 
-Die Liste zeigt, ob jemand von dir **Zugewiesen** wurde oder den Feed **Selbst übernommen** hat, also mit dem Geheimnis. Suche und Filter helfen in langen Listen. Zum Entfernen klickst du auf **Entfernen** oder wählst mehrere Personen aus und klickst auf **Auswahl entfernen**. Sie bleiben Vereinsmitglieder, sehen den Feed aber nicht mehr. Bearbeiter und Admins lesen Feeds immer über ihre Rolle.
+Die Liste zeigt, ob jemand von dir **Zugewiesen** wurde oder den Feed **Selbst übernommen** hat, also mit dem Geheimnis. Suche und Filter helfen in langen Listen. Zum Entfernen klickst du auf **Entfernen** oder wählst mehrere Personen aus und klickst auf **Auswahl entfernen**. Sie bleiben Vereinsmitglieder, sehen den Feed aber nicht mehr. Wer die Berechtigung **Alle privaten Feeds öffnen** hat, liest private Feeds immer über seine Rolle (standardmäßig Betrachter, Bearbeiter und Admins).
 
 ## Feed löschen
 

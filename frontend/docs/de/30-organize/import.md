@@ -9,7 +9,7 @@ description: Termine aus einer ICS-Datei in deinen Kalender übernehmen.
 Hast du Termine in einer anderen Kalender-App oder Tabelle, kannst du sie als ICS-Datei exportieren und hier übernehmen. Eine ICS-Datei ist ein Standardformat für Kalendertermine.
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin. In einem archivierten Kalender ist kein Import möglich.
+Dafür brauchst du die Berechtigung **Termine bearbeiten**. Neue Orte legt der Import nur an, wenn du auch **Orte verwalten** darfst. In einem archivierten Kalender ist kein Import möglich.
 :::
 
 ## Schritt für Schritt

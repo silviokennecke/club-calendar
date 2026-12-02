@@ -6,7 +6,7 @@ description: View the member list, change roles, remove members and leave the cl
 
 # Members
 
-Here you see who belongs to your club and manage their roles.
+Here you see who belongs to your club and manage their roles. People with the permission **See members** can view the list.
 
 ## View the member list
 
@@ -19,21 +19,21 @@ Use the search field to find people by name or e-mail, and **Filter by role** to
 
 ![The Members tab with the member list, search field and role filter](shot:club-members-list)
 
-## Change a role
+## Change roles
 
 :::note
-You need the Admin role for this.
+You need the permission **Manage roles and permissions** (by default admins only). Only admins can give the Admin role.
 :::
 
-1. In the **Members** tab, open the role selector in the person's row.
-2. Choose **Member**, **Viewer**, **Editor** or **Admin**.
+1. In the **Members** tab, click **Roles** in the person's row.
+2. Choose all roles of the person and click **Save roles**.
 
-A confirmation appears once the role is saved. What the roles mean is explained under [Roles](help:getting-started/roles).
+A person can have several roles. How they work together and how to create your own roles is explained under [Roles and permissions](help:settings/roles). What the standard roles may do is explained under [Roles](help:getting-started/roles).
 
 ## Remove a member
 
 :::note
-You need the Admin role for this.
+You need the permission **Manage roles and permissions**.
 :::
 
 1. Click **Remove** in the person's row.
@@ -63,3 +63,4 @@ A club always needs at least one member and, as long as there are other members,
 
 - [Invitations](help:team/invitations)
 - [Roles](help:getting-started/roles)
+- [Roles and permissions](help:settings/roles)

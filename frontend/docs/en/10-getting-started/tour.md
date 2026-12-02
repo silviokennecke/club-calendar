@@ -24,14 +24,14 @@ On a smartphone both are in one switcher in the top bar.
 - **Events**: **Calendar**, **All events** and **Templates**.
 - **Set up calendar**: the calendar **Settings** and **Publish**.
 - **Club**: **Manage club** (members, calendars) and **Places and audiences**.
-- **Resources** (editors and admins): **Manage** and your favourite [resources](help:organize/resources), which open their calendar directly.
+- **Resources** (with the permission **View resource calendars**): **Manage** and your favourite [resources](help:organize/resources), which open their calendar directly.
 
 On a computer you can collapse the sidebar to a narrow icon bar with the arrow button at the top and open it again the same way. Hover over an icon to see its name. Your choice is remembered in this browser.
 
 At the bottom you find **Help** and your name. Click your name to open a menu with **Profile settings** and **Sign out**.
 
 :::note
-Viewers do not see **Publish**. More under [Roles in a club](help:getting-started/roles).
+If you may not view feeds, you do not see **Publish**. More under [Roles in a club](help:getting-started/roles).
 :::
 
 ## On a smartphone

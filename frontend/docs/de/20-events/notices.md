@@ -7,7 +7,7 @@ description: Kurze ganztägige Mitteilungen im Kalender, zum Beispiel „Schieß
 # Hinweise
 
 :::note
-Dafür brauchst du die Rolle Bearbeiter oder Admin. Betrachter können Hinweise nur ansehen.
+Dafür brauchst du die Berechtigung **Termine bearbeiten**. Zum Veröffentlichen brauchst du zusätzlich **Termine veröffentlichen**. Ohne sie siehst du Hinweise nur.
 :::
 
 Ein Hinweis ist eine kurze Mitteilung für einen oder mehrere Tage, zum Beispiel „Schießstand geschlossen“ oder „Sommerpause“. Anders als ein Termin hat er keine Uhrzeit, keinen Ort, keine Besonderheiten und keine Zusatzangebote. Er hat einen Namen, ein Datum (oder einen Zeitraum), eine optionale Notiz und auf Wunsch Gruppen.

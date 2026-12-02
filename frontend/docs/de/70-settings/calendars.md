@@ -9,7 +9,7 @@ description: Kalender anlegen, duplizieren, archivieren, wiederherstellen und l�
 Ein Verein kann mehrere Kalender haben, zum Beispiel einen pro Saison oder Abteilung. Hier legst du sie an und räumst sie auf.
 
 :::note
-Anlegen, duplizieren, archivieren und löschen dürfen nur **Admins**. Alle anderen können Kalender öffnen oder ansehen.
+Anlegen, duplizieren, archivieren und löschen darfst du mit der Berechtigung **Kalender verwalten** (standardmäßig nur Admins). Alle anderen können Kalender öffnen oder ansehen.
 :::
 
 Öffne in der Seitenleiste **Verein verwalten** und wechsle auf den Tab **Kalender**.

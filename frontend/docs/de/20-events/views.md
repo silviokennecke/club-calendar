@@ -14,8 +14,8 @@ Das Monatsraster zeigt alle Tage mit ihren Terminen. Sind es mehr, als in ein Fe
 
 - **Tag anklicken**: Rechts öffnet sich die Tagesansicht mit allen Terminen dieses Tages. Mit dem Schließen-Button oder der Taste Esc blendest du sie wieder aus.
 - **Termin anklicken**: öffnet den Termin.
-- **Tag doppelklicken** (Bearbeiter, Admins): legt einen Termin an diesem Tag an.
-- Als Bearbeiter oder Admin kannst du Termine auf einen anderen Tag ziehen, siehe [Termine verschieben](help:events/edit#termin-verschieben).
+- **Tag doppelklicken** (mit der Berechtigung **Termine bearbeiten**): legt einen Termin an diesem Tag an.
+- Mit der Berechtigung **Termine bearbeiten** kannst du Termine auf einen anderen Tag ziehen, siehe [Termine verschieben](help:events/edit#termin-verschieben).
 
 Feiertage deiner [Feiertagskalender](help:organize/holidays) erscheinen im Raster und lassen sich nicht bearbeiten.
 
@@ -47,7 +47,7 @@ Auf dem Smartphone gibt es die Monatsansicht mit einer Terminliste für den gew�
 
 ## Archivierte Kalender
 
-Ist ein Kalender archiviert, steht oben ein Hinweis, dass er schreibgeschützt ist. Termine lassen sich ansehen und exportieren, aber nicht ändern, anlegen oder verschieben. Admins können die Archivierung mit **Archivierung aufheben** beenden, siehe [Kalender verwalten](help:settings/calendars).
+Ist ein Kalender archiviert, steht oben ein Hinweis, dass er schreibgeschützt ist. Termine lassen sich ansehen und exportieren, aber nicht ändern, anlegen oder verschieben. Wer Kalender verwalten darf, kann die Archivierung mit **Archivierung aufheben** beenden, siehe [Kalender verwalten](help:settings/calendars).
 
 ![Monatsansicht mit geöffneter Tagesansicht](shot:views-month-day-panel)
 

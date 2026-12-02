@@ -30,6 +30,7 @@ These settings only affect you. You find them on your profile page (**My profile
 These settings apply to all members of a club or calendar.
 
 - [Manage the club](help:settings/club)
+- [Roles and permissions](help:settings/roles)
 - [Manage calendars](help:settings/calendars)
 - [Settings of a calendar](help:settings/calendar-settings)
 - [Delete a club](help:settings/delete-club)

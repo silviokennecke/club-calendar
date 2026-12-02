@@ -7,7 +7,7 @@ description: How to create a feed, change it, copy its address and delete it.
 # Create and manage a feed
 
 :::note
-You need the admin role for this. Editors can only view feeds, viewers and members do not see them.
+You need the permission **Manage feeds** (by default admins only). With **View feeds** you can only see feeds, and the address of private feeds also needs **See the address of private feeds**. Only whoever may manage feeds can manage feed members.
 :::
 
 ## Create a feed
@@ -44,7 +44,7 @@ Club members can read a private feed without knowing the secret if you assign th
 2. Search for members by name or e-mail and select them, or paste a list of e-mail addresses (one per line or separated by commas). Only addresses of existing club members are added.
 3. Confirm with **Add** and then **Done**.
 
-The list shows whether someone was **Assigned** by you or **Joined themselves** with the secret. Search and filter help in long lists. To take access away, click **Remove** or select several people and click **Remove selected**. They stay club members, they just no longer see the feed. Editors and admins always read feeds through their role.
+The list shows whether someone was **Assigned** by you or **Joined themselves** with the secret. Search and filter help in long lists. To take access away, click **Remove** or select several people and click **Remove selected**. They stay club members, they just no longer see the feed. Whoever has the permission **Open all private feeds** always reads private feeds through their role (by default viewers, editors and admins).
 
 ## Delete a feed
 

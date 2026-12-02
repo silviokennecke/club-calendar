@@ -9,7 +9,7 @@ description: Select events and publish, mark as draft, delete or assign them tog
 Instead of opening each event, select several and change them in one step.
 
 :::note
-You need the Editor or Admin role for this. Viewers don't see the checkboxes.
+You need the permission **Edit events**. Publishing, withdrawing and deleting also need **Publish events**. Without permission you don't see the checkboxes.
 :::
 
 ## How to do it

@@ -7,7 +7,7 @@ description: Treffpunkte mit Adresse und optionaler Kartenposition anlegen.
 # Orte
 
 :::note
-Orte anlegen, ändern und löschen dürfen Bearbeiter und Admins. Betrachter sehen sie nur.
+Orte anlegen, ändern und löschen darfst du mit der Berechtigung **Orte verwalten**. Ohne sie kannst du Orte nur ansehen.
 :::
 
 Ein Ort ist ein Treffpunkt deines Vereins, z. B. das Vereinsheim, mit Adresse und optional einer Position auf der Karte. Orte gehören zum ganzen Verein und stehen in allen seinen Kalendern zur Verfügung.

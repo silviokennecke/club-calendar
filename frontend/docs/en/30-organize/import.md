@@ -9,7 +9,7 @@ description: Bring events from an ICS file into your calendar.
 If you have events in another calendar app or in a spreadsheet, you can export them as an ICS file and bring them in here. An ICS file is a standard format for calendar events.
 
 :::note
-You need the Editor or Admin role for this. Archived calendars can't be imported into.
+You need the permission **Edit events**. The import only creates new locations if you may also **Manage locations**. Archived calendars can't be imported into.
 :::
 
 ## Step by step

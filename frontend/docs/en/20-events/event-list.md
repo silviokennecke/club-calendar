@@ -37,11 +37,11 @@ Above the table you search the name with **Search events…** and filter by audi
 
 ## Create new events
 
-Editors and admins see **Create event** at the top. The menu next to it offers **From template** and **Import events**. See [Your first event](help:events/first-event).
+With the permission **Edit events** you see **Create event** at the top. The menu next to it offers **From template** and **Import events**. See [Your first event](help:events/first-event).
 
 ## Select several events
 
-Editors and admins have a checkbox in front of every event. When you select events, a bar appears at the bottom with bulk actions, such as publishing or deleting. Details under [Bulk actions](help:organize/bulk).
+With the permission **Edit events** you have a checkbox in front of every event. When you select events, a bar appears at the bottom with bulk actions, such as publishing or deleting. Details under [Bulk actions](help:organize/bulk).
 
 ## When the list is empty
 

@@ -7,7 +7,7 @@ description: Einen Verein mit allen Daten endgültig löschen.
 # Verein löschen
 
 :::note
-Das dürfen nur **Admins**. Allen anderen wird der Bereich nicht angezeigt.
+Das dürfen nur Mitglieder mit der Rolle **Admin**. Allen anderen wird der Bereich nicht angezeigt. Das lässt sich nicht an andere Rollen vergeben.
 :::
 
 :::warning

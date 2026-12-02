@@ -30,6 +30,7 @@ Diese Einstellungen betreffen nur dich. Du findest sie auf deiner Profilseite (*
 Diese Einstellungen gelten für alle Mitglieder eines Vereins oder Kalenders.
 
 - [Verein verwalten](help:settings/club)
+- [Rollen und Berechtigungen](help:settings/roles)
 - [Kalender verwalten](help:settings/calendars)
 - [Einstellungen eines Kalenders](help:settings/calendar-settings)
 - [Verein löschen](help:settings/delete-club)

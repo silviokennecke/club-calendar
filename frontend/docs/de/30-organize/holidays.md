@@ -9,7 +9,7 @@ description: Feiertags- und Ferienkalender vordefiniert (OpenHolidays) oder übe
 Mit einem Feiertagskalender zeigt dein Kalender gesetzliche Feiertage oder Schulferien an. In [Terminserien](help:organize/series) kannst du diese Tage automatisch auslassen.
 
 :::note
-Ansehen kann jedes Mitglied. Zum Hinzufügen, Aktualisieren und Löschen brauchst du die Rolle Bearbeiter oder Admin.
+Ansehen kannst du sie mit der Berechtigung **Kalender ansehen**. Zum Hinzufügen, Aktualisieren und Löschen brauchst du **Feiertage verwalten**.
 :::
 
 ## Feiertagskalender hinzufügen

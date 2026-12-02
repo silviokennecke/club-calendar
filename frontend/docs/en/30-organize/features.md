@@ -7,7 +7,7 @@ description: Optional additions to an event, for example bonus shooting.
 # Extras
 
 :::note
-Editors and admins can create, change and delete extras. Viewers can only see them.
+You need the permission **Manage extras** to create, change and delete extras. Without it you can only see them.
 :::
 
 Extras are optional additions to an event, e.g. "Bonus shooting". You pick them when creating an event. Unlike [badges](help:organize/properties), they have no symbol. They belong to a single calendar.

@@ -11,13 +11,14 @@ Nobody is simply added to a club. Anyone who should join receives an invitation 
 ## Invite someone
 
 :::note
-You need the Admin role for this.
+You need the permission **Invite members** (by default admins only).
 :::
 
 1. Open **Manage club** and the **Members** tab.
 2. In the **Invite by email** section, enter the **Email address**.
-3. Choose the **Role**: viewers may only read, editors make changes, admins also manage members.
-4. Click **Send invitation**.
+3. Click **Send invitation**.
+
+Invited people first become **Members**. You give further roles after they accept, in the member list, see [Roles and permissions](help:settings/roles).
 
 You always see the same confirmation, whether the address is known or not. If the person is already a member, nothing is sent.
 
@@ -61,3 +62,4 @@ The invitation is sent anyway. The person can create an account via the link, co
 
 - [Members](help:team/members)
 - [Roles](help:getting-started/roles)
+- [Roles and permissions](help:settings/roles)

@@ -7,7 +7,7 @@ description: Optionale Extras an einem Termin, zum Beispiel Bonusschießen.
 # Zusatzangebote
 
 :::note
-Zusatzangebote anlegen, ändern und löschen dürfen Bearbeiter und Admins. Betrachter sehen sie nur.
+Zusatzangebote anlegen, ändern und löschen darfst du mit der Berechtigung **Zusatzangebote verwalten**. Ohne sie kannst du sie nur ansehen.
 :::
 
 Zusatzangebote sind optionale Extras an einem Termin, z. B. „Bonusschießen“. Du wählst sie beim Anlegen eines Termins aus. Anders als [Besonderheiten](help:organize/properties) haben sie kein Symbol. Sie gehören zu einem einzelnen Kalender.
