@@ -11,6 +11,7 @@ import {
   authHeaders,
   createVerifiedUser,
   login,
+  openProfileFromMenu,
   seedClub,
 } from "./helpers";
 
@@ -35,10 +36,7 @@ async function openProfile(
   // The calendar page stores the club as "last used" a moment after it opened; only then does
   // /profile (which has no club in its URL) render inside the app shell for good.
   await expect.poll(async () => (await me(request, s.headers)).lastClubId).toBe(s.clubId);
-  await page
-    .getByRole("complementary")
-    .getByRole("link", { name: /Mein Profil/ })
-    .click();
+  await openProfileFromMenu(page);
   await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
   if (tab) await openProfileTab(page, tab);
 }
@@ -88,10 +86,7 @@ test.describe("Profil", () => {
     await login(page, s.email);
     await page.waitForURL(/\/clubs/);
     await page.goto(`/clubs/${s.clubId}/calendars/${s.calendarId}`);
-    await page
-      .getByRole("complementary")
-      .getByRole("link", { name: /Mein Profil/ })
-      .click();
+    await openProfileFromMenu(page);
     await expect(page).toHaveURL(/\/profile$/);
     await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Profil Kopf" })).toBeVisible();

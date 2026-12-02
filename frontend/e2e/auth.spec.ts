@@ -4,6 +4,7 @@ import {
   continueWithEmail,
   createVerifiedUser,
   login,
+  openProfileFromMenu,
   loginPassword,
   seedClub,
 } from "./helpers";
@@ -157,10 +158,7 @@ test.describe("Login", () => {
           (await (await request.get(`${API}/api/auth/me`, { headers })).json()).lastClubId,
       )
       .toBe(clubId);
-    await page
-      .getByRole("complementary")
-      .getByRole("link", { name: /Mein Profil/ })
-      .click();
+    await openProfileFromMenu(page);
     await page.getByRole("main").getByRole("button", { name: "Abmelden", exact: true }).click();
     await expect(page).toHaveURL(/\/login/);
     await expect(second).toHaveURL(/\/login/);

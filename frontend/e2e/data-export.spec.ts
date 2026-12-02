@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { confirmStepUp, createVerifiedUser, login, seedClub } from "./helpers";
+import { confirmStepUp, createVerifiedUser, login, openProfileFromMenu, seedClub } from "./helpers";
 import { readFileSync } from "node:fs";
 
 test.use({ locale: "de-DE", timezoneId: "Europe/Berlin" });
@@ -13,10 +13,7 @@ test("Daten herunterladen: Datei kommt an, zweiter Versuch in der Stunde wird be
   await login(page, email);
   await page.waitForURL(/\/clubs/);
   await page.goto(`/clubs/${club.clubId}/calendars/${club.calendarId}`);
-  await page
-    .getByRole("complementary")
-    .getByRole("link", { name: /Mein Profil/ })
-    .click();
+  await openProfileFromMenu(page);
   await page
     .getByRole("navigation", { name: "Profilbereiche" })
     .getByRole("link", { name: "Datenschutz" })

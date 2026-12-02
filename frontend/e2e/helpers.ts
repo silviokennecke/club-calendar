@@ -114,7 +114,7 @@ export async function inviteAndAccept(
   clubId: string,
   memberHeaders: Record<string, string>,
   inviteeEmail: string,
-  role?: "viewer" | "editor" | "admin",
+  role?: "member" | "viewer" | "editor" | "admin",
 ) {
   const invited = await request.post(`${API}/api/clubs/${clubId}/invitations`, {
     headers: memberHeaders,
@@ -272,4 +272,10 @@ export async function setPresenceSimulation(
   enabled: boolean,
 ) {
   await cdp.send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId, enabled });
+}
+
+/** Opens the profile through the user menu at the bottom of the sidebar. */
+export async function openProfileFromMenu(page: Page) {
+  await page.getByRole("complementary").locator(".ap-usertrigger").click();
+  await page.getByRole("menuitem", { name: "Profileinstellungen" }).click();
 }

@@ -31,6 +31,7 @@ test.describe("Einstellungen", () => {
       "Besonderheiten",
       "Zusatzangebote",
       "Feiertage",
+      "Berechtigungen",
     ]);
     await expect(tabs.getByRole("link", { name: "Allgemein" })).toHaveAttribute(
       "aria-current",

@@ -33,7 +33,7 @@ test("das Hilfezentrum ist ohne Anmeldung erreichbar und durchsuchbar", async ({
   await page.keyboard.press("/");
   const search = page.getByRole("combobox", { name: /Hilfe durchsuchen/ });
   await expect(search).toBeFocused();
-  await search.fill("Verein");
+  await search.fill("Verein und Kalender einrichten");
   await page
     .getByRole("option", { name: /Verein und Kalender einrichten/ })
     .first()
