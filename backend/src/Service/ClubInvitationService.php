@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\ClubRole;
 use App\Exception\ApiProblemException;
 use App\Message\SendClubInvitationMail;
+use App\Permission\SystemRole;
 use App\Security\AuthRateLimiter;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -245,13 +246,22 @@ readonly class ClubInvitationService
             $this->em->lock($club, LockMode::PESSIMISTIC_WRITE);
             $this->refreshLocked($invitation); // claimed by a parallel request in the meantime?
             $this->assertAnswerable($user, $invitation);
-            if (null === $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user])) {
+            $joined = null === $this->em->getRepository(ClubUser::class)->findOneBy(['club' => $club, 'user' => $user]);
+            if ($joined) {
                 $this->quota->assertRoom(Quota::MEMBERS_PER_CLUB, $club);
                 $this->quota->assertRoom(Quota::CLUBS_PER_USER, $user);
                 $this->em->persist((new ClubUser())->setClub($club)->setUser($user)->setRole($invitation->getRole()));
             }
             $invitation->resolve(ClubInvitation::ACCEPTED, $this->now());
             $this->em->flush();
+            if ($joined) {
+                $roleId = SystemRole::from($invitation->getRole()->value)->id();
+                $this->audit->record(AuditAction::MemberRoleAssigned, 'club_user', $club->getId(), $club->getId(), null, [
+                    'targetUserId' => $user->getId(),
+                    'roleId' => $roleId,
+                    'roleName' => (string) $this->em->getConnection()->fetchOne('SELECT name FROM role WHERE id = ?', [$roleId]),
+                ]);
+            }
 
             return ['id' => $club->getId(), 'name' => $club->getName(), 'timezone' => $club->getTimezone()];
         });

@@ -548,4 +548,97 @@ class RoleManagementTest extends WebTestCase
         $this->assertSame('R', $rows[0]['context']['roleName']);
         $this->assertSame($other->getId(), $rows[1]['context']['targetUserId']);
     }
+
+    private function invite(string $email, string $role): string
+    {
+        $this->assertSame(204, $this->req($this->admin, 'POST', $this->base('/invitations'), ['email' => $email, 'role' => $role])['status']);
+        $user = TestHelper::createUser(self::$em, self::$hasher, $email);
+        $list = $this->req($user, 'GET', '/api/invitations');
+
+        return $list['body'][0]['id'].'|'.$user->getId();
+    }
+
+    public function testAcceptingAnInvitationAuditsTheGrantedRole(): void
+    {
+        foreach (['viewer' => '00000000-0000-7000-8000-000000000003', 'member' => '00000000-0000-7000-8000-000000000004'] as $role => $roleId) {
+            [$invId, $userId] = explode('|', $this->invite($role.'@example.com', $role));
+            $user = self::$em->find(User::class, $userId);
+            $this->assertSame(200, $this->req($user, 'POST', '/api/invitations/'.$invId.'/accept')['status']);
+            $rows = array_values(array_filter($this->audit('member.role_assigned'), static fn (array $r) => ($r['context']['targetUserId'] ?? null) === $userId));
+            $this->assertCount(1, $rows);
+            $this->assertSame($roleId, $rows[0]['context']['roleId']);
+            $this->assertSame($userId, $rows[0]['actor_id']);
+            $this->assertSame($this->club->getId(), $rows[0]['entity_id']);
+            $this->assertStringNotContainsString('@', json_encode($rows[0]['context']));
+        }
+    }
+
+    public function testInvitationAuditRollsBackAndRespectsRetention(): void
+    {
+        [$invId, $userId] = explode('|', $this->invite('rb@example.com', 'editor'));
+        $service = static::getContainer()->get(\App\Service\ClubInvitationService::class);
+        $user = self::$em->find(User::class, $userId);
+        try {
+            self::$em->wrapInTransaction(function () use ($service, $user, $invId): void {
+                $service->accept($user, $invId, null);
+                throw new \RuntimeException('abort');
+            });
+        } catch (\RuntimeException) {
+            static::getContainer()->get('doctrine')->resetManager();
+            self::$em = static::getContainer()->get(EntityManagerInterface::class);
+        }
+        $this->assertSame([], $this->audit('member.role_assigned'));
+
+        $header = TestHelper::authHeader(self::$em->find(User::class, $userId), self::$tokens);
+        static::ensureKernelShutdown();
+        $_SERVER['AUDIT_RETENTION_DAYS'] = $_ENV['AUDIT_RETENTION_DAYS'] = '0';
+        try {
+            $client = static::createClient();
+            $r = TestHelper::jsonRequest($client, 'POST', '/api/invitations/'.$invId.'/accept', [], $header);
+            $this->assertSame(200, $r['status']);
+            $this->assertSame(0, (int) static::getContainer()->get(EntityManagerInterface::class)->getConnection()->fetchOne("SELECT COUNT(*) FROM audit_entry WHERE action = 'member.role_assigned'"));
+        } finally {
+            unset($_SERVER['AUDIT_RETENTION_DAYS'], $_ENV['AUDIT_RETENTION_DAYS']);
+            static::ensureKernelShutdown();
+            self::$client = static::createClient();
+            self::$em = static::getContainer()->get(EntityManagerInterface::class);
+            self::$tokens = static::getContainer()->get(TokenService::class);
+        }
+    }
+
+    public function testDeletingCalendarAndResourceRemovesRoleEntries(): void
+    {
+        $club = self::$em->find(Club::class, $this->club->getId());
+        $loc = TestHelper::createLocation(self::$em, $club);
+        $res = (new \App\Entity\Resource())->setClub($club)->setName('Halle')->setLocation($loc);
+        self::$em->persist($res);
+        $custom = $this->customRole([], 'Mixed');
+        $editor = self::$em->getReference(Role::class, SystemRole::Editor->id());
+        foreach ([$custom, $editor] as $role) {
+            self::$em->persist(new RoleScope($role, Scope::CalendarRead, $this->calA->getId()));
+            self::$em->persist(new RoleScope($role, Scope::CalendarRead, $this->calB->getId()));
+            self::$em->persist(new RoleScope($role, Scope::ResourceCalendarRead, $res->getId()));
+        }
+        self::$em->flush();
+        $resId = $res->getId();
+
+        $this->assertSame(200, $this->req($this->admin, 'DELETE', $this->base('/calendars/'.$this->calA->getId()))['status']);
+        $this->assertSame(200, $this->req($this->admin, 'DELETE', $this->base('/resources/'.$resId))['status']);
+
+        foreach ([$custom->getId(), SystemRole::Editor->id()] as $roleId) {
+            $this->assertSame([$this->calB->getId()], self::$em->getConnection()->fetchFirstColumn('SELECT entity_id FROM role_scope WHERE role_id = ? AND entity_id IS NOT NULL', [$roleId]));
+        }
+    }
+
+    public function testRoleApiHidesOrphanedEntries(): void
+    {
+        $custom = $this->customRole([], 'Orphan');
+        self::$em->persist(new RoleScope($custom, Scope::CalendarRead, $this->calA->getId()));
+        self::$em->persist(new RoleScope($custom, Scope::CalendarRead, '00000000-0000-7000-8000-0000000000ff'));
+        self::$em->flush();
+
+        $roles = $this->req($this->admin, 'GET', $this->base('/roles'))['body'];
+        $item = array_values(array_filter($roles, static fn (array $r) => 'Orphan' === $r['name']))[0];
+        $this->assertSame([['scope' => 'calendar.read', 'entityId' => $this->calA->getId()]], $item['scopes']);
+    }
 }

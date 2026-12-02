@@ -291,11 +291,14 @@ readonly class RoleService
     private function storedEntries(Club $club, Role $role): array
     {
         $out = [];
-        $calendars = $role->isSystem() ? $this->clubIds('calendar', $club) : null;
-        $resources = $role->isSystem() ? $this->clubIds('resource', $club) : null;
+        $calendars = $this->clubIds('calendar', $club);
+        $resources = $this->clubIds('resource', $club);
         foreach ($this->em->getRepository(RoleScope::class)->findBy(['role' => $role]) as $row) {
             $id = $row->getEntityId();
-            if ($role->isSystem() && (null === $id || (!isset($calendars[$id]) && !isset($resources[$id])))) {
+            if ($role->isSystem() && null === $id) {
+                continue;
+            }
+            if (null !== $id && !isset($calendars[$id]) && !isset($resources[$id])) {
                 continue;
             }
             $out[self::key($row->getScope(), $id)] = $row;

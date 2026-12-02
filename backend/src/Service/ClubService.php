@@ -15,6 +15,7 @@ use App\Enum\FeedSignup;
 use App\Exception\ApiProblemException;
 use App\Permission\ClubRoleReader;
 use App\Permission\ClubRoleSql;
+use App\Permission\RoleScopeCleaner;
 use App\Permission\Scope;
 use App\Permission\ScopeChecker;
 use Doctrine\DBAL\LockMode;
@@ -43,6 +44,7 @@ readonly class ClubService
         private readonly ClubRoleReader $roleReader,
         private readonly MemberRoleService $memberRoles,
         private readonly AuditRecorder $audit,
+        private readonly RoleScopeCleaner $roleScopes,
     ) {
     }
 
@@ -226,8 +228,11 @@ readonly class ClubService
 
     public function deleteClub(Club $club): void
     {
-        $this->em->remove($club);
-        $this->em->flush();
+        $this->em->wrapInTransaction(function () use ($club): void {
+            $this->roleScopes->forClub($club->getId());
+            $this->em->remove($club);
+            $this->em->flush();
+        });
     }
 
     public const MEMBERS_MAX_PER_PAGE = 100;

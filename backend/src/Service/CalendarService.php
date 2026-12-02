@@ -15,6 +15,7 @@ use App\Entity\EventTemplateTargetGroup;
 use App\Entity\Feature;
 use App\Entity\Location;
 use App\Entity\Property;
+use App\Permission\RoleScopeCleaner;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -22,6 +23,7 @@ class CalendarService
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly RoleScopeCleaner $roleScopes,
         private readonly UsageCounts $counts,
         private readonly Quota $quota,
         private readonly CalendarReferences $references,
@@ -120,8 +122,11 @@ class CalendarService
                 $this->em->remove($link);
             }
         }
-        $this->em->remove($calendar);
-        $this->em->flush();
+        $this->em->wrapInTransaction(function () use ($calendar): void {
+            $this->roleScopes->forEntities([$calendar->getId()]);
+            $this->em->remove($calendar);
+            $this->em->flush();
+        });
     }
 
     public function archiveCalendar(Calendar $calendar): array

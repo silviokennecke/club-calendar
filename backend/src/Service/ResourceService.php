@@ -10,6 +10,7 @@ use App\Entity\Resource;
 use App\Entity\User;
 use App\Enum\ResourceType;
 use App\Exception\ApiProblemException;
+use App\Permission\RoleScopeCleaner;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -20,6 +21,7 @@ readonly class ResourceService
 
     public function __construct(
         private EntityManagerInterface $em,
+        private RoleScopeCleaner $roleScopes,
         private Quota $quota,
         private ResourceFavoriteService $favorites,
         private ResourceAccess $access,
@@ -97,8 +99,12 @@ readonly class ResourceService
 
     public function delete(string $id, Club $club): void
     {
-        $this->em->remove($this->find($id, $club));
-        $this->em->flush();
+        $resource = $this->find($id, $club);
+        $this->em->wrapInTransaction(function () use ($resource): void {
+            $this->roleScopes->forEntities([$resource->getId()]);
+            $this->em->remove($resource);
+            $this->em->flush();
+        });
     }
 
     private function find(string $id, Club $club): Resource
