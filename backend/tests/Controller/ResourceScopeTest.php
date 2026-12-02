@@ -175,6 +175,7 @@ class ResourceScopeTest extends WebTestCase
         $busy = $this->events($this->userWith([[Scope::ResourceCalendarRead, $this->res1]]));
         $this->assertSame(200, $busy['status']);
         $this->assertSame(['calendarName', 'date', 'dateEnd', 'isAllDay', 'timeBegin', 'timeEnd', 'timezone'], $this->sortedKeys($busy['body'][0]));
+        $this->assertSame('Alpha Cal', $busy['body'][0]['calendarName']);
 
         $full = $this->events($this->userWith([[Scope::ResourceCalendarDetails, $this->res1]]));
         $this->assertSame('Pub', $full['body'][0]['name']);

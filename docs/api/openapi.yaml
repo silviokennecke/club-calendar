@@ -304,7 +304,7 @@ info:
     | `list_event_templates`, `get_event_template` | read | `calendar.read` | |
     | `list_resources` | read | `resource.calendar.read` per resource (or `club.resources.manage`) | resources (Ressourcen) of a club with booking rules, only those the caller may see (full shape with `resource.calendar.details` or `club.resources.manage`) |
     | `list_resource_events` | read | `resource.calendar.read` on the resource | `from`/`to` required, `limit`/`offset`; events at the resource's location over all calendars; names and ids need `resource.calendar.details` on the resource, drafts only of calendars where the user has `calendar.drafts.read` |
-    | `check_event_conflicts` | read | `calendar.events.write` on the calendar | a conflicting event carries id and title only when the user may read its calendar (`calendar.read`, drafts also `calendar.drafts.read`), else it is an anonymous busy period; resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
+    | `check_event_conflicts` | read | `calendar.events.write` on the calendar | a conflicting event carries id and title only when the user may read its calendar (`calendar.read`, drafts also `calendar.drafts.read`), else it is an anonymous busy period (`calendarName` and `isDraft` always given, never the calendar id); resource conflicts of a planned event (`locationId`, `date`, optional `dateEnd`/times/`isAllDay`/`isDraft` (default false)/`timezone`/`eventId`); never writes; `{conflicts, blocking}`; archived calendars allowed |
     | `list_feeds`, `get_feed` | read | `club.feeds.read` | the shared secret is included only with `club.feeds.secret` |
     | `create_event_draft` | write | `calendar.events.write` | always a draft; calendar not archived; no series; optional `type` (`event` default \| `notice`): a notice (Hinweis) is all-day, optionally multi-day (`dateEnd`), takes only name, date, `dateEnd`, note and `targetGroupIds` (no times, location, badges, extras, template: 422), is shown in the PDF export and the web feed views but not in ICS |
     | `update_event_draft` | write | `calendar.events.write` | also for notices (type cannot change); only events that are still drafts (else `event_not_draft`); stays a draft; only this event |
@@ -4222,7 +4222,7 @@ paths:
         cache. Needs `resource.calendar.read` on the resource (`club.resources.manage` does not
         grant it). With `resource.calendar.details` on the resource the items are full (`ResourceEvent`), drafts only of
         calendars where the user has `calendar.drafts.read`; without it only busy-only items (`ResourceBusyItem`: no id,
-        name or calendar id) of published events. A resource without the read right, an unknown id and a resource of
+        name or calendar id, but always `calendarName`) of published events. A resource without the read right, an unknown id and a resource of
         another club are the same 404 `resource_not_found` (no existence leak); a non-member is 403.
       operationId: listResourceEvents
       parameters:
