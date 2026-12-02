@@ -355,6 +355,7 @@ export default function ResourcesPage() {
       {editing && (
         <FormDialog
           open
+          xl
           onOpenChange={(o) => !o && guard.guard(close)}
           title={t(creating ? "settings.resources.createTitle" : "settings.resources.editTitle")}
           description={

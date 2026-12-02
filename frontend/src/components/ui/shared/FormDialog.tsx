@@ -15,6 +15,8 @@ interface FormDialogProps {
   actions: ReactNode;
   onSubmit: () => void;
   wide?: boolean;
+  /** Extra wide (880px), e.g. for a permission matrix. */
+  xl?: boolean;
   /** Where focus goes when the dialog closes (default: the element that opened it). */
   finalFocus?: () => HTMLElement | null;
 }
@@ -33,13 +35,14 @@ export function FormDialog({
   actions,
   onSubmit,
   wide,
+  xl,
   finalFocus,
 }: FormDialogProps) {
   return (
     <DialogFrame
       open={open}
       onOpenChange={onOpenChange}
-      className={wide ? "ap-dialog--wide" : undefined}
+      className={xl ? "ap-dialog--xl" : wide ? "ap-dialog--wide" : undefined}
       finalFocus={finalFocus ? () => finalFocus() ?? true : undefined}
     >
       <DialogPrimitive.Title className="t-h2">{title}</DialogPrimitive.Title>

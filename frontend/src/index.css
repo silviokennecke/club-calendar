@@ -4443,7 +4443,7 @@
   }
   .ap-matrix th,
   .ap-matrix td {
-    padding: var(--space-3);
+    padding: var(--space-1) var(--space-2);
     border-bottom: 1px solid var(--border);
     background: var(--surface-raised);
     vertical-align: middle;
@@ -4452,7 +4452,7 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    min-width: 7.5rem;
+    min-width: 6rem;
     text-align: center;
     font: 600 0.8125rem/1.125rem var(--font-sans);
     background: var(--surface-sunken);
@@ -4462,8 +4462,8 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    min-width: 11rem;
-    max-width: 18rem;
+    min-width: 10rem;
+    max-width: 16rem;
     text-align: left;
   }
   .ap-matrix thead th:first-child {
@@ -4490,7 +4490,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0;
   }
   .ap-matrix-col > .ap-row {
     gap: 0;
@@ -4525,7 +4525,7 @@
     }
     .ap-matrix th,
     .ap-matrix td {
-      padding: var(--space-2);
+      padding: var(--space-1);
     }
   }
 }
