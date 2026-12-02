@@ -150,3 +150,15 @@ describe("AppErrorBoundary", () => {
     ).toHaveFocus();
   });
 });
+
+describe("ErrorScreen without app providers", () => {
+  it("renders with the real instance-name hook (route errorElement sits outside the query provider)", async () => {
+    vi.doUnmock("@/lib/appName");
+    vi.resetModules();
+    const { ErrorScreen: Screen } = await import("../ErrorPage");
+    render(<Screen kind="load" />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: de.errorPage.load.title }),
+    ).toBeInTheDocument();
+  });
+});

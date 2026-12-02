@@ -5,6 +5,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Button, buttonClass, type Glyph } from "@/components/ui/shared";
 import { classifyError, type ErrorKind } from "@/lib/loadError";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { ReactQueryProvider } from "@/lib/react-query-provider";
 
 const ICONS: Record<ErrorKind, Glyph> = { notFound: "search", load: "refresh", generic: "alert" };
 
@@ -46,7 +47,16 @@ interface ErrorScreenProps {
  * around the whole provider tree. The navigation uses plain links and a reload (a fresh document
  * is the most robust way out of a broken app state).
  */
-export function ErrorScreen({ kind, error }: ErrorScreenProps) {
+export function ErrorScreen(props: ErrorScreenProps) {
+  // Own query client: the route `errorElement` and the outer boundary render outside the app's provider.
+  return (
+    <ReactQueryProvider>
+      <ErrorScreenContent {...props} />
+    </ReactQueryProvider>
+  );
+}
+
+function ErrorScreenContent({ kind, error }: ErrorScreenProps) {
   const { t, i18n } = useTranslation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
