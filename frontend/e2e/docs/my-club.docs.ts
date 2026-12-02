@@ -63,7 +63,7 @@ async function seed(page: Page, lang: Lang) {
     data: { language: lang },
   });
   expect(lng.ok()).toBeTruthy();
-  await inviteAndAccept(request, clubId, headers, MEMBER_EMAIL, "member" as never);
+  await inviteAndAccept(request, clubId, headers, MEMBER_EMAIL, "member");
   const sub = await request.put(`${API}/api/clubs/${clubId}/my-subscription`, {
     headers: memberHeaders,
     data: { feedIds: [feed.id], targetGroupIds: [groups["Jugend"]] },

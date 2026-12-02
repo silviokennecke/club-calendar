@@ -89,14 +89,12 @@ for (const lang of LANGS) {
       const hallResource = await post("resources", {
         locationId: hall.id,
         name: "Schützenhaus Waldblick",
-        visibility: "members",
         allowDoubleBooking: false,
         bufferMinutes: 60,
       });
       await post("resources", {
         locationId: room.id,
         name: "Vereinsheim Nebenraum",
-        visibility: "staff",
         allowDoubleBooking: true,
       });
       await post("calendars", { name: "Jugendabteilung" });
