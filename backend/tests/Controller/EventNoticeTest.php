@@ -184,7 +184,7 @@ class EventNoticeTest extends WebTestCase
         $this->assertSame('new', $r['body']['events'][0]['status'] ?? $r['body']['entries'][0]['status'] ?? null);
     }
 
-    public function testPublicFeedDetailOfNoticeIs404(): void
+    public function testPublicFeedDetailOfPublishedNoticeIsServed(): void
     {
         $cal = self::$em->getRepository(\App\Entity\Calendar::class)->find($this->calId);
         $feed = TestHelper::createFeed(self::$em, $this->club, [$cal], FeedVisibility::PUBLIC);
@@ -192,7 +192,8 @@ class EventNoticeTest extends WebTestCase
         $e = $this->req('POST', "{$this->base}/events", ['name' => 'E', 'date' => '2026-08-01', 'timeBegin' => '18:00', 'timeEnd' => '19:00', 'isDraft' => false])['body']['id'];
 
         self::$client->request('GET', "/api/feed/{$feed->getId()}/events/$n");
-        $this->assertSame(404, self::$client->getResponse()->getStatusCode());
+        $this->assertSame(200, self::$client->getResponse()->getStatusCode());
+        $this->assertStringContainsString('"type":"notice"', (string) self::$client->getResponse()->getContent());
         self::$client->request('GET', "/api/feed/{$feed->getId()}/events/$e");
         $this->assertSame(200, self::$client->getResponse()->getStatusCode());
     }

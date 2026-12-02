@@ -122,7 +122,10 @@ class EventExportPdfNoticeTest extends KernelTestCase
         $a = $this->notice('Ueberlappend', '2026-09-28', '2026-10-02');
         $this->notice('Ausserhalb', '2026-12-01');
         $this->notice('Ohne Gruppe', '2026-10-10');
+        $other = TestHelper::createTargetGroup($this->em, $this->calendar->getClub(), 'Erwachsene');
+        $b = $this->notice('Andere Gruppe', '2026-10-11');
         $this->em->persist((new EventTargetGroup())->setEvent($a)->setTargetGroup($tg));
+        $this->em->persist((new EventTargetGroup())->setEvent($b)->setTargetGroup($other));
         $this->em->flush();
 
         $html = $this->html('agenda', '2026-10-01', '2026-10-31');
@@ -131,7 +134,8 @@ class EventExportPdfNoticeTest extends KernelTestCase
 
         $filtered = $this->html('agenda', '2026-10-01', '2026-10-31', false, [$tg->getId()]);
         self::assertStringContainsString('Ueberlappend', $filtered);
-        self::assertStringNotContainsString('Ohne Gruppe', $filtered);
+        self::assertStringContainsString('Ohne Gruppe', $filtered);
+        self::assertStringNotContainsString('Andere Gruppe', $filtered);
     }
 
     public function testNoticesDoNotCountTowardEventCapAndHaveTheirOwn(): void

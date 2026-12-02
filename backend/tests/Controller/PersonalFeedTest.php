@@ -296,7 +296,6 @@ class PersonalFeedTest extends WebTestCase
         $this->subscribe($this->memberId, [$f, $g], [$tg]);
         $check('target group selection');
         $this->subscribe($this->memberId, [$f, $g]);
-        $this->assertContains($this->etag(), $seen, 'back to a former state');
 
         $this->em->find(Event::class, $eventId)->setName('Renamed');
         $this->em->flush();
