@@ -100,6 +100,22 @@ Hier steht die einzige maßgebliche Liste der offenen Sicherheitspunkte. Die Aud
 - **Stufe 3: asynchroner Datenexport, Import und PDF** mit Jobstatus und Ergebnisspeicher (`app.storage` ist
   vorbereitet, Flysystem lokal oder S3).
 
+## Offene Punkte: Rechte-System und Audit-Log
+
+- **Drei rote Tests auf `main`** (Baseline vor der Rechte-Arbeit, nicht davon verursacht):
+  `EventExportPdfNoticeTest::testWindowOverlapAndTargetGroupFilter`,
+  `EventNoticeTest::testPublicFeedDetailOfNoticeIs404` (die öffentliche Detailseite eines Hinweises liefert 200 statt 404)
+  und `IcsGoldenTest::testFeedAndExportMatchReference`.
+- **phpstan:** Fehler in `tests/Audit/AuditLogTest.php:190`, noch zu beheben.
+- **Audit-Log nur schreibend:** keine Lese-API und keine Oberfläche (Phase 3). Dafür kommen die Scopes `calendar.audit.read`
+  (Kalenderebene, braucht `calendar.read`) und `club.audit.read` (Einträge ohne Kalender), Standard nur Admin; die Sichtregel
+  der Konflikt-Sicht muss auf `context` von `event.double_booking_confirmed` angewendet werden. Bis dahin nur per DB.
+  Phase 2 (Termin-Änderungen, Bypass-Pfade Bulk/Serie/Import) und Phase 4 (weitere Entitäten) fehlen ebenfalls.
+- **Ziel-ID im Audit-Eintrag:** Beim Löschen eines Benutzers entfernt `AuthService::deleteMe` `context.targetUserId` aus den
+  Einträgen über ihn; ob weitere Felder (Rollen-Snapshots anderer Personen) bereinigt werden müssen, ist zu prüfen.
+- **Help-Screenshots nicht neu erzeugt:** Die Help-Seiten zu Rollen, Rechten und Ressourcen sind angepasst, die Screenshots
+  (`npm run docs:screenshots`) wurden noch nicht neu erzeugt.
+
 ## Offene Betriebspunkte
 
 - **Safari und SSO:** das State-Cookie ist `Secure; HttpOnly; SameSite=None` (Pfad `/api/auth/oauth`); `None` ist nötig, weil Apple per `form_post` zurückspringt (cross-site POST, Lax-Cookies fallen weg). Safari verhält sich dabei nicht zuverlässig, SSO dort prüfen und ggf. Cookie-Strategie anpassen. Kein Codefehler gefunden, die Cookie-Logik wurde mit Playwright WebKit bestätigt (nicht mit echtem Safari); der Lauf in echtem Safari steht aus.

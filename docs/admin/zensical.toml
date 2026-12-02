@@ -27,6 +27,7 @@ nav = [
     { "Privacy and data overview" = "privacy-data-overview.md" },
   ] },
   { "Clubs and members" = "clubs.md" },
+  { "Roles and permissions" = "roles-and-permissions.md" },
   { "Legal documents" = "legal.md" },
   { "Operations" = "operations.md" },
   { "Cache and storage" = "cache-and-storage.md" },

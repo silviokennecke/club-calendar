@@ -58,32 +58,39 @@ info:
     - Every `/api/*` route except `/api/feed/*` passes the JWT firewall. A route marked "no authentication"
       still rejects an *invalid* `Authorization` header with 401 (send none instead).
     - Authorization: club routes require club membership, calendar routes membership in the calendar's club
-      (403 otherwise). Members have one of four **roles** (`member` < `viewer` < `editor` < `admin`, each includes the
-      lower ones). Authorization is deny-by-default: a plain *member* belongs to the club but is not staff, so every
-      club- or calendar-scoped route is 403 `forbidden` for them except the allow-list `GET /api/auth/me`,
-      `GET /api/clubs` (minimal entries: `id`, `name`, `timezone`, `role`), `GET /api/clubs/{clubId}` (same minimal
-      fields plus `calendars`) and leaving the club (and the own-data and resource routes); a new route is staff-only
-      unless it is allow-listed on purpose. Exception: **roles with entity entries** for a calendar (`/api/clubs/{clubId}/roles`)
-      let a club member below editor read and edit what their scopes name on that calendar only, e.g. events, series,
-      templates, badges and extras, and read the club's locations and audiences (`calendar.read`). *Viewer* (the lowest
-      staff role) reads (club, calendars, events, reference data, members, `events.ics`, `events.pdf`); *editor* also
-      creates, changes and deletes events, series, templates, locations, badges (properties), extras (features), audiences (target groups) and
-      holiday calendars (import, bulk and series included) and reads the feeds of the club (their addresses
-      and secrets); *admin* also changes and deletes the club, creates/changes/archives/duplicates/deletes
-      calendars, manages feeds, invitations, members and roles. A role too low is 403 (`Forbidden`). The club-wide
-      routes check scopes: `club.settings.edit` (club settings), `club.calendars.manage` (create, duplicate, archive,
-      delete calendars), `club.members.read`, `club.members.invite` (invitations; roles above `member` also need
-      `club.permissions.manage`), `club.permissions.manage` (change role, remove others), `club.locations.manage`,
-      `club.groups.manage`, `club.resources.manage`, `club.feeds.read|secret|manage` (feed members need `manage`;
-      editors no longer have it) and `club.feeds.private_access` (open PRIVATE feeds without an assignment);
-      deleting a club is reserved to the system role Admin. Anyone, a plain member and a viewer included, may
-      leave a club (`DELETE …/members/{ownId}`). A club never has zero members or zero admins: the last admin can
-      neither be demoted, removed nor leave (`422 last_admin`) and cannot delete the account
-      (`422 last_admin_of_club`) while other members remain. Writes to an **archived** calendar are 403 (reads
-      stay possible). Locations and audiences (target groups) belong to the club
-      (`/api/clubs/{clubId}/…`, shared by all its calendars): reads need membership, writes the editor role, and
-      archiving a calendar does not block them. Their names are unique per club. Badges (properties) and extras (features) stay
-      per calendar (`/api/calendars/{calendarId}/…`, names unique per calendar; writes to an archived calendar are 403).
+      (403 otherwise), and then a **permission** (scope). Rights come only from scopes (`club.*`, `calendar.*`,
+      `resource.*`, list: `GET /api/permissions/scopes`), which **roles** carry. A member holds any number of roles
+      (the sum of their scopes; entries only add, there is no deny): the four standard roles `member`, `viewer`,
+      `editor`, `admin` (fixed scope sets, shared by all clubs; the `role` field of members and clubs is the highest
+      one) and custom roles of the club, whose scope entries apply to the whole club or to single calendars or
+      resources (`/api/clubs/{clubId}/roles`). Dependencies between scopes (e.g. publishing includes drafts, which
+      includes reading) are resolved by the server. Authorization is deny-by-default: a plain *member* without any
+      role scope belongs to the club but every club- or calendar-scoped route is 403 `forbidden` for them except
+      the allow-list `GET /api/auth/me`, `GET /api/clubs` (minimal entries: `id`, `name`, `timezone`, `role`),
+      `GET /api/clubs/{clubId}` (same minimal fields plus `calendars`), `GET /api/clubs/{clubId}/my-permissions`,
+      leaving the club and the own-data routes (personal subscription, feed claim, favourites, resources the member
+      may see). A missing permission is 403 `forbidden`; a resource, draft event or calendar the user may not see
+      is 404. Standard role defaults: *viewer* reads calendars, published events, reference data, the member list
+      and may open private feeds and connect AI assistants; *editor* also reads drafts, creates, changes,
+      publishes and deletes events, series, templates, badges (properties), extras (features) and holiday
+      calendars, manages locations and audiences (target groups) and sees feeds with their secret; *admin* holds
+      every scope: club settings, calendars, members, invitations, roles, resources, feeds (incl. who has access to
+      private feeds) and confirming a double booking. The club-wide routes check `club.settings.edit` (club
+      settings), `club.calendars.manage` (create, duplicate, archive, delete calendars), `club.members.read`,
+      `club.members.invite` (invitations; roles above `member` also need `club.permissions.manage`, and the role
+      `admin` can only be given by a holder of the system role Admin), `club.permissions.manage` (roles, assignments,
+      removing others), `club.locations.manage`, `club.groups.manage`, `club.resources.manage`,
+      `club.feeds.read|secret|manage` (feed members need `manage`) and `club.feeds.private_access` (open PRIVATE
+      feeds without an assignment); deleting a club is reserved to the system role Admin (not a scope). Anyone, a
+      plain member included, may leave a club (`DELETE …/members/{ownId}`). A club never has zero members or zero
+      admins: the last admin can neither be demoted, removed nor leave (`422 last_admin`) and cannot delete the
+      account (`422 last_admin_of_club`) while other members remain. Writes to an **archived** calendar are 403
+      (reads stay possible). Locations and audiences (target groups) belong to the club
+      (`/api/clubs/{clubId}/…`, shared by all its calendars): reads need `calendar.read` on any calendar, writes
+      `club.locations.manage` / `club.groups.manage`, and archiving a calendar does not block them. Their names are
+      unique per club. Badges (properties) and extras (features) stay per calendar
+      (`/api/calendars/{calendarId}/…`, names unique per calendar; writes need `calendar.properties.manage` /
+      `calendar.features.manage` and to an archived calendar are 403).
     - **401** is always an RFC 7807 problem with `WWW-Authenticate: Bearer`. For the access token the code is
       `missing_token` (no `Authorization` header on a route that needs a user), `invalid_token` (malformed,
       wrong signature, ended session, user gone) or `token_expired`; the sign-in routes themselves answer
@@ -2279,7 +2286,7 @@ paths:
     get:
       tags: [Clubs]
       summary: One club with counters
-      description: 'Plain members get only `id`, `name`, `timezone`, `role` and `calendars` (the calendars they hold `calendar.read` on through roles, possibly empty; staff get `feedSignup` instead). `eventCount` includes archived calendars; `feedCount` counts the feeds of the club (what deleting the club removes).'
+      description: 'Plain members get only `id`, `name`, `timezone`, `role` and `calendars` (the calendars they hold `calendar.read` on through roles, possibly empty; members above the plain Member role get `feedSignup` instead). `eventCount` includes archived calendars; `feedCount` counts the feeds of the club (what deleting the club removes).'
       operationId: getClub
       responses:
         '200':
@@ -2887,8 +2894,8 @@ paths:
       tags: [Calendars]
       summary: Calendars of a club
       description: >-
-        Active calendars first, then by name. Staff (viewer and above) see all calendars; a plain member sees only the
-        calendars they hold `calendar.read` on through roles and is otherwise 403.
+        Active calendars first, then by name. Only calendars the user holds `calendar.read` on are listed (all of them for
+        a global grant); without `calendar.read` on any calendar the answer is 403.
       operationId: listCalendars
       parameters:
         - { name: includeArchived, in: query, schema: { type: string, enum: ['true', 'false'], default: 'false' } }
@@ -2937,7 +2944,7 @@ paths:
     get:
       tags: [Calendars]
       summary: One calendar
-      description: Staff, or a plain member with a role granting `calendar.read` on this calendar.
+      description: Needs `calendar.read` on this calendar (global or through a role entry for it).
       operationId: getCalendar
       responses:
         '200':
@@ -3250,7 +3257,7 @@ paths:
         when saving it as sent would fail with 422 `resource_conflict`. `eventId` and `eventName` of a colliding event
         only when the user has `calendar.read` on THAT event's calendar (for a draft also `calendar.drafts.read` there); every
         other conflict is an anonymous busy period (date, times, `calendarName`, no title or id). `calendarName` is always
-        given, the calendar id never. Whether it conflicts (and `blocking`) does not depend on this view. Editor or admin; archived calendar 403.
+        given, the calendar id never. Whether it conflicts (and `blocking`) does not depend on this view. Needs `calendar.events.write` on the calendar; archived calendar 403.
       operationId: checkEventConflicts
       requestBody:
         required: true
@@ -3925,7 +3932,7 @@ paths:
     get:
       tags: [Target groups]
       summary: Audiences (target groups) of a club
-      description: Staff, or a plain member with `calendar.read` on a calendar of this club (read-only, for the event form).
+      description: Needs `calendar.read` on at least one calendar of this club (read-only, for the event form).
       operationId: listTargetGroups
       responses:
         '200':
@@ -4006,7 +4013,7 @@ paths:
     get:
       tags: [Locations]
       summary: Locations of a club
-      description: Staff, or a plain member with `calendar.read` on a calendar of this club (read-only, for the event form).
+      description: Needs `calendar.read` on at least one calendar of this club (read-only, for the event form).
       operationId: listLocations
       responses:
         '200':
@@ -4270,7 +4277,7 @@ paths:
       tags: [Feeds]
       summary: Create a feed
       description: >-
-        Admin only. `calendarIds` (required, at least one calendar of the club, archived ones allowed) selects what the
+        Needs `club.feeds.manage`. `calendarIds` (required, at least one calendar of the club, archived ones allowed) selects what the
         feed publishes. `visibility` defaults to `CLUB`; every feed gets a secret (only `PRIVATE` requires it),
         returned only with `includeSecret`. Quota `feedsPerClub`.
       operationId: createFeed
@@ -4362,8 +4369,8 @@ paths:
       description: >-
         The new secret is returned only with `includeSecret`. The old secret stops working in every case. The optional
         body `{revokeClaimed: bool}` (default false; an empty body is fine) also deletes all stored accesses with
-        source `claimed` of the feed (people who opened it with the old secret); `assigned` accesses stay. Staff are
-        unaffected.
+        source `claimed` of the feed (people who opened it with the old secret); `assigned` accesses stay. Members with
+        `club.feeds.private_access` are unaffected.
       operationId: regenerateFeedSecret
       parameters:
         - { $ref: '#/components/parameters/IncludeSecret' }
@@ -4460,7 +4467,7 @@ paths:
       summary: Give club members access to a PRIVATE feed by e-mail address
       description: >-
         Needs `club.feeds.manage` (admins by default). `emails` (at most 500) are normalized; only addresses of existing members of the club are
-        added, the others are returned in `unknown` and ignored (staff can see member addresses anyway). Same rules as
+        added, the others are returned in `unknown` and ignored (the answer does not reveal more). Same rules as
         `POST …/members`.
       operationId: addFeedMembersByEmail
       requestBody:
@@ -4496,7 +4503,7 @@ paths:
     post:
       tags: [Feeds]
       summary: Remove the access of several people
-      description: Needs `club.feeds.manage` (admins by default). `userIds` (at most 500); ids without a stored access are ignored. Staff keep reading through their role.
+      description: Needs `club.feeds.manage` (admins by default). `userIds` (at most 500); ids without a stored access are ignored. Members with `club.feeds.private_access` keep reading through their role.
       operationId: bulkDeleteFeedMembers
       requestBody:
         required: true
@@ -4565,7 +4572,7 @@ paths:
       summary: Replace the selection of the personal subscription
       description: >-
         Replace semantics; both keys are required (400 otherwise), at most 500 distinct ids each. `feedIds` must be
-        feeds the user may include now (`PUBLIC`/`CLUB`, `PRIVATE` for staff or with stored access, with an active
+        feeds the user may include now (`PUBLIC`/`CLUB`, `PRIVATE` with `club.feeds.private_access` or with stored access, with an active
         calendar), `targetGroupIds` must belong to the club; any other id is 422 `unknown_reference` (field
         `feedIds` / `targetGroupIds`) and nothing is written. Stale selections are dropped by the replace.
       operationId: replaceMySubscription
@@ -4723,7 +4730,7 @@ paths:
                         name: { type: string }
                         visibility: { type: string, enum: [PUBLIC, CLUB, PRIVATE] }
                         calendarNames: { type: array, items: { type: string }, description: 'Non-archived calendars of the feed.' }
-                        accessReason: { type: string, enum: [club, public, staff, assigned, claimed], description: 'Why the user may select it: `club`/`public` by visibility, `staff` (viewer or above, PRIVATE feeds), `assigned`/`claimed` stored access.' }
+                        accessReason: { type: string, enum: [club, public, staff, assigned, claimed], description: 'Why the user may select it: `club`/`public` by visibility, `staff` (`club.feeds.private_access`, PRIVATE feeds), `assigned`/`claimed` stored access.' }
                         selected: { type: boolean }
                   targetGroups:
                     type: array
@@ -4750,8 +4757,8 @@ paths:
         time). Unknown feed, wrong or missing secret and a feed whose calendars are all archived give the same 404
         `feed_not_found`. In one transaction under the club lock: a user who is not a member becomes a member (role
         `member`) if the club setting `feedSignup` allows the feed's visibility (else 403 `member_signup_disabled`;
-        quotas `membersPerClub`, `clubsPerUser`); for a `PRIVATE` feed a non-staff user gets a stored access with source
-        `claimed` (idempotent, an `assigned` one is never downgraded; staff need none). Existing members may always
+        quotas `membersPerClub`, `clubsPerUser`); for a `PRIVATE` feed a user without `club.feeds.private_access` gets a stored access with source
+        `claimed` (idempotent, an `assigned` one is never downgraded; others need none). Existing members may always
         claim. 20 per user and hour and 60 per client IP and hour (429 `rate_limited`).
       operationId: claimFeed
       security: [{ bearerAuth: [] }]
@@ -5059,8 +5066,8 @@ paths:
       tags: [Holidays]
       summary: Countries offered by the holiday source
       description: >-
-        Proxy of openholidaysapi.org `/Countries`, names in the user's language, cached for 7 days. Requires the
-        editor (or admin) role in at least one club (403 `forbidden`).
+        Proxy of openholidaysapi.org `/Countries`, names in the user's language, cached for 7 days. Requires
+        `calendar.holidays.manage` on a calendar of at least one of the user's clubs (403 `forbidden`).
       operationId: listHolidaySourceCountries
       responses:
         '200':
@@ -5739,7 +5746,7 @@ components:
         | `last_member_of_club` | 422 | `DELETE /api/auth/me`: the user is the only member of at least one club; delete the club first |
         | `last_admin` | 422 | `DELETE /api/clubs/{clubId}/members/{userId}`, `PATCH …`: the user is the only admin (removing, leaving, demoting); promote another member first |
         | `last_admin_of_club` | 422 | `DELETE /api/auth/me`: the user is the only admin of a club with other members |
-        | `forbidden` | 403 | Member routes: the role is too low for the service check (removing another member or changing a role without being admin) |
+        | `forbidden` | 403 | The permission is missing (e.g. removing another member or assigning roles without `club.permissions.manage`, giving the role Admin without being an Admin) |
         | `role_not_found` | 404 | `PATCH`/`DELETE /api/clubs/{clubId}/roles/{roleId}`, `PUT …/scopes`: unknown role or one of another club |
         | `system_role_immutable` | 422 | Renaming/deleting a system role; `PUT …/scopes` of a system role with an entry without `entityId` |
         | `invalid_scope` | 422 | Role scope entries: unknown scope value, or a club scope with an `entityId` |
@@ -5756,7 +5763,7 @@ components:
         | `unknown_reference` | 422 | Id unknown or of another calendar (references of events/templates/feeds, bulk `ids`, export `targetGroupIds`, import `locationTempId`, series `templateId`) |
         | `event_not_draft` | 409 | MCP tool `update_event_draft` only: the event is published (not a draft) and stays unchanged |
         | `duplicate_resource` | 422 | Create resource: the location (field `locationId`) is already a resource |
-        | `resource_not_found` | 404 | Resource calendar: unknown resource, resource of another club, or (for a plain `member`) a resource that is not visible to members. |
+        | `resource_not_found` | 404 | Resource calendar: unknown resource, resource of another club, or a resource the user may not see (no `resource.calendar.read` on it). |
         | `resource_conflict` | 422 | Saving a published event (create, update, from-template, series create and rule change, import, bulk `publish`) would double-book a resource (overlap with a published event, `allowDoubleBooking=false`); nothing is saved. Extra member `conflicts`: list of `ResourceConflict` (error items only; title and id of a colliding event only with `calendar.read` on its calendar, else an anonymous busy period with the calendar name). Drafts always save. `canOverride` (bool): the caller holds `resource.booking.override` on every conflicting resource and `calendar.events.publish`, so the client may offer to repeat the request with `confirmDoubleBooking: true`. The same request with the flag answers 403 `forbidden` without that right (all or nothing). |
         | `duplicate_name` | 422 | Name of a badge (property) or extra (feature) already used in the calendar, or of an audience (target group) in the club |
         | `too_many_events` | 413 / 422 | 413: import > 5000 events/locations, bulk > 5000 ids; 422: series > 366 events (preview, create, rule change) |
@@ -6321,7 +6328,7 @@ components:
         id: { type: string }
         name: { type: string }
         timezone: { type: string, examples: [Europe/Berlin] }
-        feedSignup: { allOf: [{ $ref: '#/components/schemas/FeedSignup' }], description: 'Only in responses for staff (club list, detail, create, update); not for plain members.' }
+        feedSignup: { allOf: [{ $ref: '#/components/schemas/FeedSignup' }], description: 'Only in responses for members above the plain Member role (club list, detail, create, update).' }
     FeedSignup:
       type: string
       enum: [off, internal, public]
@@ -7044,7 +7051,7 @@ components:
         userId: { type: string }
         name: { type: string }
         email: { type: string, format: email }
-        source: { type: string, enum: [assigned, claimed], description: '`assigned` by staff, `claimed` by the person opening the feed with its secret.' }
+        source: { type: string, enum: [assigned, claimed], description: '`assigned` by a member with `club.feeds.manage`, `claimed` by the person opening the feed with its secret.' }
         createdAt: { type: string, format: date-time }
     FeedMembership:
       type: object
@@ -7053,7 +7060,7 @@ components:
         clubId: { type: string, nullable: true, description: 'Id of the club, only when the signed-in user is a member of it; `null` for outsiders (no club id leak).' }
         clubName: { type: string }
         isClubMember: { type: boolean }
-        hasFeedAccess: { type: boolean, description: 'Club member who may include this feed in the personal account: any member for `PUBLIC`/`CLUB`, staff or a `FeedMember` row for `PRIVATE`.' }
+        hasFeedAccess: { type: boolean, description: 'Club member who may include this feed in the personal account: any member for `PUBLIC`/`CLUB`, `club.feeds.private_access` or a `FeedMember` row for `PRIVATE`.' }
         canJoin: { type: boolean, description: 'Not a member yet and the club setting `feedSignup` allows this feed visibility.' }
         canClaim: { type: boolean, description: 'Member without access to this `PRIVATE` feed (the request had its secret): `POST …/claim` gives access.' }
     FeedClaimResult:

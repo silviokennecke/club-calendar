@@ -57,7 +57,7 @@ Updated by the scheduled task `telemetry-hourly` at minute 5 of every hour (UTC)
 | `club_calendar.mcp.grants` | none | Connected AI apps that are not revoked |
 | `club_calendar.mcp.clients` | none | Registered AI app clients |
 | `club_calendar.resources` | none | Resources (bookable places) |
-| `club_calendar.memberships` | `role`: `member`, `viewer`, `editor`, `admin` | Club memberships per role |
+| `club_calendar.memberships` | `role`: `member`, `viewer`, `editor`, `admin` | Club memberships per standard role (the highest standard role of each member; custom roles are not counted) |
 
 ### Daily distributions
 

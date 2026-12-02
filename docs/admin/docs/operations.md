@@ -73,6 +73,31 @@ Day-to-day tasks: updating, backups, the worker and scheduled jobs, command-line
 !!! warning "No automatic rollback"
     Database changes of a newer version are not reverted when you go back to an older one. To go back, restore the backup from step 2 together with the older version.
 
+### Upgrading to roles and permissions
+
+This update replaces the fixed club roles with a permission system, see [Roles and permissions](roles-and-permissions.md). The database changes run with the usual migration step above and need no setting from you. Back up the database first (see [Backups](#backups)); going back needs that backup.
+
+What the update does by itself:
+
+- Creates the four standard roles (Admin, Editor, Viewer, Member) and gives every member the role they had before. Nobody gains or loses a standard right, with the exceptions listed below.
+- Turns every earlier per-calendar permission into a custom role named **Bearbeiter: <calendar name>**. It allows what the permission allowed (read the calendar, edit and publish events, manage templates, badges and extras) on that one calendar only, plus the right to connect AI assistants for the club, and it is assigned to the same people. Names are cut to 60 characters and made unique. The old calendar permission list is removed.
+- Resources that were visible to all members stay visible to the role Member. The "visibility" setting of resources is removed.
+- Removes the limit on members with a staff role; the limit of 5,000 members per club stays. New limits: 50 custom roles per club and 20 roles per member.
+- Starts the [audit log](security.md#audit-log) (default 180 days, `AUDIT_RETENTION_DAYS`). It also needs the daily clean-up job, which the worker runs.
+
+What behaves differently afterwards:
+
+- **Editors no longer manage who has access to a private feed.** They still see feeds and the secret address of private feeds. Admins can give the permission to others.
+- **Draft events** are visible only with the permission to see drafts. A viewer who asks for a draft event gets "not found".
+- **Inviting** needs "Invite members". Without "Manage permissions" a person can only invite plain members. Invitations without a role become Member invitations unless the inviter manages permissions.
+- **The Admin role** can only be given by an admin.
+- **Resources:** a plain member sees only resources that grant the right. Details of a double booking (event title) are shown only to people who may read the other event's calendar; everybody sees the time and the calendar name. Confirming a double booking on purpose needs the new permission (admins by default).
+- **AI assistants:** a club is visible to assistants only for members with the permission to connect them (admins, editors and viewers by default). Each tool also needs its own permission.
+- **Data download:** the section about calendar permissions is gone; the roles of each membership are listed instead. The download format version is now 2.
+- **Metrics:** the metric for calendar permissions and the resource visibility label are removed, see [Metrics and logs](telemetry.md).
+
+Third parties that use the API directly (scripts, integrations) lose the calendar permission routes and the resource visibility field, and find the new role routes documented in the API reference.
+
 ## Backups
 
 Back up regularly and before every update. Keep copies away from the server and test a restore now and then.

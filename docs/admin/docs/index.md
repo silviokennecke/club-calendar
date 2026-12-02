@@ -53,7 +53,8 @@ Club Calendar (web server + PHP) ---- MySQL 8 / MariaDB
 | [Mail and maps](configuration/mail-and-maps.md) | Outgoing mail and Mapbox |
 | [Protection mechanisms](security.md) | Built-in security and what you must do |
 | [Privacy and data overview](privacy-data-overview.md) | Which personal data is stored, for how long, what leaves your server, and a privacy policy checklist |
-| [Clubs and members](clubs.md) | Club roles, joining through feeds, personal subscription links |
+| [Clubs and members](clubs.md) | Joining through feeds, personal subscription links |
+| [Roles and permissions](roles-and-permissions.md) | Standard roles, custom roles, permission table |
 | [Legal documents](legal.md) | Imprint, privacy policy and terms |
 | [Operations](operations.md) | Updates, backups, scheduled tasks, tools, troubleshooting |
 | [Examples](examples/index.md) | Ready-to-copy configuration files |

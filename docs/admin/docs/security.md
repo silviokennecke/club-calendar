@@ -296,6 +296,8 @@ Fixed limits keep a single account from filling the database. Exceeding one show
 | Clubs per user | 50 |
 | Calendars per club | 100 |
 | Members per club | 5,000 |
+| Custom roles per club | 50 |
+| Roles per member | 20 |
 | Open invitations per club | 200 |
 | Events per calendar | 20,000 |
 | Locations per club | 2,000 |
