@@ -85,9 +85,13 @@ readonly class ClubInvitationService
                 $open->renew($inviter, PasswordResetService::hash($token), $now);
                 $open->setRole($role);
             } else {
-                // Idempotent: no second mail, but the latest choice of role wins.
+                // Idempotent: no second mail, but the latest choice of role wins (a changed role is a grant: audited)
+                $changed = $open->getRole() !== $role;
                 $open->setRole($role);
                 $this->em->flush();
+                if ($changed) {
+                    $this->audit->record(AuditAction::InvitationCreated, 'club_invitation', $open->getId(), $club->getId(), null, ['role' => $role->value]);
+                }
 
                 return null;
             }

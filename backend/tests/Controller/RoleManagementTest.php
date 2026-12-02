@@ -487,6 +487,19 @@ class RoleManagementTest extends WebTestCase
         $this->assertSame(204, $this->req($this->admin, 'POST', $this->base('/invitations'), ['email' => 'a2@example.com', 'role' => 'admin'])['status']);
     }
 
+    public function testChangingTheRoleOfAnOpenInvitationIsAudited(): void
+    {
+        $uri = $this->base('/invitations');
+        $this->assertSame(204, $this->req($this->admin, 'POST', $uri, ['email' => 'again@example.com', 'role' => 'viewer'])['status']);
+        $this->assertSame(204, $this->req($this->admin, 'POST', $uri, ['email' => 'again@example.com', 'role' => 'viewer'])['status']);
+        $this->assertCount(1, $this->audit('invitation.created'));
+
+        $this->assertSame(204, $this->req($this->admin, 'POST', $uri, ['email' => 'again@example.com', 'role' => 'admin'])['status']);
+        $entries = $this->audit('invitation.created');
+        $this->assertCount(2, $entries);
+        $this->assertSame(['role' => 'admin'], $entries[1]['context']);
+    }
+
     public function testAuditRollsBackWithTheChange(): void
     {
         static::getContainer()->get('security.token_storage')->setToken(null);
