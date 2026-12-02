@@ -61,7 +61,16 @@ export type FeedSignup = "off" | "internal" | "public";
 
 /** Member of a club (`GET /api/clubs/:id/members`). */
 export interface ClubMember extends User {
+  /** Highest system role. */
   role: ClubRole;
+  /** Stored roles; the implicit system role Member is not listed. */
+  roles?: MemberRole[];
+}
+
+export interface MemberRole {
+  id: string;
+  name: string;
+  system: boolean;
 }
 
 export interface Calendar {

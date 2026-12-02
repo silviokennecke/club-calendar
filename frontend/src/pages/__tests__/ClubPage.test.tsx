@@ -12,6 +12,7 @@ const apiGet = vi.fn();
 const apiGetWithTotal = vi.fn();
 const apiPost = vi.fn();
 const apiPatch = vi.fn();
+const apiPut = vi.fn();
 const apiDelete = vi.fn();
 const updateUser = vi.fn();
 
@@ -21,6 +22,7 @@ vi.mock("@/lib/api", async (orig) => ({
   apiGetWithTotal: (...a: unknown[]) => apiGetWithTotal(...a),
   apiPost: (...a: unknown[]) => apiPost(...a),
   apiPatch: (...a: unknown[]) => apiPatch(...a),
+  apiPut: (...a: unknown[]) => apiPut(...a),
   apiDelete: (...a: unknown[]) => apiDelete(...a),
 }));
 vi.mock("@/lib/auth-context", () => ({
@@ -40,7 +42,40 @@ const club = {
   role: "admin",
 };
 let invitations: unknown[];
-let members: { id: string; name: string; email: string; role: string }[];
+let members: {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  roles?: { id: string; name: string; system: boolean }[];
+}[];
+
+const systemRole = (key: "member" | "viewer" | "editor" | "admin", n: number) => ({
+  id: `r-${key}`,
+  name: key,
+  system: true,
+  systemKey: key,
+  userCount: n,
+  scopes: [],
+  resolved: key === "admin" ? ["club.settings.edit", "club.members.read"] : ["club.members.read"],
+  resolvedByEntity: {},
+});
+const clubRoles = [
+  systemRole("member", 0),
+  systemRole("viewer", 0),
+  systemRole("editor", 1),
+  systemRole("admin", 1),
+  {
+    id: "r-cash",
+    name: "Kassenwart",
+    system: false,
+    systemKey: null,
+    userCount: 0,
+    scopes: [],
+    resolved: ["club.members.read"],
+    resolvedByEntity: {},
+  },
+];
 let clubRole: string;
 let calendars: Record<string, unknown>[];
 let clubError: Error | null;
@@ -70,8 +105,24 @@ function renderClub(tab?: "general" | "calendars" | "members") {
 
 beforeEach(() => {
   members = [
-    { id: "u1", name: "Alex Beispiel", email: "alex@beispiel.de", role: "admin" },
-    { id: "u2", name: "Mara Sommer", email: "mara@beispiel.de", role: "editor" },
+    {
+      id: "u1",
+      name: "Alex Beispiel",
+      email: "alex@beispiel.de",
+      role: "admin",
+      roles: [{ id: "r-admin", name: "admin", system: true }],
+    },
+    {
+      id: "u2",
+      name: "Mara Sommer",
+      email: "mara@beispiel.de",
+      role: "editor",
+      roles: [
+        { id: "r-editor", name: "editor", system: true },
+        { id: "r-cash", name: "Kassenwart", system: false },
+      ],
+    },
+    { id: "u3", name: "Nora Neu", email: "nora@beispiel.de", role: "member", roles: [] },
   ];
   calendars = [
     { id: "k1", name: "Schießbetrieb 2026", timezone: null, eventCount: 12 },
@@ -89,7 +140,7 @@ beforeEach(() => {
   clubRole = "admin";
   clubError = null;
   clubList = [club];
-  for (const fn of [apiGet, apiGetWithTotal, apiPost, apiPatch, apiDelete, updateUser])
+  for (const fn of [apiGet, apiGetWithTotal, apiPost, apiPatch, apiPut, apiDelete, updateUser])
     fn.mockReset();
   updateUser.mockResolvedValue(true);
   apiGet.mockImplementation((path: string) => {
@@ -98,6 +149,7 @@ beforeEach(() => {
       return clubError ? Promise.reject(clubError) : Promise.resolve({ ...club, role: clubRole });
     if (path === "/api/clubs/c1/my-permissions")
       return Promise.resolve(permissionsForRole(clubRole as ClubRole));
+    if (path === "/api/clubs/c1/roles") return Promise.resolve(clubRoles);
     if (path === "/api/clubs/c1/invitations") return Promise.resolve(invitations);
     // Single GET (delete dialog): fresh counters
     if (path === "/api/clubs/c1/calendars/k2")
@@ -139,9 +191,9 @@ describe("ClubPage", () => {
   it("lists members on the members tab", async () => {
     renderClub("members");
     expect(await screen.findByRole("tab", { name: "Mitglieder", selected: true })).toBeVisible();
-    const table = await screen.findByRole("table", { name: "Mitglieder des Vereins (2)" });
+    const table = await screen.findByRole("table", { name: "Mitglieder des Vereins (3)" });
     const rows = within(table).getAllByRole("row");
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     // The current user is marked in words and can leave; others can be removed.
     expect(within(rows[1]).getByText("Du")).toBeInTheDocument();
     expect(
@@ -688,16 +740,53 @@ describe("ClubPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("admin sees roles as selects, changes one and invites with a role", async () => {
+  it("shows all roles of a member as tags, plain members as Mitglied", async () => {
+    renderClub("members");
+    const mara = (await screen.findByText("Mara Sommer")).closest("tr")!;
+    expect(within(mara).getByText("Editor")).toBeInTheDocument();
+    expect(within(mara).getByText("Kassenwart")).toBeInTheDocument();
+    const nora = screen.getByText("Nora Neu").closest("tr")!;
+    expect(within(nora).getByText("Mitglied")).toBeInTheDocument();
+  });
+
+  it("admin picks several roles and saves them with roleIds", async () => {
     const user = userEvent.setup();
     renderClub("members");
-    const select = await screen.findByLabelText("Rolle von Mara Sommer");
-    expect(select).toHaveValue("editor");
-    await user.selectOptions(select, "viewer");
+    await user.click(await screen.findByRole("button", { name: "Rollen von Nora Neu bearbeiten" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("checkbox", { name: /Mitglied/ })).toBeDisabled();
+    await user.click(within(dialog).getByRole("checkbox", { name: /Viewer/ }));
+    await user.click(within(dialog).getByRole("checkbox", { name: /Kassenwart/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
     await waitFor(() =>
-      expect(apiPatch).toHaveBeenCalledWith("/api/clubs/c1/members/u2", { role: "viewer" }),
+      expect(apiPut).toHaveBeenCalledWith("/api/clubs/c1/members/u3/roles", {
+        roleIds: ["r-viewer", "r-cash"],
+      }),
     );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
 
+  it("keeps the own admin role and refreshes permissions when saving own roles", async () => {
+    const user = userEvent.setup();
+    renderClub("members");
+    await user.click(
+      await screen.findByRole("button", { name: "Rollen von Alex Beispiel bearbeiten" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("checkbox", { name: /Admin/ })).toBeChecked();
+    await user.click(within(dialog).getByRole("checkbox", { name: /Editor/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
+    await waitFor(() => expect(apiPut).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(apiGet.mock.calls.filter(([p]) => p === "/api/clubs/c1/my-permissions").length).toBe(
+        2,
+      ),
+    );
+  });
+
+  it("admin invites with a role", async () => {
+    const user = userEvent.setup();
+    renderClub("members");
     await user.type(await screen.findByLabelText(/^E-Mail-Adresse/), "neu@beispiel.de");
     await user.selectOptions(screen.getByLabelText("Rolle", { selector: "select" }), "admin");
     await user.click(screen.getByRole("button", { name: "Einladung senden" }));
@@ -709,24 +798,63 @@ describe("ClubPage", () => {
     );
   });
 
-  it("explains last_admin when changing a role is refused", async () => {
-    const error = vi.spyOn(toast, "error");
-    apiPatch.mockRejectedValue(new ApiError("x", 422, "last_admin"));
+  it("explains last_admin when removing the admin role is refused", async () => {
+    apiPut.mockRejectedValue(new ApiError("x", 422, "last_admin"));
     const user = userEvent.setup();
     renderClub("members");
-    await user.selectOptions(await screen.findByLabelText("Rolle von Alex Beispiel"), "viewer");
-    await waitFor(() =>
-      expect(error).toHaveBeenCalledWith(expect.stringContaining("einzige Admin")),
+    await user.click(
+      await screen.findByRole("button", { name: "Rollen von Alex Beispiel bearbeiten" }),
     );
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("checkbox", { name: /Admin/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
+    expect(await within(dialog).findByText(/mindestens ein Admin/)).toBeInTheDocument();
+  });
+
+  it("shows forbidden when the server refuses the Admin role", async () => {
+    apiPut.mockRejectedValue(new ApiError("x", 403, "forbidden"));
+    const user = userEvent.setup();
+    renderClub("members");
+    await user.click(await screen.findByRole("button", { name: "Rollen von Nora Neu bearbeiten" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("checkbox", { name: /Admin/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Rollen speichern" }));
+    expect(await within(dialog).findByText(/nur Admins vergeben/)).toBeInTheDocument();
+  });
+
+  it("a role manager without Admin cannot add Admin but can still remove it", async () => {
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/api/clubs/c1") return Promise.resolve({ ...club, role: "editor" });
+      if (path === "/api/clubs/c1/my-permissions")
+        return Promise.resolve({
+          ...permissionsForRole("editor"),
+          clubScopes: [...permissionsForRole("editor").clubScopes, "club.permissions.manage"],
+        });
+      if (path === "/api/clubs/c1/roles") return Promise.resolve(clubRoles);
+      return Promise.resolve([]);
+    });
+    const user = userEvent.setup();
+    renderClub("members");
+    await user.click(await screen.findByRole("button", { name: "Rollen von Nora Neu bearbeiten" }));
+    expect(
+      within(await screen.findByRole("dialog")).getByRole("checkbox", { name: /Admin/ }),
+    ).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Abbrechen" }));
+    await user.click(screen.getByRole("button", { name: "Rollen von Alex Beispiel bearbeiten" }));
+    expect(
+      within(await screen.findByRole("dialog")).getByRole("checkbox", { name: /Admin/ }),
+    ).toBeEnabled();
   });
 
   it("non-admins see roles read-only, no invite form and cannot remove others", async () => {
     clubRole = "editor";
     renderClub("members");
-    const table = await screen.findByRole("table", { name: "Mitglieder des Vereins (2)" });
-    expect(within(table).getByText("Bearbeiter")).toBeInTheDocument();
+    const table = await screen.findByRole("table", { name: "Mitglieder des Vereins (3)" });
+    expect(within(table).getByText("Editor")).toBeInTheDocument();
     expect(within(table).getByText("Admin")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Rolle von Mara Sommer")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Rollen von .* bearbeiten/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mara Sommer entfernen" })).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Verein Schützenverein Waldblick verlassen" }),

@@ -167,7 +167,7 @@ export function InviteSection({ club, members }: { club: Club; members: Readonly
           <NativeSelect value={role} onChange={(e) => setRole(e.target.value as ClubRole)}>
             {roleOptions.map((r) => (
               <option key={r} value={r}>
-                {t(`club.roles.${r}`)}
+                {t(`permissions.systemRoles.${r}`)}
               </option>
             ))}
           </NativeSelect>
@@ -219,7 +219,7 @@ export function InviteSection({ club, members }: { club: Club; members: Readonly
                     <tr key={inv.id}>
                       <td data-label={t("club.members.colEmail")}>{inv.email}</td>
                       <td data-label={t("club.members.colRole")}>
-                        <Tag>{t(`club.roles.${inv.role}`)}</Tag>
+                        <Tag>{t(`permissions.systemRoles.${inv.role}`)}</Tag>
                       </td>
                       <td data-label={t("club.invite.colStatus")}>
                         {expired ? (

@@ -2000,7 +2000,7 @@
     },
     "members": {
       "title": "Members",
-      "text": "Members only belong to the club. Viewers can read, editors can also make changes, admins also manage members and invitations.",
+      "text": "Members belong to the club. Their rights come from their roles; a person can have several roles.",
       "loading": "Loading members …",
       "loadError": "The members could not be loaded.",
       "emptyTitle": "No members",
@@ -2029,17 +2029,26 @@
       "lastMemberHint": "You are the only member. A club needs at least one member: invite someone first or delete the club.",
       "lastMember": "You are the last member of the club. Invite someone first or delete the club.",
       "colRole": "Role",
-      "roleLabel": "Role of {{name}}",
-      "roleChanged": "{{name}} is now {{role}}.",
       "roleFailed": "The role could not be changed. Please try again.",
-      "invalidRole": "This role does not exist.",
-      "lastAdmin": "You are the only admin of the club. Make another member an admin first.",
+      "lastAdmin": "At least one admin must remain.",
       "searchPlaceholder": "Search by name or email",
       "searchLabel": "Search members",
       "filterRole": "Filter by role",
       "allRoles": "All roles",
       "noMatchTitle": "No matches",
-      "noMatch": "No member matches your search or filter."
+      "noMatch": "No member matches your search or filter.",
+      "rolesTitle": "Roles of {{name}}",
+      "rolesText": "Choose all roles of this person. The rights of all roles apply together.",
+      "rolesSave": "Save roles",
+      "rolesSaved": "The roles of {{name}} were saved.",
+      "editRoles": "Roles",
+      "editRolesLabel": "Edit roles of {{name}}",
+      "baseRoleHint": "Every member always has this role; it cannot be removed.",
+      "scopeCount_one": "{{count}} right",
+      "scopeCount_other": "{{count}} rights",
+      "adminOnly": "Only admins can assign the Admin role.",
+      "roleGone": "One of the roles no longer exists. Please reload the page.",
+      "viewRights": "View rights"
     },
     "calendars": {
       "title": "Calendars",
@@ -2135,12 +2144,6 @@
       "revokeFailed": "The invitation could not be revoked. Please try again.",
       "roleLabel": "Role",
       "roleHint": "Members only belong to the club, viewers can only read, editors can edit, admins also manage members."
-    },
-    "roles": {
-      "member": "Member",
-      "viewer": "Viewer",
-      "editor": "Editor",
-      "admin": "Admin"
     },
     "feedSignup": {
       "title": "Joining through feeds",

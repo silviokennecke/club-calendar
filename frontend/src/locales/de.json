@@ -2000,7 +2000,7 @@
     },
     "members": {
       "title": "Mitglieder",
-      "text": "Mitglieder gehören nur zum Verein. Betrachter können lesen, Bearbeiter auch ändern, Admins verwalten zusätzlich Mitglieder und Einladungen.",
+      "text": "Mitglieder gehören zum Verein. Ihre Rechte ergeben sich aus ihren Rollen; eine Person kann mehrere Rollen haben.",
       "loading": "Mitglieder werden geladen …",
       "loadError": "Die Mitglieder konnten nicht geladen werden.",
       "emptyTitle": "Keine Mitglieder",
@@ -2029,17 +2029,26 @@
       "lastMemberHint": "Du bist das einzige Mitglied. Ein Verein braucht mindestens ein Mitglied: Lade zuerst jemanden ein oder lösche den Verein.",
       "lastMember": "Du bist das letzte Mitglied des Vereins. Lade zuerst jemanden ein oder lösche den Verein.",
       "colRole": "Rolle",
-      "roleLabel": "Rolle von {{name}}",
-      "roleChanged": "{{name}} ist jetzt {{role}}.",
       "roleFailed": "Die Rolle konnte nicht geändert werden. Bitte versuche es erneut.",
-      "invalidRole": "Diese Rolle gibt es nicht.",
-      "lastAdmin": "Du bist der einzige Admin des Vereins. Mache zuerst ein anderes Mitglied zum Admin.",
+      "lastAdmin": "Es muss mindestens ein Admin bleiben.",
       "searchPlaceholder": "Nach Name oder E-Mail suchen",
       "searchLabel": "Mitglieder durchsuchen",
       "filterRole": "Nach Rolle filtern",
       "allRoles": "Alle Rollen",
       "noMatchTitle": "Keine Treffer",
-      "noMatch": "Kein Mitglied passt zu Suche oder Filter."
+      "noMatch": "Kein Mitglied passt zu Suche oder Filter.",
+      "rolesTitle": "Rollen von {{name}}",
+      "rolesText": "Wähle alle Rollen dieser Person. Die Rechte aller Rollen gelten zusammen.",
+      "rolesSave": "Rollen speichern",
+      "rolesSaved": "Die Rollen von {{name}} wurden gespeichert.",
+      "editRoles": "Rollen",
+      "editRolesLabel": "Rollen von {{name}} bearbeiten",
+      "baseRoleHint": "Gehört jedes Mitglied immer an und kann nicht abgewählt werden.",
+      "scopeCount_one": "{{count}} Recht",
+      "scopeCount_other": "{{count}} Rechte",
+      "adminOnly": "Die Admin-Rolle können nur Admins vergeben.",
+      "roleGone": "Eine der Rollen gibt es nicht mehr. Bitte lade die Seite neu.",
+      "viewRights": "Rechte ansehen"
     },
     "calendars": {
       "title": "Kalender",
@@ -2135,12 +2144,6 @@
       "revokeFailed": "Die Einladung konnte nicht widerrufen werden. Bitte versuche es noch einmal.",
       "roleLabel": "Rolle",
       "roleHint": "Mitglieder gehören nur zum Verein, Betrachter können nur lesen, Bearbeiter können ändern, Admins verwalten auch Mitglieder."
-    },
-    "roles": {
-      "member": "Mitglied",
-      "viewer": "Betrachter",
-      "editor": "Bearbeiter",
-      "admin": "Admin"
     },
     "feedSignup": {
       "title": "Beitritt über Feeds",

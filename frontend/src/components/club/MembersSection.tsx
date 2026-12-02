@@ -14,15 +14,23 @@ import {
   Tag,
   toast,
 } from "@/components/ui/shared";
-import { apiDelete, apiGetWithTotal, apiPatch } from "@/lib/api";
+import { apiDelete, apiGetWithTotal } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { focusAfterDialog } from "@/lib/focus";
-import { isInvalidRole, isLastAdmin, isLastMember, isMemberGone } from "@/lib/club";
+import { isLastAdmin, isLastMember, isMemberGone } from "@/lib/club";
 import { CLUB_ROLES } from "@/lib/club/permissions";
-import { invalidateMyPermissions, useCan } from "@/lib/permissions";
+import {
+  invalidateMyPermissions,
+  rolesKey,
+  roleDisplayName,
+  useCan,
+  useMyPermissions,
+  useRoles,
+} from "@/lib/permissions";
 import type { Club, ClubMember, ClubRole } from "@/lib/types";
 import { InviteSection } from "./InviteSection";
 import { LeaveClubDialog } from "./LeaveClubDialog";
+import { MemberRolesDialog } from "./MemberRolesDialog";
 
 const PER_PAGE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -37,8 +45,11 @@ export function MembersSection({ club }: { club: Club }) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [removing, setRemoving] = useState<ClubMember | null>(null);
+  const [editing, setEditing] = useState<ClubMember | null>(null);
   const canManage = useCan("club.permissions.manage", { clubId: club.id });
   const canInvite = useCan("club.members.invite", { clubId: club.id });
+  const holdsAdmin = !!useMyPermissions(club.id).data?.systemRoles.includes("admin");
+  const clubRoles = useRoles(club.id, canManage);
   const queryKey = ["members", club.id];
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
@@ -76,27 +87,11 @@ export function MembersSection({ club }: { club: Club }) {
     if (members.data && !members.isPlaceholderData && page > pageCount) setPage(pageCount);
   }, [members.data, members.isPlaceholderData, page, pageCount]);
 
-  async function changeRole(member: ClubMember, role: ClubRole) {
-    try {
-      await apiPatch(`/api/clubs/${club.id}/members/${member.id}`, { role });
-      toast.success(
-        t("club.members.roleChanged", { name: member.name, role: t(`club.roles.${role}`) }),
-      );
-      // the own role decides what the page offers
-      if (member.id === user?.id) {
-        void qc.invalidateQueries({ queryKey: ["club", club.id] });
-        void invalidateMyPermissions(qc, club.id);
-      }
-    } catch (error) {
-      toast.error(
-        isLastAdmin(error)
-          ? t("club.members.lastAdmin")
-          : isInvalidRole(error)
-            ? t("club.members.invalidRole")
-            : t("club.members.roleFailed"),
-      );
-    }
-    await qc.invalidateQueries({ queryKey });
+  function rolesSaved(member: ClubMember) {
+    void qc.invalidateQueries({ queryKey });
+    void invalidateMyPermissions(qc, club.id);
+    // the own roles decide what the page offers
+    if (member.id === user?.id) void qc.invalidateQueries({ queryKey: ["club", club.id] });
   }
 
   async function remove(member: ClubMember) {
@@ -192,39 +187,44 @@ export function MembersSection({ club }: { club: Club }) {
                   </td>
                   <td data-label={t("club.members.colEmail")}>{m.email}</td>
                   <td data-label={t("club.members.colRole")}>
-                    {canManage ? (
-                      <NativeSelect
-                        value={m.role}
-                        aria-label={t("club.members.roleLabel", { name: m.name })}
-                        onChange={(e) => void changeRole(m, e.target.value as ClubRole)}
-                      >
-                        {CLUB_ROLES.map((r) => (
-                          <option key={r} value={r}>
-                            {t(`club.roles.${r}`)}
-                          </option>
-                        ))}
-                      </NativeSelect>
-                    ) : (
-                      <Tag tone={m.role === "admin" ? "brand" : "neutral"}>
-                        {t(`club.roles.${m.role}`)}
-                      </Tag>
-                    )}
+                    <span className="ap-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                      {(m.roles?.length ?? 0) === 0 ? (
+                        <Tag>{t("permissions.systemRoles.member")}</Tag>
+                      ) : (
+                        m.roles?.map((r) => (
+                          <Tag key={r.id} tone={r.system ? "brand" : "neutral"}>
+                            {roleDisplayName(t, r, clubRoles.data)}
+                          </Tag>
+                        ))
+                      )}
+                    </span>
                   </td>
                   <td className="ap-col-actions" data-label={t("club.members.colAction")}>
-                    {(self || canManage) && (
-                      <Button
-                        variant="secondary"
-                        disabled={!filtered && total <= 1}
-                        aria-label={
-                          self
-                            ? t("club.members.leaveLabel", { club: club.name })
-                            : t("club.members.removeLabel", { name: m.name })
-                        }
-                        onClick={() => setRemoving(m)}
-                      >
-                        {self ? t("club.members.leave") : t("club.members.remove")}
-                      </Button>
-                    )}
+                    <span className="ap-row" style={{ gap: 8 }}>
+                      {canManage && clubRoles.data && (
+                        <Button
+                          variant="secondary"
+                          aria-label={t("club.members.editRolesLabel", { name: m.name })}
+                          onClick={() => setEditing(m)}
+                        >
+                          {t("club.members.editRoles")}
+                        </Button>
+                      )}
+                      {(self || canManage) && (
+                        <Button
+                          variant="secondary"
+                          disabled={!filtered && total <= 1}
+                          aria-label={
+                            self
+                              ? t("club.members.leaveLabel", { club: club.name })
+                              : t("club.members.removeLabel", { name: m.name })
+                          }
+                          onClick={() => setRemoving(m)}
+                        >
+                          {self ? t("club.members.leave") : t("club.members.remove")}
+                        </Button>
+                      )}
+                    </span>
                   </td>
                 </tr>
               );
@@ -271,7 +271,7 @@ export function MembersSection({ club }: { club: Club }) {
             <option value="">{t("club.members.allRoles")}</option>
             {CLUB_ROLES.map((r) => (
               <option key={r} value={r}>
-                {t(`club.roles.${r}`)}
+                {t(`permissions.systemRoles.${r}`)}
               </option>
             ))}
           </NativeSelect>
@@ -287,6 +287,20 @@ export function MembersSection({ club }: { club: Club }) {
       />
       {canInvite && <InviteSection club={club} members={list} />}
 
+      {editing && clubRoles.data && (
+        <MemberRolesDialog
+          clubId={club.id}
+          member={editing}
+          roles={clubRoles.data}
+          holdsAdmin={holdsAdmin}
+          onClose={() => setEditing(null)}
+          onSaved={() => rolesSaved(editing)}
+          onRefused={() => {
+            void qc.invalidateQueries({ queryKey });
+            void qc.invalidateQueries({ queryKey: rolesKey(club.id) });
+          }}
+        />
+      )}
       {removing && removingSelf && (
         <LeaveClubDialog
           club={club}

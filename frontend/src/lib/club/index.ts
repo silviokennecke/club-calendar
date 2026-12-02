@@ -33,9 +33,14 @@ export function isLastAdmin(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === "last_admin";
 }
 
-/** The role is not one of viewer|editor|admin (422 `invalid_role`). */
-export function isInvalidRole(error: unknown): boolean {
-  return (error as { code?: unknown } | null)?.code === "invalid_role";
+/** Assigning the Admin role without being an admin (403 `forbidden`). */
+export function isForbidden(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "forbidden";
+}
+
+/** A role of the request does not exist (any more) (404 `role_not_found`). */
+export function isRoleGone(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "role_not_found";
 }
 
 /** Name check of the club name and the "Kalender anlegen" forms. */

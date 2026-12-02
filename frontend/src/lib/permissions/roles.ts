@@ -43,3 +43,18 @@ export function entriesWithGlobal(role: Role, global: Iterable<Scope>): RoleScop
     ...role.scopes.filter((e) => e.entityId !== null),
   ];
 }
+
+const SYSTEM_KEYS = ["admin", "editor", "viewer", "member"] as const;
+
+/** Display name of a role: system roles use the translated name, custom roles their own. */
+export function roleDisplayName(
+  t: (key: string) => string,
+  role: { id: string; name: string; system: boolean },
+  roles?: ReadonlyArray<Role>,
+): string {
+  if (!role.system) return role.name;
+  const key =
+    roles?.find((r) => r.id === role.id)?.systemKey ??
+    SYSTEM_KEYS.find((k) => k === role.name.toLowerCase());
+  return key ? t(`permissions.systemRoles.${key}`) : role.name;
+}
