@@ -42,6 +42,7 @@ export type { Language } from "./LangSwitch";
 export { ThemeSwitch } from "./ThemeSwitch";
 export { Skeleton } from "./Skeleton";
 export { FilterPillGroup } from "./FilterPillGroup";
+export { CollapsibleChips } from "./CollapsibleChips";
 export { SearchInput } from "./SearchInput";
 export { Pagination } from "./Pagination";
 export { FullPageLoader } from "./PageLoader";

@@ -2448,6 +2448,29 @@
     gap: var(--space-3);
     margin-bottom: var(--space-4);
   }
+  .ap-chipfold {
+    flex: 1 1 240px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ap-chipfold-clip {
+    width: 100%;
+    overflow: hidden;
+    /* room for focus rings inside the clipped box, cancelled by the negative margin */
+    padding: 4px;
+    margin: -4px;
+    transition: max-height var(--dur-slow) var(--ease-out);
+  }
+  .ap-chipfold-toggle {
+    min-height: 44px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ap-chipfold-clip {
+      transition: none;
+    }
+  }
   .ap-toolbar-search {
     flex: 1;
     min-width: 220px;
