@@ -23,7 +23,7 @@ On a smartphone both are in one switcher in the top bar.
 
 - **Events**: **Calendar**, **All events** and **Templates**.
 - **Set up calendar**: the calendar **Settings** and **Publish**.
-- **Club**: **Manage club** (members, calendars) and **Places and audiences**.
+- **Club**: **Manage club** (members, calendars, roles) and **Places and audiences**.
 - **Resources** (with the permission **View resource calendars**): **Manage** and your favourite [resources](help:organize/resources), which open their calendar directly.
 
 On a computer you can collapse the sidebar to a narrow icon bar with the arrow button at the top and open it again the same way. Hover over an icon to see its name. Your choice is remembered in this browser.

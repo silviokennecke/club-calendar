@@ -1972,7 +1972,8 @@
       "label": "Club sections",
       "general": "General",
       "calendars": "Calendars",
-      "members": "Members"
+      "members": "Members",
+      "roles": "Roles"
     },
     "title": "Manage club",
     "subtitle": "{{name}} · Time zone {{zone}}",

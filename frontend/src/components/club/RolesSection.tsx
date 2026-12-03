@@ -19,8 +19,6 @@ import {
 } from "@/components/ui/shared";
 import { EntityPermissionMatrix } from "@/components/permissions/EntityPermissionMatrix";
 import { PermissionMatrix, type MatrixColumn } from "@/components/permissions/PermissionMatrix";
-import { ClubSettingsLayout } from "@/components/settings/ClubSettingsLayout";
-import { clubSettingsRoutes } from "@/components/settings/clubSettingsRoutes";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import {
   entriesWithGlobal,
@@ -39,7 +37,6 @@ import {
   type ScopeLevel,
 } from "@/lib/permissions";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
-import { usePageTitle } from "@/lib/usePageTitle";
 import { useParams, useSearchParams } from "react-router-dom";
 import { HelpTabs } from "@/components/help/HelpTabs";
 import type { Calendar, Resource } from "@/lib/types";
@@ -53,12 +50,11 @@ const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
 type NameProblem = "nameRequired" | "duplicate" | "immutable";
 
 /**
- * Club settings "Rollen": rights matrix (rows = scopes, columns = roles). System roles are read-only,
+ * Club page tab "Rollen": rights matrix (rows = scopes, columns = roles). System roles are read-only,
  * custom roles are edited as global entries; changes of all columns are saved together.
  */
-export default function RolesPage() {
+export function RolesSection() {
   const { t } = useTranslation();
-  usePageTitle(t("permissions.title"));
   const { clubId = "" } = useParams<{ clubId: string }>();
   const qc = useQueryClient();
   const perms = useMyPermissions(clubId);
@@ -206,7 +202,7 @@ export default function RolesPage() {
 
   if (perms.isLoading) {
     return (
-      <div className="ap-wrap--narrow ap-stack" aria-busy="true">
+      <div className="ap-stack" aria-busy="true">
         <p className="ap-sr" role="status">
           {t("permissions.loading")}
         </p>
@@ -216,14 +212,14 @@ export default function RolesPage() {
   }
   if (!allowed) {
     return (
-      <div className="ap-wrap--narrow">
+      <div>
         <EmptyState
           icon="lock"
           headingLevel="h1"
           title={t("permissions.forbidden.title")}
           text={t("permissions.forbidden.text")}
           actions={
-            <LinkButton variant="secondary" icon="arrow-left" to={clubSettingsRoutes(clubId).club}>
+            <LinkButton variant="secondary" icon="arrow-left" to={`/clubs/${clubId}/general`}>
               {t("permissions.forbidden.back")}
             </LinkButton>
           }
@@ -294,19 +290,16 @@ export default function RolesPage() {
   }
 
   return (
-    <ClubSettingsLayout
-      wide
-      tabs={false}
-      actions={
-        <Button icon="plus" onClick={() => setCreating(true)} disabled={!graph}>
-          {t("permissions.create")}
-        </Button>
-      }
-    >
+    <>
       <h2 className="ap-sr" ref={headingRef} tabIndex={-1}>
         {t("permissions.title")}
       </h2>
-      <p className="t-body t-muted t-prose">{t("permissions.intro")}</p>
+      <div className="ap-actions ap-spread">
+        <p className="t-body t-muted t-prose">{t("permissions.intro")}</p>
+        <Button icon="plus" onClick={() => setCreating(true)} disabled={!graph}>
+          {t("permissions.create")}
+        </Button>
+      </div>
       <div className="ap-stack">
         <HelpTabs
           idPrefix="roles-scope"
@@ -412,7 +405,7 @@ export default function RolesPage() {
           onConfirm={() => confirmDelete(deleting)}
         />
       )}
-    </ClubSettingsLayout>
+    </>
   );
 }
 

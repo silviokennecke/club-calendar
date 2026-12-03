@@ -1972,7 +1972,8 @@
       "label": "Bereiche des Vereins",
       "general": "Allgemeines",
       "calendars": "Kalender",
-      "members": "Mitglieder"
+      "members": "Mitglieder",
+      "roles": "Rollen"
     },
     "title": "Verein verwalten",
     "subtitle": "{{name}} · Zeitzone {{zone}}",

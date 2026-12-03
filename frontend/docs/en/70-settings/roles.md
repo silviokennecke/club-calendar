@@ -14,7 +14,7 @@ What someone may do in the club is decided by **permissions**, for example **Pub
 
 ## Create your own role
 
-1. Open **Manage club** and choose **Roles**.
+1. Open **Manage club** and choose the **Roles** tab.
 2. Click **Create role**.
 3. Enter a **Name**. With **Copy permissions from** you start with the permissions of an existing role, otherwise you start empty.
 4. Click **Create role**.
@@ -60,7 +60,7 @@ There are three ways:
 
 - Open the **Settings** of the calendar and the **Permissions** tab, see [Permissions per calendar](help:organize/calendar-permissions).
 - When editing a resource, open the **Permissions** section, see [Resources](help:organize/resources).
-- On the **Roles** page, open the tab **Single calendar** or **Single resource**.
+- In the **Roles** tab, choose **Single calendar** or **Single resource**.
 
 What a role may do for all calendars or resources anyway is ticked and locked there.
 

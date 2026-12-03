@@ -14,6 +14,7 @@ import {
 import { HelpTabs } from "@/components/help/HelpTabs";
 import { ClubNameSection } from "@/components/club/ClubNameSection";
 import { FeedSignupSection } from "@/components/club/FeedSignupSection";
+import { RolesSection } from "@/components/club/RolesSection";
 import { MembersSection } from "@/components/club/MembersSection";
 import { CalendarsSection } from "@/components/club/CalendarsSection";
 import { apiDelete, apiErrorStatus, apiGet } from "@/lib/api";
@@ -22,12 +23,12 @@ import { clubDeleteConsequence } from "@/lib/club";
 import { useCan, useCanDeleteClub } from "@/lib/permissions";
 import type { Club } from "@/lib/types";
 import { usePageTitle } from "@/lib/usePageTitle";
-const TABS = ["general", "calendars", "members"] as const;
+const TABS = ["general", "calendars", "members", "roles"] as const;
 type ClubTab = (typeof TABS)[number];
 
 /**
- * Club management (design: Club, ClubMobile) in three tabs (own path each: `/clubs/:id/general|calendars|members`): general (name, danger zone),
- * calendars (incl. archived, with duplicate / archive / delete) and members (with invitations). Calendar and club deletion name their
+ * Club management (design: Club, ClubMobile) in four tabs (own path each: `/clubs/:id/general|calendars|members|roles`): general (name, danger zone),
+ * calendars (incl. archived, with duplicate / archive / delete), members (with invitations) and roles (rights matrix, needs `club.permissions.manage`). Calendar and club deletion name their
  * consequences; deleting the club also asks to type its name.
  */
 export default function ClubPage() {
@@ -44,6 +45,7 @@ export default function ClubPage() {
   const canEditClub = useCan("club.settings.edit", { clubId });
   const canDeleteClub = useCanDeleteClub(clubId);
   const canReadMembers = useCan("club.members.read", { clubId });
+  const canManageRoles = useCan("club.permissions.manage", { clubId });
 
   const query = useQuery<Club>({
     queryKey: ["club", clubId],
@@ -119,7 +121,9 @@ export default function ClubPage() {
         <HelpTabs
           label={t("club.tabs.label")}
           idPrefix="club"
-          tabs={TABS.filter((id) => id !== "members" || canReadMembers).map((id) => ({
+          tabs={TABS.filter(
+            (id) => (id !== "members" || canReadMembers) && (id !== "roles" || canManageRoles),
+          ).map((id) => ({
             id,
             label: t(`club.tabs.${id}`),
           }))}
@@ -163,6 +167,7 @@ export default function ClubPage() {
           )}
           {tab === "calendars" && <CalendarsSection club={club} />}
           {tab === "members" && canReadMembers && <MembersSection club={club} />}
+          {tab === "roles" && <RolesSection />}
         </div>
         <ConfirmDialog
           open={deleteOpen}

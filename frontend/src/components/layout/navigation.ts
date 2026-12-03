@@ -78,7 +78,6 @@ function clubSettingsHref(clubId: string, perms: MyPermissions | undefined): str
   const routes = clubSettingsRoutes(clubId);
   if (can(perms, "club.locations.manage")) return routes.locations;
   if (can(perms, "club.groups.manage")) return routes.targetGroups;
-  if (can(perms, "club.permissions.manage")) return routes.roles;
   return routes.locations;
 }
 
@@ -172,11 +171,7 @@ export function buildNavGroups(
       titleKey: "shell.groups.club",
       items: [
         myClub,
-        ...(canAnyOf(perms, [
-          "club.locations.manage",
-          "club.groups.manage",
-          "club.permissions.manage",
-        ])
+        ...(canAnyOf(perms, ["club.locations.manage", "club.groups.manage"])
           ? [
               {
                 key: "clubSettings",
@@ -257,7 +252,7 @@ export function activeNavKey(
   if (path === "/profile" || path.startsWith("/profile/")) return "profile";
   if (
     path === `/clubs/${clubId}` ||
-    ["general", "calendars", "members"].some((t) => path === `/clubs/${clubId}/${t}`)
+    ["general", "calendars", "members", "roles"].some((t) => path === `/clubs/${clubId}/${t}`)
   )
     return "club";
   if (path === `/clubs/${clubId}/me`) return "me";

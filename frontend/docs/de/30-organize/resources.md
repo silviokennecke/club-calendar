@@ -14,7 +14,7 @@ Eine Ressource ist ein Ort, den dein Verein nur einmal zur gleichen Zeit nutzen 
 
 ## Wo finde ich sie?
 
-Seitenleiste, unter **Ressourcen** der Eintrag **Verwaltung**. Du kannst auch unter **Verein** **Orte und Gruppen** und dann den Tab **Ressourcen** öffnen.
+Seitenleiste, unter **Ressourcen** der Eintrag **Verwaltung**.
 
 ![Liste der Ressourcen](shot:resources-list)
 

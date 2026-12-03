@@ -5,6 +5,7 @@ import ClubPage from "../ClubPage";
 import { ApiError } from "@/lib/api";
 import { toast } from "sonner";
 import { renderRoute } from "../events/__tests__/testUtils";
+import { registry } from "@/test/scopeRegistry";
 import { permissionsForRole } from "@/test/clubRole";
 import type { ClubRole } from "@/lib/types";
 
@@ -99,7 +100,7 @@ function memberPage(path: string) {
   });
 }
 
-function renderClub(tab?: "general" | "calendars" | "members") {
+function renderClub(tab?: "general" | "calendars" | "members" | "roles") {
   return renderRoute("/clubs/:clubId/*", `/clubs/c1/${tab ?? "general"}`, <ClubPage />);
 }
 
@@ -149,6 +150,7 @@ beforeEach(() => {
       return clubError ? Promise.reject(clubError) : Promise.resolve({ ...club, role: clubRole });
     if (path === "/api/clubs/c1/my-permissions")
       return Promise.resolve(permissionsForRole(clubRole as ClubRole));
+    if (path === "/api/permissions/scopes") return Promise.resolve(registry);
     if (path === "/api/clubs/c1/roles") return Promise.resolve(clubRoles);
     if (path === "/api/clubs/c1/invitations") return Promise.resolve(invitations);
     // Single GET (delete dialog): fresh counters
@@ -186,6 +188,21 @@ describe("ClubPage", () => {
     );
     expect(screen.getByRole("tab", { name: "Allgemeines", selected: true })).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("offers the roles tab after members with the permissions scope", async () => {
+    renderClub("roles");
+    expect(await screen.findByRole("tab", { name: "Rollen", selected: true })).toBeVisible();
+    const names = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(names.slice(0, 4)).toEqual(["Allgemeines", "Kalender", "Mitglieder", "Rollen"]);
+    expect(await screen.findByRole("tab", { name: "Global" })).toBeInTheDocument();
+  });
+
+  it("hides the roles tab without club.permissions.manage", async () => {
+    clubRole = "editor";
+    renderClub();
+    await screen.findByRole("tab", { name: "Allgemeines" });
+    expect(screen.queryByRole("tab", { name: "Rollen" })).not.toBeInTheDocument();
   });
 
   it("lists members on the members tab", async () => {

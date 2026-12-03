@@ -8,7 +8,10 @@ import { StepUpDialog } from "./components/auth/StepUpDialog";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import GuestRoute from "./components/layout/GuestRoute";
 import { BackgroundRoutes } from "./components/layout/BackgroundRoutes";
-import { LegacyClubTabRedirect } from "./components/layout/LegacyClubTabRedirect";
+import {
+  LegacyClubTabRedirect,
+  LegacyRolesRedirect,
+} from "./components/layout/LegacyClubTabRedirect";
 import { LegacyClubSettingsRedirect } from "./components/layout/LegacyClubSettingsRedirect";
 import { NotFoundPage, RouteErrorPage } from "./components/error/ErrorPage";
 import { SubscribeRedirect } from "./components/help/SubscribeRedirect";
@@ -57,7 +60,6 @@ import {
   SetupPage,
   ResourceCalendarPage,
   ResourcesPage,
-  RolesPage,
   TargetGroupsPage,
   TemplateEditPage,
   TemplatesPage,
@@ -108,6 +110,7 @@ function AppRoutes() {
             <Route path="/clubs/:clubId/general" element={<ClubPage />} />
             <Route path="/clubs/:clubId/calendars" element={<ClubPage />} />
             <Route path="/clubs/:clubId/members" element={<ClubPage />} />
+            <Route path="/clubs/:clubId/roles" element={<ClubPage />} />
             <Route path="/clubs/:clubId/me" element={<MyClubPage />} />
             <Route path="/clubs/:clubId/calendars/:calendarId" element={<CalendarPage />} />
             <Route
@@ -149,7 +152,7 @@ function AppRoutes() {
             <Route path="/clubs/:clubId/settings/locations" element={<LocationsPage />} />
             <Route path="/clubs/:clubId/settings/target-groups" element={<TargetGroupsPage />} />
             <Route path="/clubs/:clubId/settings/resources" element={<ResourcesPage />} />
-            <Route path="/clubs/:clubId/settings/roles" element={<RolesPage />} />
+            <Route path="/clubs/:clubId/settings/roles" element={<LegacyRolesRedirect />} />
             <Route
               path="/clubs/:clubId/resources/:resourceId/calendar"
               element={<ResourceCalendarPage />}

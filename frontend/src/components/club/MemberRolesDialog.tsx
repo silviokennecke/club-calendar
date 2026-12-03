@@ -5,7 +5,6 @@ import { Banner, Button, FormDialog, toast } from "@/components/ui/shared";
 import { apiPut } from "@/lib/api";
 import { isForbidden, isLastAdmin, isLastMember, isRoleGone } from "@/lib/club";
 import { roleDisplayName, type Role } from "@/lib/permissions";
-import { clubSettingsRoutes } from "@/components/settings/clubSettingsRoutes";
 import type { ClubMember } from "@/lib/types";
 
 interface MemberRolesDialogProps {
@@ -128,7 +127,7 @@ export function MemberRolesDialog({
         })}
       </fieldset>
       <p className="t-small">
-        <Link to={clubSettingsRoutes(clubId).roles} target="_blank" rel="noreferrer">
+        <Link to={`/clubs/${clubId}/roles`} target="_blank" rel="noreferrer">
           {t("club.members.viewRights")}
         </Link>
       </p>

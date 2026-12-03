@@ -14,7 +14,7 @@ Was jemand im Verein tun darf, legen **Berechtigungen** fest, zum Beispiel **Ter
 
 ## Eigene Rolle anlegen
 
-1. Öffne **Verein verwalten** und wähle **Rollen**.
+1. Öffne **Verein verwalten** und wähle den Tab **Rollen**.
 2. Klicke auf **Rolle anlegen**.
 3. Gib einen **Namen** ein. Mit **Rechte übernehmen von** startest du mit den Berechtigungen einer vorhandenen Rolle, sonst beginnst du leer.
 4. Klicke auf **Rolle anlegen**.
@@ -60,7 +60,7 @@ Es gibt drei Wege:
 
 - Öffne die **Einstellungen** des Kalenders und den Tab **Berechtigungen**, siehe [Berechtigungen pro Kalender](help:organize/calendar-permissions).
 - Öffne beim Bearbeiten einer Ressource den Bereich **Berechtigungen**, siehe [Ressourcen](help:organize/resources).
-- Wähle auf der Seite **Rollen** den Tab **Einzelner Kalender** oder **Einzelne Ressource**.
+- Wähle im Tab **Rollen** den Bereich **Einzelner Kalender** oder **Einzelne Ressource**.
 
 Was eine Rolle ohnehin für alle Kalender oder Ressourcen darf, ist dort abgehakt und gesperrt.
 

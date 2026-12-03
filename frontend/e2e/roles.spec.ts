@@ -15,7 +15,7 @@ test.describe("Rollen", () => {
 
     await login(page, email);
     await page.waitForURL(/\/clubs/);
-    await page.goto(`/clubs/${clubId}/settings/roles`);
+    await page.goto(`/clubs/${clubId}/roles`);
 
     await page.getByRole("button", { name: "Rolle anlegen" }).first().click();
     await page.getByLabel(/^Name/).fill("Kassenwart");

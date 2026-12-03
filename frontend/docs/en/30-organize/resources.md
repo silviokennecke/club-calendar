@@ -14,7 +14,7 @@ A resource is a location your club can only use once at a time, for example a ha
 
 ## Where do I find them?
 
-In the sidebar under **Resources**, choose **Manage**. You can also open **Places and audiences** under **Club** and then the **Resources** tab.
+In the sidebar under **Resources**, choose **Manage**.
 
 ![List of resources](shot:resources-list)
 

@@ -88,7 +88,7 @@ for (const lang of LANGS) {
       const s = await seed(page, lang);
       await signIn(page, lang, s.email);
 
-      await page.goto(`/clubs/${s.clubId}/settings/roles`);
+      await page.goto(`/clubs/${s.clubId}/roles`);
       await expect(page.getByText("Kassenwart").first()).toBeVisible();
       await shot(page, lang, "roles-matrix");
 

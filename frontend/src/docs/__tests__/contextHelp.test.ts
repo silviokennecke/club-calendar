@@ -31,7 +31,7 @@ describe("contextHelpPath", () => {
     [`${CAL}/settings/features`, "", "/help/organize/features"],
     [`${CAL}/settings/holiday-calendars`, "", "/help/organize/holidays"],
     [`${CAL}/settings/permissions`, "", "/help/organize/calendar-permissions"],
-    [`/clubs/c1/settings/roles`, "", "/help/settings/roles"],
+    [`/clubs/c1/roles`, "", "/help/settings/roles"],
     ["/profile", "", "/help/settings/profile"],
     ["/profile/security", "", "/help/settings/password"],
     ["/profile/security/", "", "/help/settings/password"],

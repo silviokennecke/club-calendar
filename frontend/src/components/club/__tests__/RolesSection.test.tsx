@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import RolesPage from "../RolesPage";
-import { CLUB_BASE, CLUB_PATTERN, renderRoute } from "../../events/__tests__/testUtils";
+import { RolesSection } from "../RolesSection";
+import { CLUB_BASE, CLUB_PATTERN, renderRoute } from "@/pages/events/__tests__/testUtils";
 import { mockApiGet } from "@/test/clubRole";
 import { registry } from "@/test/scopeRegistry";
 import type { ClubRole } from "@/lib/types";
@@ -21,8 +21,8 @@ vi.mock("@/lib/api", () => ({
   apiPut: (...a: unknown[]) => apiPut(...a),
 }));
 
-const route = `${CLUB_PATTERN}/settings/roles`;
-const url = `${CLUB_BASE}/settings/roles`;
+const route = `${CLUB_PATTERN}/roles`;
+const url = `${CLUB_BASE}/roles`;
 
 function role(partial: Record<string, unknown>) {
   return {
@@ -68,7 +68,7 @@ function setup(userRole: ClubRole = "admin", startUrl = url) {
     },
     userRole,
   );
-  return renderRoute(route, startUrl, <RolesPage />);
+  return renderRoute(route, startUrl, <RolesSection />);
 }
 
 const box = (scope: string, roleName: string) =>
@@ -82,7 +82,7 @@ beforeEach(() => {
   apiPut.mockReset().mockResolvedValue(undefined);
 });
 
-describe("RolesPage", () => {
+describe("RolesSection", () => {
   it("renders the matrix with groups, system roles read-only without the club tab bar", async () => {
     setup();
     const matrix = await screen.findByRole("table");
@@ -176,7 +176,7 @@ describe("RolesPage", () => {
   });
 
   it("restores scope and entity from the URL and falls back to global", async () => {
-    setup("admin", `${CLUB_BASE}/settings/roles?scope=calendar&entity=k2`);
+    setup("admin", `${CLUB_BASE}/roles?scope=calendar&entity=k2`);
     expect(await screen.findByLabelText("Kalender")).toHaveValue("k2");
     expect(screen.getByRole("tab", { name: "Einzelner Kalender" })).toHaveAttribute(
       "aria-selected",
@@ -185,7 +185,7 @@ describe("RolesPage", () => {
   });
 
   it("treats an unknown scope as global", async () => {
-    setup("admin", `${CLUB_BASE}/settings/roles?scope=bogus`);
+    setup("admin", `${CLUB_BASE}/roles?scope=bogus`);
     expect(await screen.findByRole("tab", { name: "Global" })).toHaveAttribute(
       "aria-selected",
       "true",

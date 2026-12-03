@@ -1,6 +1,6 @@
 import { Navigate, useLocation, useParams } from "react-router-dom";
 
-const TABS = ["general", "calendars", "members"];
+const TABS = ["general", "calendars", "members", "roles"];
 
 /** `/clubs/:clubId` (and the old `?tab=` addresses) -> `/clubs/:clubId/<tab>`, default tab general. */
 export function LegacyClubTabRedirect() {
@@ -17,5 +17,14 @@ export function LegacyClubTabRedirect() {
       state={state}
       replace
     />
+  );
+}
+
+/** `/clubs/:clubId/settings/roles?…` -> `/clubs/:clubId/roles?…` (roles became a tab of the club page). */
+export function LegacyRolesRedirect() {
+  const { clubId = "" } = useParams<{ clubId: string }>();
+  const { search, hash, state } = useLocation();
+  return (
+    <Navigate to={{ pathname: `/clubs/${clubId}/roles`, search, hash }} state={state} replace />
   );
 }
