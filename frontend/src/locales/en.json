@@ -3,9 +3,6 @@
     "showAll": "Show all {{noun}} ({{count}})",
     "showAllSelected": "Show all {{noun}} ({{count}}, {{selected}} selected)",
     "showLess": "Show less",
-    "showAll": "Show all {{noun}} ({{count}})",
-    "showAllSelected": "Show all {{noun}} ({{count}}, {{selected}} selected)",
-    "showLess": "Show less",
     "loading": "Loading…",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -390,7 +387,6 @@
       "showAll": "Show all results",
       "results_one": "1 result",
       "results_other": "{{count}} results",
-      "noun": "audiences",
       "placeholderAll": "Name, note, place or extra…"
     },
     "filter": {
