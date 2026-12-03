@@ -6,7 +6,7 @@ description: Termine im Kalender suchen und nach Gruppen filtern.
 
 # Suchen und filtern
 
-Mit der Suche findest du einen Termin, ohne durch die Monate zu blättern. Der Gruppenfilter blendet Termine aus, die dich nicht betreffen.
+Mit der Suche findest du einen Termin, ohne durch die Monate zu blättern. Der Gruppenfilter blendet Termine aus, die dich nicht betreffen. Auf dem Handy findest du die Gruppen im Filter-Menü neben dem Suchfeld.
 
 ## Im Kalender suchen
 

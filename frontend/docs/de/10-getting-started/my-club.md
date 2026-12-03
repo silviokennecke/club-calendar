@@ -10,7 +10,7 @@ description: Dein eigener Kalender und dein Abo in einem Verein sowie das Verlas
 
 ## Kalender
 
-Zeigt die Termine der von dir gewählten Feeds, als Monat oder als Liste. Wenn der Verein Gruppen nutzt, kannst du nach Gruppen filtern; deine Auswahl aus dem Abo ist vorausgewählt. Ändern kannst du sie hier, ohne dein Abo zu verändern. Klicke auf einen Termin, um die Einzelheiten zu sehen.
+Zeigt die Termine der von dir gewählten Feeds, als Monat oder als Liste. Wenn der Verein Gruppen nutzt, kannst du nach Gruppen filtern (auf dem Handy im Filter-Menü neben dem Suchfeld); deine Auswahl aus dem Abo ist vorausgewählt. Ändern kannst du sie hier, ohne dein Abo zu verändern. Klicke auf einen Termin, um die Einzelheiten zu sehen.
 
 ![Der Reiter Kalender in Mein Verein mit Gruppenfilter](shot:my-club-calendar)
 

@@ -388,7 +388,10 @@
     },
     "filter": {
       "label": "Nach Gruppe filtern",
-      "reset": "Filter zurücksetzen"
+      "reset": "Filter zurücksetzen",
+      "button": "Gruppen filtern",
+      "selectedCount_one": "{{count}} Gruppe ausgewählt",
+      "selectedCount_other": "{{count}} Gruppen ausgewählt"
     },
     "cell": {
       "today": "heute",

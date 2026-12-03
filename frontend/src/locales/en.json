@@ -388,7 +388,10 @@
     },
     "filter": {
       "label": "Filter by audience",
-      "reset": "Reset filters"
+      "reset": "Reset filters",
+      "button": "Filter audiences",
+      "selectedCount_one": "{{count}} audience selected",
+      "selectedCount_other": "{{count}} audiences selected"
     },
     "cell": {
       "today": "today",

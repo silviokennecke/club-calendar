@@ -3038,6 +3038,46 @@
       max-width: none;
       flex-basis: 100%;
     }
+    .ap-toolbar-search--filter {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-2);
+      position: relative;
+    }
+    .ap-toolbar-grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .ap-filterwrap {
+      flex: none;
+    }
+    .ap-filterbtn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    .ap-filterbadge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--on-brand, #fff);
+      font: 700 0.75rem/20px var(--font-sans);
+      text-align: center;
+    }
+    .ap-filtermenu {
+      left: auto;
+      right: 0;
+      width: min(20rem, calc(100vw - 2 * var(--space-4)));
+      max-height: min(60vh, 24rem);
+      overflow-y: auto;
+    }
     .ap-monthnav h1 {
       flex-basis: 100%;
     }

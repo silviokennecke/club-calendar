@@ -10,7 +10,7 @@ description: Your own calendar and subscription in a club, and how to leave the 
 
 ## Calendar
 
-Shows the events of the feeds you chose, as a month or a list. If the club uses audiences, you can filter by audience; your choice from the subscription is preselected. Changing it here does not change your subscription. Click an event to see its details.
+Shows the events of the feeds you chose, as a month or a list. If the club uses audiences, you can filter by audience (on a phone in the filter menu next to the search field); your choice from the subscription is preselected. Changing it here does not change your subscription. Click an event to see its details.
 
 ![The Calendar tab in My club with the audience filter](shot:my-club-calendar)
 

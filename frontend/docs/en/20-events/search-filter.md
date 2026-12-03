@@ -6,7 +6,7 @@ description: Search events in the calendar and filter them by audience.
 
 # Search and filter
 
-Search finds an event without paging through the months. The audience filter hides events that do not concern you.
+Search finds an event without paging through the months. The audience filter hides events that do not concern you. On a phone the audiences are in the filter menu next to the search field.
 
 ## Search in the calendar
 
