@@ -166,12 +166,11 @@ describe("mobile top bar menu (design: ContextSwitcherMobile)", () => {
 });
 
 describe("MorePage (design: Menu)", () => {
-  it("shows the working context and the further areas", () => {
+  it("shows the further areas", () => {
     currentData = data();
     renderShell(<MorePage />);
     expect(screen.getByRole("heading", { level: 1, name: "Mehr" })).toBeInTheDocument();
-    expect(screen.getByText("Schützenverein Waldblick")).toBeInTheDocument();
-    expect(screen.getByText("Schießbetrieb 2026")).toBeInTheDocument();
+    expect(screen.queryByText("Du arbeitest in")).toBeNull();
     const nav = screen.getByRole("navigation", { name: "Weitere Bereiche" });
     expect(
       within(nav)

@@ -1,5 +1,8 @@
 {
   "common": {
+    "showAll": "Alle {{noun}} anzeigen ({{count}})",
+    "showAllSelected": "Alle {{noun}} anzeigen ({{count}}, {{selected}} gewählt)",
+    "showLess": "Weniger anzeigen",
     "loading": "Laden…",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -387,6 +390,7 @@
       "placeholderAll": "Name, Notiz, Ort oder Zusatzangebot…"
     },
     "filter": {
+      "noun": "Gruppen",
       "label": "Nach Gruppe filtern",
       "reset": "Filter zurücksetzen"
     },
@@ -1946,7 +1950,6 @@
     },
     "more": {
       "title": "Mehr",
-      "workingIn": "Du arbeitest in",
       "areas": "Bereiche",
       "areasNav": "Weitere Bereiche",
       "allClubs": "Alle Vereine",

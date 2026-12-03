@@ -16,18 +16,14 @@ interface Row {
   icon: Glyph;
 }
 
-/** Mobile "Mehr" page (design: Menu.dc.html): context, further areas, language, sign out. */
+/** Mobile "Mehr" page (design: Menu.dc.html): further areas, language, sign out. */
 export default function MorePage() {
   const { t } = useTranslation();
   const helpUrl = useContextHelpUrl();
   usePageTitle(t("shell.more.title"));
   const { updateUser } = useAuth();
   const data = useOutletContext<ShellData>();
-  const club = data.clubs.find((c) => c.id === data.clubId);
   const navCalendarId = shellCalendarId(data);
-  const calendar = data.calendars.find((c) => c.id === navCalendarId);
-  const fallback =
-    data.contextState === "unavailable" ? t("shell.unavailable") : t("common.loading");
   const base = navCalendarId ? calendarBase(data.clubId, navCalendarId) : null;
   const perms = useMyPermissions(data.clubId).data;
 
@@ -73,26 +69,8 @@ export default function MorePage() {
 
   return (
     <div className="ap-wrap ap-wrap--narrow">
-      <header className="ap-pagehead">
-        <h1 className="t-h1">{t("shell.more.title")}</h1>
-      </header>
+      <h1 className="ap-sr">{t("shell.more.title")}</h1>
       <div className="ap-stack ap-stack--lg">
-        <section className="ap-panel ap-panel--sunken" aria-labelledby="more-ctx">
-          <h2 className="t-label" id="more-ctx">
-            {t("shell.more.workingIn")}
-          </h2>
-          <dl className="ap-stack ap-stack--sm" style={{ marginTop: 8 }}>
-            <div>
-              <dt className="t-sm t-muted">{t("shell.club")}</dt>
-              <dd className="t-body m-0 font-bold">{club?.name ?? fallback}</dd>
-            </div>
-            <div>
-              <dt className="t-sm t-muted">{t("shell.calendar")}</dt>
-              <dd className="t-body m-0 font-bold">{calendar?.name ?? fallback}</dd>
-            </div>
-          </dl>
-        </section>
-
         <section aria-labelledby="more-areas">
           <h2 className="t-label" id="more-areas" style={{ marginBottom: 8 }}>
             {t("shell.more.areas")}
