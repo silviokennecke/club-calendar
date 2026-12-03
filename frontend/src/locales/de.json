@@ -3282,7 +3282,7 @@
     },
     "scopeSwitch": {
       "label": "Gilt für",
-      "global": "Alle Kalender und Ressourcen (global)",
+      "global": "Global",
       "calendar": "Einzelner Kalender",
       "resource": "Einzelne Ressource",
       "calendarPick": "Kalender",

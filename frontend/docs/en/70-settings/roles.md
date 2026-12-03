@@ -60,7 +60,7 @@ There are three ways:
 
 - Open the **Settings** of the calendar and the **Permissions** tab, see [Permissions per calendar](help:organize/calendar-permissions).
 - When editing a resource, open the **Permissions** section, see [Resources](help:organize/resources).
-- On the **Roles** page, choose a single calendar or resource under **Applies to**.
+- On the **Roles** page, open the tab **Single calendar** or **Single resource**.
 
 What a role may do for all calendars or resources anyway is ticked and locked there.
 

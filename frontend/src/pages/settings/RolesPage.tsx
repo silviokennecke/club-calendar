@@ -40,11 +40,13 @@ import {
 } from "@/lib/permissions";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 import { usePageTitle } from "@/lib/usePageTitle";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { HelpTabs } from "@/components/help/HelpTabs";
 import type { Calendar, Resource } from "@/lib/types";
 
 type Mode = "global" | "calendar" | "resource";
 
+const MODES: Mode[] = ["global", "calendar", "resource"];
 const LEVELS: ScopeLevel[] = ["club", "calendar", "resource"];
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
 
@@ -72,8 +74,10 @@ export default function RolesPage() {
   const [renaming, setRenaming] = useState<Role | null>(null);
   const [deleting, setDeleting] = useState<Role | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [mode, setMode] = useState<Mode>("global");
-  const [entityIds, setEntityIds] = useState<Record<string, string>>({});
+  const [params, setParams] = useSearchParams();
+  const scopeParam = params.get("scope");
+  const mode: Mode = MODES.find((m) => m === scopeParam) ?? "global";
+  const requestedEntity = params.get("entity");
   const [entityDirty, setEntityDirty] = useState(false);
   const dirty = Object.keys(drafts).length > 0;
   const guard = useUnsavedChanges(dirty || entityDirty);
@@ -92,7 +96,7 @@ export default function RolesPage() {
   const entityId =
     mode === "global"
       ? ""
-      : (entities.find((e) => e.id === entityIds[mode])?.id ?? entities[0]?.id ?? "");
+      : (entities.find((e) => e.id === requestedEntity)?.id ?? entities[0]?.id ?? "");
 
   const list = roles.data ?? [];
   const roleName = (r: Role) =>
@@ -302,28 +306,27 @@ export default function RolesPage() {
         {t("permissions.title")}
       </h2>
       <p className="t-body t-muted t-prose">{t("permissions.intro")}</p>
-      <div className="ap-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
-        <Field id="roles-scope" label={t("permissions.scopeSwitch.label")}>
-          <NativeSelect
-            value={mode}
-            onChange={(e) => {
-              const next = e.target.value as Mode;
-              guard.guard(() => {
-                setDrafts({});
-                setMode(next);
-              });
-            }}
-          >
-            <option value="global">{t("permissions.scopeSwitch.global")}</option>
-            <option value="calendar">{t("permissions.scopeSwitch.calendar")}</option>
-            <option value="resource">{t("permissions.scopeSwitch.resource")}</option>
-          </NativeSelect>
-        </Field>
+      <div className="ap-stack">
+        <HelpTabs
+          idPrefix="roles-scope"
+          label={t("permissions.scopeSwitch.label")}
+          tabs={MODES.map((m) => ({ id: m, label: t(`permissions.scopeSwitch.${m}`) }))}
+          value={mode}
+          onChange={(next) => {
+            if (next === mode) return;
+            guard.guard(() => {
+              setDrafts({});
+              setParams(next === "global" ? {} : { scope: next }, { replace: true });
+            });
+          }}
+        />
         {mode !== "global" && entities.length > 0 && (
           <Field id="roles-entity" label={t(`permissions.scopeSwitch.${mode}Pick`)}>
             <NativeSelect
               value={entityId}
-              onChange={(e) => setEntityIds((m) => ({ ...m, [mode]: e.target.value }))}
+              onChange={(e) =>
+                setParams({ scope: mode, entity: e.target.value }, { replace: true })
+              }
             >
               {entities.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -334,7 +337,13 @@ export default function RolesPage() {
           </Field>
         )}
       </div>
-      {content}
+      <div
+        role="tabpanel"
+        id={`roles-scope-panel-${mode}`}
+        aria-labelledby={`roles-scope-tab-${mode}`}
+      >
+        {content}
+      </div>
       {dirty && mode === "global" && (
         <div className="ap-savebar" role="region" aria-label={t("permissions.save.submit")}>
           <span role="status">

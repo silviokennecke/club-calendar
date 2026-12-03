@@ -60,7 +60,7 @@ Es gibt drei Wege:
 
 - Öffne die **Einstellungen** des Kalenders und den Tab **Berechtigungen**, siehe [Berechtigungen pro Kalender](help:organize/calendar-permissions).
 - Öffne beim Bearbeiten einer Ressource den Bereich **Berechtigungen**, siehe [Ressourcen](help:organize/resources).
-- Wähle auf der Seite **Rollen** bei **Gilt für** einen einzelnen Kalender oder eine einzelne Ressource.
+- Wähle auf der Seite **Rollen** den Tab **Einzelner Kalender** oder **Einzelne Ressource**.
 
 Was eine Rolle ohnehin für alle Kalender oder Ressourcen darf, ist dort abgehakt und gesperrt.
 

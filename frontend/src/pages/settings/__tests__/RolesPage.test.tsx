@@ -53,7 +53,7 @@ const roles = [
   role({ id: "r-leer", name: "Leer" }),
 ];
 
-function setup(userRole: ClubRole = "admin") {
+function setup(userRole: ClubRole = "admin", startUrl = url) {
   mockApiGet(
     apiGet,
     (path: string) => {
@@ -68,7 +68,7 @@ function setup(userRole: ClubRole = "admin") {
     },
     userRole,
   );
-  return renderRoute(route, url, <RolesPage />);
+  return renderRoute(route, startUrl, <RolesPage />);
 }
 
 const box = (scope: string, roleName: string) =>
@@ -154,7 +154,7 @@ describe("RolesPage", () => {
     setup();
     const user = userEvent.setup();
     await screen.findByRole("table");
-    await user.selectOptions(screen.getByLabelText("Gilt für"), "calendar");
+    await user.click(screen.getByRole("tab", { name: "Einzelner Kalender" }));
     const pick = await screen.findByLabelText("Kalender");
     expect(pick).toHaveValue("k1");
     expect(await box("Termine bearbeiten", "Kassenwart")).toBeChecked();
@@ -173,10 +173,27 @@ describe("RolesPage", () => {
     setup();
     const user = userEvent.setup();
     await screen.findByRole("table");
-    await user.selectOptions(screen.getByLabelText("Gilt für"), "calendar");
+    await user.click(screen.getByRole("tab", { name: "Einzelner Kalender" }));
     await user.click(await box("Kalender ansehen", "Leer"));
-    await user.selectOptions(screen.getByLabelText("Gilt für"), "global");
+    await user.click(screen.getByRole("tab", { name: "Global" }));
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("restores scope and entity from the URL and falls back to global", async () => {
+    setup("admin", `${CLUB_BASE}/settings/roles?scope=calendar&entity=k2`);
+    expect(await screen.findByLabelText("Kalender")).toHaveValue("k2");
+    expect(screen.getByRole("tab", { name: "Einzelner Kalender" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("treats an unknown scope as global", async () => {
+    setup("admin", `${CLUB_BASE}/settings/roles?scope=bogus`);
+    expect(await screen.findByRole("tab", { name: "Global" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("discards changes", async () => {
