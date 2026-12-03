@@ -4496,6 +4496,9 @@
   }
   .ap-matrix th[scope="row"] {
     font-weight: 400;
+  }
+  .ap-matrix thead th.ap-matrix-all,
+  .ap-matrix tbody tr:not(.ap-matrix-group) > :nth-child(2) {
     border-right: 1px solid var(--border);
   }
   .ap-matrix th[scope="row"] b {
