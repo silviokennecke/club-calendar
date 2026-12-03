@@ -4434,13 +4434,9 @@
   }
 }
 
-/* Permission matrix (role management): sticky header row and first column inside one scroll area. */
+/* Permission matrix (role management): header row sticky to the page scroll (no overflow ancestor), first column sticky on horizontal page scroll. */
 @layer components {
   .ap-matrix-scroll {
-    overflow: auto;
-    max-height: min(75vh, 52rem);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg, 12px);
     background: var(--surface-raised);
   }
   .ap-matrix {
@@ -4459,6 +4455,7 @@
     position: sticky;
     top: 0;
     z-index: 2;
+    border-top: 1px solid var(--border);
     min-width: 6rem;
     text-align: center;
     font: 600 0.8125rem/1.125rem var(--font-sans);
@@ -4529,6 +4526,9 @@
     box-shadow: var(--shadow-md, 0 4px 16px rgb(0 0 0 / 0.12));
   }
   @media (max-width: 720px) {
+    .ap-matrix thead th {
+      top: 64px;
+    }
     .ap-matrix th[scope="row"],
     .ap-matrix thead th:first-child {
       min-width: 9rem;
