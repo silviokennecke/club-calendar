@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Banner, Button, Skeleton, Tag, UnsavedChangesDialog, toast } from "@/components/ui/shared";
+import { Banner, Button, Skeleton, UnsavedChangesDialog, toast } from "@/components/ui/shared";
 import { apiPut } from "@/lib/api";
 import {
   globalScopes,
@@ -248,9 +248,9 @@ export function EntityPermissionMatrix({
                     <span className="t-cap t-muted">
                       {t("permissions.matrix.memberCount", { count: role.userCount })}
                     </span>
-                    {changed && <Tag tone="brand">{t("permissions.matrix.changed")}</Tag>}
+                    {changed && <span className="ap-sr">{t("permissions.matrix.changed")}</span>}
                   </th>
-                  <td data-changed={changed ? "true" : undefined}>
+                  <td>
                     <PermissionCheck
                       checked={all}
                       indeterminate={some && !all}

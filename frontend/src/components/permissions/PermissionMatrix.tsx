@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Scope, ScopeGraph, ScopeLevel } from "@/lib/permissions";
-import { Tag } from "@/components/ui/shared";
 import { PermissionCheck } from "./PermissionCheck";
 
 export interface MatrixGroup {
@@ -53,7 +52,7 @@ export function PermissionMatrix({ graph, groups, columns, onChange }: Permissio
                 <div className="ap-matrix-col">
                   <span>{col.name}</span>
                   {col.subtitle && <span className="t-cap t-muted">{col.subtitle}</span>}
-                  {col.changed && <Tag tone="brand">{t("permissions.matrix.changed")}</Tag>}
+                  {col.changed && <span className="ap-sr">{t("permissions.matrix.changed")}</span>}
                   {col.actions && <span className="ap-row">{col.actions}</span>}
                 </div>
               </th>
