@@ -3264,6 +3264,7 @@
       "caption": "Rechte-Matrix: Zeilen sind Rollen, Spalten sind Rechte",
       "role": "Rolle",
       "roleLabel": "Alle ergänzbaren Rechte, Rolle {{role}}",
+      "roleAll": "Alle auswählen",
       "scopeLabel": "{{scope}} für alle Rollen",
       "global": "Gilt für {{target}} ({{source}})",
       "target": {

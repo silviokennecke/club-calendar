@@ -204,6 +204,9 @@ export function EntityPermissionMatrix({
           <thead>
             <tr>
               <th scope="col">{t("permissions.entity.role")}</th>
+              <th scope="col" className="ap-matrix-all">
+                <span className="ap-sr">{t("permissions.entity.roleAll")}</span>
+              </th>
               {scopes.map((scope) => {
                 const open = rows.filter((r) => r.editable.includes(scope));
                 const states = rows.map((r) => stateOf(r.cells.get(scope)));
@@ -246,6 +249,8 @@ export function EntityPermissionMatrix({
                       {t("permissions.matrix.memberCount", { count: role.userCount })}
                     </span>
                     {changed && <Tag tone="brand">{t("permissions.matrix.changed")}</Tag>}
+                  </th>
+                  <td data-changed={changed ? "true" : undefined}>
                     <PermissionCheck
                       checked={all}
                       indeterminate={some && !all}
@@ -255,7 +260,7 @@ export function EntityPermissionMatrix({
                         apply([[role, graph.setGroup(row.explicit, row.editable, !all)]])
                       }
                     />
-                  </th>
+                  </td>
                   {scopes.map((scope) => {
                     const cell = row.cells.get(scope);
                     const label = t("permissions.matrix.cellLabel", {

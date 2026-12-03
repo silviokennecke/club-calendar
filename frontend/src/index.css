@@ -4506,6 +4506,10 @@
   .ap-matrix td[data-changed="true"] {
     box-shadow: inset 3px 0 0 var(--brand);
   }
+  .ap-matrix thead th.ap-matrix-all {
+    min-width: 3rem;
+    width: 3rem;
+  }
   .ap-matrix td[data-fixed="true"] {
     color: var(--ink-muted);
   }

@@ -3264,6 +3264,7 @@
       "caption": "Permission matrix: rows are roles, columns are permissions",
       "role": "Role",
       "roleLabel": "All permissions that can be added, role {{role}}",
+      "roleAll": "Select all",
       "scopeLabel": "{{scope}} for all roles",
       "global": "Applies to {{target}} ({{source}})",
       "target": {
