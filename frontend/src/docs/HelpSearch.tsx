@@ -121,7 +121,7 @@ export function HelpSearch({ lang, sectionTitles }: Props) {
       />
       {showList && (
         <div
-          className="border-border bg-surface-raised absolute top-full right-0 left-0 z-20 mt-2 max-h-96 overflow-y-auto rounded-lg border shadow-lg"
+          className="border-border bg-surface-raised ap-squircle absolute top-full right-0 left-0 z-20 mt-2 max-h-96 overflow-y-auto rounded-lg border shadow-lg"
           onMouseDown={(e) => e.preventDefault()}
         >
           <ul

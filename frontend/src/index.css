@@ -4623,3 +4623,27 @@
     transition-duration: var(--dur-fast) !important;
   }
 }
+
+/* Squircle corners for cards and card-like surfaces; unsupported browsers keep the plain radius.
+   Small controls (buttons, inputs, chips, badges, avatars) and .ap-matrix stay round. */
+@layer components {
+  .ap-squircle,
+  .ap-panel,
+  .cc-card,
+  .ap-authcard,
+  .ap-banner,
+  .ap-dialog,
+  .ap-menu,
+  .ap-usermenu-panel,
+  .ap-menu-list,
+  .ap-ac-list,
+  .ap-empty,
+  .ap-month,
+  .ap-weekcol,
+  .cc-cal,
+  .ap-bulkbar,
+  .ap-map,
+  .ap-savebar {
+    corner-shape: squircle;
+  }
+}

@@ -96,7 +96,7 @@ export default function HelpPage() {
             <li key={e.slug}>
               <Link
                 to={docPath(e.slug)}
-                className="border-border hover:bg-surface-sunken block rounded-lg border p-4 no-underline"
+                className="border-border hover:bg-surface-sunken ap-squircle block rounded-lg border p-4 no-underline"
               >
                 <span className="text-ink flex items-center gap-2 font-bold">
                   {e.kind === "folder" && <Icon glyph="arrow-right" size={16} />}
@@ -143,7 +143,7 @@ export default function HelpPage() {
         {toc.length > 0 && (
           <nav
             aria-label={t("docs.tocLabel")}
-            className="border-border mb-6 rounded-lg border p-4 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:self-start xl:border-0 xl:p-0"
+            className="border-border ap-squircle mb-6 rounded-lg border p-4 xl:sticky xl:top-24 xl:order-last xl:mb-0 xl:self-start xl:border-0 xl:p-0"
           >
             <div className="t-label mb-2">{t("docs.onThisPage")}</div>
             <ul className="m-0 list-none space-y-1 p-0 text-sm">
