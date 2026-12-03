@@ -3,6 +3,9 @@
     "showAll": "Alle {{noun}} anzeigen ({{count}})",
     "showAllSelected": "Alle {{noun}} anzeigen ({{count}}, {{selected}} gewählt)",
     "showLess": "Weniger anzeigen",
+    "showAll": "Alle {{noun}} anzeigen ({{count}})",
+    "showAllSelected": "Alle {{noun}} anzeigen ({{count}}, {{selected}} gewählt)",
+    "showLess": "Weniger anzeigen",
     "loading": "Laden…",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -387,6 +390,7 @@
       "showAll": "Alle Ergebnisse anzeigen",
       "results_one": "1 Treffer",
       "results_other": "{{count}} Treffer",
+      "noun": "Gruppen",
       "placeholderAll": "Name, Notiz, Ort oder Zusatzangebot…"
     },
     "filter": {
