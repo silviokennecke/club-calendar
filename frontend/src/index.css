@@ -4440,6 +4440,7 @@
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
+    table-layout: auto;
   }
   .ap-matrix th,
   .ap-matrix td {
@@ -4455,9 +4456,11 @@
   }
   .ap-matrix thead th {
     border-top: 1px solid var(--border);
-    min-width: 6rem;
+    min-width: 4.5rem;
     text-align: center;
     font: 600 0.8125rem/1.125rem var(--font-sans);
+    overflow-wrap: anywhere;
+    hyphens: auto;
     background: var(--surface-sunken);
   }
   .ap-matrix th[scope="row"],
@@ -4465,8 +4468,8 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    min-width: 10rem;
-    max-width: 16rem;
+    min-width: 9rem;
+    max-width: 14rem;
     text-align: left;
   }
   .ap-matrix tr > :first-child {
