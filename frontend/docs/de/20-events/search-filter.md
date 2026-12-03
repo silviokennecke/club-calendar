@@ -20,7 +20,7 @@ Die Liste zeigt höchstens 10 Treffer mit Datum, Uhrzeit und Ort, Entwürfe sind
 
 ## Nach Gruppe filtern
 
-Hat dein Verein [Gruppen](help:organize/target-groups) angelegt, siehst du neben der Suche je eine Schaltfläche pro Gruppe.
+Hat dein Verein [Gruppen](help:organize/target-groups) angelegt, siehst du neben der Suche je eine Schaltfläche pro Gruppe. Gibt es viele Gruppen, siehst du zunächst nur eine Zeile; mit **Alle Gruppen anzeigen** zeigst du alle, mit **Weniger anzeigen** klappst du sie wieder zu.
 
 - Klicke auf eine oder mehrere Gruppen: Der Kalender zeigt Termine, die zu einer davon gehören, und Termine ohne Gruppe (die gelten für alle).
 - Klicke noch einmal, um die Gruppe wieder abzuwählen.
