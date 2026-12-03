@@ -4436,9 +4436,6 @@
 
 /* Permission matrix (role management): header row sticky to the page scroll (no overflow ancestor), first column sticky on horizontal page scroll. */
 @layer components {
-  .ap-matrix-scroll {
-    background: var(--surface-raised);
-  }
   .ap-matrix {
     border-collapse: separate;
     border-spacing: 0;
@@ -4451,10 +4448,12 @@
     background: var(--surface-raised);
     vertical-align: middle;
   }
-  .ap-matrix thead th {
+  .ap-matrix thead {
     position: sticky;
     top: 0;
     z-index: 2;
+  }
+  .ap-matrix thead th {
     border-top: 1px solid var(--border);
     min-width: 6rem;
     text-align: center;
@@ -4470,20 +4469,25 @@
     max-width: 16rem;
     text-align: left;
   }
-  .ap-matrix thead th:first-child {
-    z-index: 3;
-  }
   .ap-matrix tr > :first-child {
     border-left: 1px solid var(--border);
   }
   .ap-matrix tr > :last-child {
     border-right: 1px solid var(--border);
   }
-  .ap-matrix thead tr > :first-child {
-    border-top-left-radius: var(--radius-lg, 12px);
-  }
-  .ap-matrix thead tr > :last-child {
-    border-top-right-radius: var(--radius-lg, 12px);
+  /* Top corners are round only while the header is not stuck (rows would show through the curve); without scroll-state support they stay square. */
+  @supports (container-type: scroll-state) {
+    .ap-matrix thead {
+      container-type: scroll-state;
+    }
+    @container not scroll-state(stuck: top) {
+      .ap-matrix thead tr > :first-child {
+        border-top-left-radius: var(--radius-lg, 12px);
+      }
+      .ap-matrix thead tr > :last-child {
+        border-top-right-radius: var(--radius-lg, 12px);
+      }
+    }
   }
   .ap-matrix tbody:last-of-type tr:last-child > :first-child {
     border-bottom-left-radius: var(--radius-lg, 12px);
@@ -4547,7 +4551,7 @@
     box-shadow: var(--shadow-md, 0 4px 16px rgb(0 0 0 / 0.12));
   }
   @media (max-width: 720px) {
-    .ap-matrix thead th {
+    .ap-matrix thead {
       top: 64px;
     }
     .ap-matrix th[scope="row"],
