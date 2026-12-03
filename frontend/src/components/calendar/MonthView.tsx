@@ -93,7 +93,7 @@ export function MonthView({
       date={selectedDate}
       items={dayItems}
       onOpenItem={onOpenItem}
-      onCreate={onCreateOnDay}
+      onCreate={compact ? undefined : onCreateOnDay}
       onClose={compact ? undefined : closePanel}
       placeOf={placeOf}
       tagsOf={tagsOf}

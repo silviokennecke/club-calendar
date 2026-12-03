@@ -707,6 +707,7 @@ describe("CalendarPage – phone width", () => {
         screen.getByRole("heading", { level: 2, name: "Freitag, 2. Oktober" }),
       ).toBeInTheDocument();
       expect(screen.getByText("An diesem Tag gibt es keine Termine.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Termin an diesem Tag anlegen" })).toBeNull();
       await user.click(await within(g).findByRole("button", { name: "8. Oktober, 2 Termine" }));
       expect(
         screen.getByRole("heading", { level: 2, name: "Donnerstag, 8. Oktober" }),
