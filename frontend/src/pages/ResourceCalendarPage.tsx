@@ -273,35 +273,42 @@ export default function ResourceCalendarPage() {
           </p>
           <h1 className="t-h1">{resource?.name ?? t("resourceCalendar.title")}</h1>
         </div>
-        {sorted.length > 1 && (
-          <Field label={t("resourceCalendar.switch.label")}>
-            <AutocompleteInput<MemberResource>
-              value={switchText}
-              onValueChange={setSwitchText}
-              suggestions={sorted}
-              onSearch={(q) => {
-                const needle = q.toLocaleLowerCase(locale);
-                return sorted.filter((r) => r.name.toLocaleLowerCase(locale).includes(needle));
-              }}
-              labelKey="name"
-              minChars={1}
-              maxResults={20}
-              placeholder={t("resourceCalendar.switch.placeholder")}
-              onFocus={(e) => e.currentTarget.select()}
-              onBlur={() => setSwitchText(resourceName)}
-              onSelect={(r) => {
-                if (r.id === resourceId) return;
-                const qs = new URLSearchParams();
-                const v = params.get("view");
-                const d = params.get("date");
-                if (v) qs.set("view", v);
-                if (d) qs.set("date", d);
-                const q = qs.toString();
-                goTo(`/clubs/${clubId}/resources/${r.id}/calendar${q ? `?${q}` : ""}`);
-              }}
-            />
-          </Field>
-        )}
+        <div className="ap-actions" style={{ alignItems: "flex-end" }}>
+          {sorted.length > 1 && (
+            <Field label={t("resourceCalendar.switch.label")}>
+              <AutocompleteInput<MemberResource>
+                value={switchText}
+                onValueChange={setSwitchText}
+                suggestions={sorted}
+                onSearch={(q) => {
+                  const needle = q.toLocaleLowerCase(locale);
+                  return sorted.filter((r) => r.name.toLocaleLowerCase(locale).includes(needle));
+                }}
+                labelKey="name"
+                minChars={1}
+                maxResults={20}
+                placeholder={t("resourceCalendar.switch.placeholder")}
+                onFocus={(e) => e.currentTarget.select()}
+                onBlur={() => setSwitchText(resourceName)}
+                onSelect={(r) => {
+                  if (r.id === resourceId) return;
+                  const qs = new URLSearchParams();
+                  const v = params.get("view");
+                  const d = params.get("date");
+                  if (v) qs.set("view", v);
+                  if (d) qs.set("date", d);
+                  const q = qs.toString();
+                  goTo(`/clubs/${clubId}/resources/${r.id}/calendar${q ? `?${q}` : ""}`);
+                }}
+              />
+            </Field>
+          )}
+          {canCreate && !isMobile && (
+            <Button icon="plus" onClick={() => startCreate(selectedDay)}>
+              {t("resourceCalendar.create.button")}
+            </Button>
+          )}
+        </div>
       </header>
       <div className="ap-pagehead">
         <MonthNav
@@ -316,11 +323,6 @@ export default function ResourceCalendarPage() {
             setAnchor(today, anchor === today);
           }}
         />
-        {canCreate && !isMobile && (
-          <Button icon="plus" onClick={() => startCreate(selectedDay)}>
-            {t("resourceCalendar.create.button")}
-          </Button>
-        )}
         <nav className="ap-seg ap-hide-m" aria-label={t("calendar.viewSwitch")}>
           <Link to={hrefFor("month")} aria-current={!week ? "page" : undefined}>
             {t("calendar.views.month")}
