@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, CollapsibleChips, FilterPillGroup } from "@/components/ui/shared";
+import { Button, FilterPillGroup } from "@/components/ui/shared";
 
 interface FilterBarProps {
   /** The search (`CalendarSearch`). */
@@ -34,19 +34,13 @@ export function FilterBar({
     <div className="ap-toolbar">
       <div className="ap-toolbar-search">{searchSlot}</div>
       {groups.length > 0 && (
-        <CollapsibleChips
-          total={groups.length}
-          selectedCount={selectedGroups.length}
-          noun={t("calendar.filter.noun")}
-        >
-          <FilterPillGroup
-            label={t("calendar.filter.label")}
-            hideLabel
-            items={groups}
-            selected={selectedGroups}
-            onChange={onToggleGroup}
-          />
-        </CollapsibleChips>
+        <FilterPillGroup
+          label={t("calendar.filter.label")}
+          hideLabel
+          items={groups}
+          selected={selectedGroups}
+          onChange={onToggleGroup}
+        />
       )}
       {active && (
         <Button variant="ghost" onClick={onReset}>

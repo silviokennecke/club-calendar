@@ -1,8 +1,5 @@
 {
   "common": {
-    "showAll": "Show all {{noun}} ({{count}})",
-    "showAllSelected": "Show all {{noun}} ({{count}}, {{selected}} selected)",
-    "showLess": "Show less",
     "loading": "Loading…",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -390,7 +387,6 @@
       "placeholderAll": "Name, note, place or extra…"
     },
     "filter": {
-      "noun": "audiences",
       "label": "Filter by audience",
       "reset": "Reset filters"
     },

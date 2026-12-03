@@ -1,8 +1,5 @@
 {
   "common": {
-    "showAll": "Alle {{noun}} anzeigen ({{count}})",
-    "showAllSelected": "Alle {{noun}} anzeigen ({{count}}, {{selected}} gewählt)",
-    "showLess": "Weniger anzeigen",
     "loading": "Laden…",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -390,7 +387,6 @@
       "placeholderAll": "Name, Notiz, Ort oder Zusatzangebot…"
     },
     "filter": {
-      "noun": "Gruppen",
       "label": "Nach Gruppe filtern",
       "reset": "Filter zurücksetzen"
     },
