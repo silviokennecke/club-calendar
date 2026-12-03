@@ -4643,7 +4643,7 @@
 
 /* Squircle corners for cards and card-like surfaces; unsupported browsers keep the plain radius.
    Also buttons, nav links, tab items and the sidebar context switchers (not the topbar one).
-   Inputs, chips, badges, avatars and .ap-matrix stay round. */
+   Input fields (.cc-input) too. Chips, badges, avatars and .ap-matrix stay round. */
 @layer components {
   .ap-squircle,
   .ap-panel,
@@ -4669,7 +4669,8 @@
   .ap-usertrigger,
   .ap-tabs > a,
   .ap-tabs > button,
-  .ap-side .ap-ctxbtn {
+  .ap-side .ap-ctxbtn,
+  .cc-input {
     corner-shape: squircle;
   }
 }
