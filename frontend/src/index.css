@@ -4504,8 +4504,10 @@
   .ap-matrix th[scope="row"] {
     font-weight: 400;
   }
-  .ap-matrix thead th.ap-matrix-all,
-  .ap-matrix tbody tr:not(.ap-matrix-group) > :nth-child(2) {
+  .ap-matrix:not(.ap-matrix-entity) thead th:first-child,
+  .ap-matrix:not(.ap-matrix-entity) tbody tr:not(.ap-matrix-group) > th[scope="row"],
+  .ap-matrix-entity thead th.ap-matrix-all,
+  .ap-matrix-entity tbody tr:not(.ap-matrix-group) > :nth-child(2) {
     border-right: 1px solid var(--border);
   }
   .ap-matrix th[scope="row"] b {

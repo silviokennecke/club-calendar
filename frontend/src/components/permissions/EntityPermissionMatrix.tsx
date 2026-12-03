@@ -199,7 +199,7 @@ export function EntityPermissionMatrix({
         tabIndex={0}
         aria-label={t("permissions.entity.caption")}
       >
-        <table className="ap-matrix">
+        <table className="ap-matrix ap-matrix-entity">
           <caption className="ap-sr">{t("permissions.entity.caption")}</caption>
           <thead>
             <tr>
