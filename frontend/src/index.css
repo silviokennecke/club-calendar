@@ -3746,6 +3746,13 @@
   .ap-checkhit input:indeterminate::before {
     transform: scale(1);
   }
+  .ap-checkhit input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .ap-checkhit:has(input:disabled) {
+    cursor: not-allowed;
+  }
   @media (prefers-reduced-motion: reduce) {
     .ap-checkhit input,
     .ap-checkhit input::before {
