@@ -390,6 +390,7 @@
       "label": "Nach Gruppe filtern",
       "reset": "Filter zurücksetzen",
       "button": "Gruppen filtern",
+      "menuTitle": "Nach Gruppen filtern",
       "selectedCount_one": "{{count}} Gruppe ausgewählt",
       "selectedCount_other": "{{count}} Gruppen ausgewählt"
     },

@@ -390,6 +390,7 @@
       "label": "Filter by audience",
       "reset": "Reset filters",
       "button": "Filter audiences",
+      "menuTitle": "Filter by audience",
       "selectedCount_one": "{{count}} audience selected",
       "selectedCount_other": "{{count}} audiences selected"
     },

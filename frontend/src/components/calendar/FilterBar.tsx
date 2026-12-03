@@ -34,6 +34,7 @@ function GroupFilterMenu({ groups, selected, onToggle, onReset }: GroupMenuProps
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const panelId = `flt-${useId().replace(/:/g, "")}`;
+  const titleId = `${panelId}-title`;
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -115,10 +116,13 @@ function GroupFilterMenu({ groups, selected, onToggle, onReset }: GroupMenuProps
           className="ap-menu ap-filtermenu"
           id={panelId}
           role="region"
-          aria-label={t("calendar.filter.label")}
+          aria-labelledby={titleId}
           ref={panelRef}
           onKeyDown={onPanelKey}
         >
+          <div className="ap-menu-title" id={titleId} role="presentation">
+            {t("calendar.filter.menuTitle")}
+          </div>
           {groups.map((g) => {
             const on = selected.includes(g.id);
             return (

@@ -58,6 +58,16 @@ describe("FilterBar", () => {
     expect(screen.queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
   });
 
+  it("labels the filter menu by a non-interactive title", async () => {
+    mockMobile(true);
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Gruppen filtern" }));
+    const menu = screen.getByRole("region", { name: "Nach Gruppen filtern" });
+    expect(menu).toHaveAttribute("aria-labelledby");
+    expect(screen.getByText("Nach Gruppen filtern")).toHaveAttribute("role", "presentation");
+    expect(screen.getByText("Nach Gruppen filtern").tagName).toBe("DIV");
+  });
+
   it("announces the selection count and offers a reset", async () => {
     mockMobile(true);
     const { user, onReset } = setup(["g1", "g2"]);
