@@ -296,6 +296,7 @@ export default function RolesPage() {
   return (
     <ClubSettingsLayout
       wide
+      tabs={false}
       actions={
         <Button icon="plus" onClick={() => setCreating(true)} disabled={!graph}>
           {t("permissions.create")}

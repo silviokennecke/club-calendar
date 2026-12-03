@@ -323,7 +323,7 @@ export function buildSettingsTabs(
   return tabs;
 }
 
-/** Club settings sub-pages the user may manage: locations, target groups, resources (feeds have their own page). */
+/** Club settings sub-pages the user may manage: locations and target groups. */
 export function buildClubSettingsTabs(
   clubId: string,
   perms: MyPermissions | undefined,
@@ -339,16 +339,6 @@ export function buildClubSettingsTabs(
       labelKey: "shell.settingsTabs.targetGroups",
       href: routes.targetGroups,
       show: can(perms, "club.groups.manage"),
-    },
-    {
-      labelKey: "shell.settingsTabs.resources",
-      href: routes.resources,
-      show: can(perms, "club.resources.manage"),
-    },
-    {
-      labelKey: "shell.settingsTabs.roles",
-      href: routes.roles,
-      show: can(perms, "club.permissions.manage"),
     },
   ];
   return tabs.filter((tab) => tab.show).map(({ labelKey, href }) => ({ labelKey, href }));

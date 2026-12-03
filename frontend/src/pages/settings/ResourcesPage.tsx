@@ -335,6 +335,8 @@ export default function ResourcesPage() {
   return (
     <ClubSettingsLayout
       wide
+      tabs={false}
+      title={t("shell.groups.resources")}
       readOnly={!canManage}
       actions={
         canCreate && resources.length > 0 ? (

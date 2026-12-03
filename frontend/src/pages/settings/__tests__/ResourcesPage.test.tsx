@@ -98,15 +98,12 @@ beforeEach(() => {
 });
 
 describe("ResourcesPage", () => {
-  it("lists resources with the buffer in hours and the tab as current", async () => {
+  it("lists resources with the buffer in hours under its own heading", async () => {
     setup();
     expect(await screen.findByText("Große Halle")).toBeInTheDocument();
     expect(screen.getByText("2 Std. Puffer")).toBeInTheDocument();
-    const tabs = screen.getByRole("navigation", { name: "Einstellungen des Vereins" });
-    expect(within(tabs).getByRole("link", { name: "Ressourcen" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.getByRole("heading", { level: 1, name: "Ressourcen" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Einstellungen des Vereins" })).toBeNull();
   });
 
   it("toggles a favourite optimistically and calls PUT then DELETE", async () => {

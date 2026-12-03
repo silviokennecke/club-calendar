@@ -83,7 +83,7 @@ beforeEach(() => {
 });
 
 describe("RolesPage", () => {
-  it("renders the matrix with groups, system roles read-only and the tab as current", async () => {
+  it("renders the matrix with groups, system roles read-only without the club tab bar", async () => {
     setup();
     const matrix = await screen.findByRole("table");
     expect(within(matrix).getByRole("columnheader", { name: /Kassenwart/ })).toBeInTheDocument();
@@ -95,11 +95,7 @@ describe("RolesPage", () => {
     expect(await box("Entwürfe sehen", "Betrachter")).not.toBeChecked();
     expect(await box("Kalender ansehen", "Kassenwart")).toBeChecked();
     expect(await box("Kalender ansehen", "Kassenwart")).toBeEnabled();
-    const tabs = screen.getByRole("navigation", { name: "Einstellungen des Vereins" });
-    expect(within(tabs).getByRole("link", { name: "Rollen" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.queryByRole("navigation", { name: "Einstellungen des Vereins" })).toBeNull();
   });
 
   it("checks and locks required scopes and releases them again", async () => {
