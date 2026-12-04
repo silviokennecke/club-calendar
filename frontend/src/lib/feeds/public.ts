@@ -2,6 +2,7 @@
 import { API_URL } from "@/lib/apiUrl";
 import { addDays, overlapsRange, type IsoDate } from "@/lib/calendar";
 import { matchesGroups } from "@/lib/events/list";
+import { rankByRelevance } from "@/lib/fuzzySearch";
 import type { FeedVisibility } from "@/lib/types";
 import { sortByName } from "@/lib/sortByName";
 
@@ -179,16 +180,22 @@ export interface AudienceOption {
   name: string;
 }
 
-/** Events of the selected audiences (no selection = all) whose name contains the query. */
+/**
+ * Events of the selected audiences (no selection = all) whose name fuzzily matches the query.
+ * Keeps the input order unless `byRelevance` is set (best match first).
+ */
 export function filterPublicEvents<T extends PublicFeedEvent>(
   events: T[],
   groupIds: string[],
   query: string,
+  byRelevance = false,
 ): T[] {
-  const q = query.trim().toLocaleLowerCase();
-  return events.filter(
-    (ev) => matchesGroups(ev, groupIds) && (!q || ev.name.toLocaleLowerCase().includes(q)),
-  );
+  const inGroups = events.filter((ev) => matchesGroups(ev, groupIds));
+  if (!query.trim()) return inGroups;
+  const ranked = rankByRelevance(inGroups, query, ["name"]);
+  if (byRelevance) return ranked;
+  const hits = new Set<T>(ranked);
+  return inGroups.filter((ev) => hits.has(ev));
 }
 
 /** Search suggestions reach this many days into the past; the future is unlimited. */

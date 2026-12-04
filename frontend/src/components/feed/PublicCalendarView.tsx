@@ -128,7 +128,7 @@ export function PublicCalendarView({
   const monthNotices = inScope(events).length - monthTotal;
 
   async function searchAll(q: string, signal: AbortSignal) {
-    const matches = realEvents(filterPublicEvents(await loadAllEvents(signal), groupIds, q));
+    const matches = realEvents(filterPublicEvents(await loadAllEvents(signal), groupIds, q, true));
     const suggestions = recentOrUpcoming(matches, today);
     return { data: suggestions.slice(0, SEARCH_LIMIT) as SearchEvent[], total: matches.length };
   }

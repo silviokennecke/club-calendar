@@ -60,6 +60,21 @@ describe("public feed helpers", () => {
     expect(filterPublicEvents(events, [], "gibt es nicht")).toEqual([]);
   });
 
+  it("matches names fuzzily (typos)", () => {
+    expect(filterPublicEvents(events, [], "Herbstfets").map((e) => e.id)).toEqual(["c"]);
+    expect(filterPublicEvents(events, ["tg-e"], "training")).toEqual([]);
+  });
+
+  it("orders by relevance only on request, else chronologically", () => {
+    expect(filterPublicEvents(events, [], "training").map((e) => e.id)).toEqual(["a", "b"]);
+    const late = [
+      ev({ id: "x", name: "Jugendtraining", date: "2026-10-01" }),
+      ev({ id: "y", name: "Training", date: "2026-10-09" }),
+    ];
+    expect(filterPublicEvents(late, [], "training").map((e) => e.id)).toEqual(["x", "y"]);
+    expect(filterPublicEvents(late, [], "training", true).map((e) => e.id)).toEqual(["y", "x"]);
+  });
+
   it("counts multi-day events in every month they touch", () => {
     expect(eventsInRange(events, "2026-10-01", "2026-10-31").map((e) => e.id)).toEqual([
       "a",
