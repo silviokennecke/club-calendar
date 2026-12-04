@@ -1,6 +1,6 @@
 // Public feed (no sign-in): loading, error kinds, derived values and addresses (pure + fetch).
 import { API_URL } from "@/lib/apiUrl";
-import { overlapsRange, type IsoDate } from "@/lib/calendar";
+import { addDays, overlapsRange, type IsoDate } from "@/lib/calendar";
 import { matchesGroups } from "@/lib/events/list";
 import type { FeedVisibility } from "@/lib/types";
 import { sortByName } from "@/lib/sortByName";
@@ -189,6 +189,15 @@ export function filterPublicEvents<T extends PublicFeedEvent>(
   return events.filter(
     (ev) => matchesGroups(ev, groupIds) && (!q || ev.name.toLocaleLowerCase().includes(q)),
   );
+}
+
+/** Search suggestions reach this many days into the past; the future is unlimited. */
+export const SEARCH_SUGGESTION_PAST_DAYS = 14;
+
+/** Events that end on or after `today` minus the suggestion window. */
+export function recentOrUpcoming<T extends PublicFeedEvent>(events: T[], today: IsoDate): T[] {
+  const cutoff = addDays(today, -SEARCH_SUGGESTION_PAST_DAYS);
+  return events.filter((ev) => (ev.dateEnd ?? ev.date).slice(0, 10) >= cutoff);
 }
 
 /** Nothing to show at all: a feed with only notices is not empty. */

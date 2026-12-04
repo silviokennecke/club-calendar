@@ -12,7 +12,7 @@ Jeder Feed hat eine Webseite, die ohne Anmeldung funktioniert. Sie zeigt Verein 
 
 - Eine **Monat**- oder **Listen**-Ansicht der Termine.
 - Termine der ausgewählten Kalender und die Feiertage.
-- Eine Suche mit Vorschlägen (bis zu 10 Treffer; **Alle Ergebnisse anzeigen** öffnet die Liste mit allen Treffern) und, falls der Verein Gruppen nutzt, einen Filter nach Gruppen. Beim Abonnieren wird die gewählte Gruppe übernommen.
+- Eine Suche mit Vorschlägen (bis zu 10 Treffer, in der Vergangenheit nur die letzten 14 Tage; **Alle Ergebnisse anzeigen** öffnet die Liste mit allen Treffern) und, falls der Verein Gruppen nutzt, einen Filter nach Gruppen. Beim Abonnieren wird die gewählte Gruppe übernommen.
 - [Hinweise](help:events/notices) an ihren Tagen. Ein Klick auf einen Hinweis zeigt die Details, zum Kalender hinzufügen lässt er sich nicht.
 - Entwürfe sehen Besucher nie.
 

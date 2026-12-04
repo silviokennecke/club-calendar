@@ -17,6 +17,7 @@ import {
   eventsInRange,
   filterPublicEvents,
   isSearchList,
+  recentOrUpcoming,
   type AudienceOption,
   type PublicFeedData,
   type PublicFeedEvent,
@@ -128,7 +129,8 @@ export function PublicCalendarView({
 
   async function searchAll(q: string, signal: AbortSignal) {
     const matches = realEvents(filterPublicEvents(await loadAllEvents(signal), groupIds, q));
-    return { data: matches.slice(0, SEARCH_LIMIT) as SearchEvent[], total: matches.length };
+    const suggestions = recentOrUpcoming(matches, today);
+    return { data: suggestions.slice(0, SEARCH_LIMIT) as SearchEvent[], total: matches.length };
   }
 
   function go(date: IsoDate, replace = false) {

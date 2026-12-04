@@ -13,6 +13,7 @@ import {
   publicEventPath,
   publicFeedAddresses,
   publicFeedPath,
+  recentOrUpcoming,
   PublicFeedError,
   viewPathWithoutSecret,
   type PublicFeedEvent,
@@ -253,5 +254,22 @@ describe("isFeedEmpty", () => {
     expect(isFeedEmpty({ eventCount: 0, noticeCount: 0 })).toBe(true);
     expect(isFeedEmpty({ eventCount: 0, noticeCount: 2 })).toBe(false);
     expect(isFeedEmpty({ eventCount: 3 })).toBe(false);
+  });
+});
+
+describe("recentOrUpcoming", () => {
+  const e = (id: string, date: string, dateEnd?: string) => ev({ id, name: id, date, dateEnd });
+  it("keeps events ending within 14 days back and all future ones", () => {
+    const list = [
+      e("old", "2026-09-01"),
+      e("edge", "2026-09-16"),
+      e("multi", "2026-09-01", "2026-09-20"),
+      e("future", "2027-05-01"),
+    ];
+    expect(recentOrUpcoming(list, "2026-09-30").map((x) => x.id)).toEqual([
+      "edge",
+      "multi",
+      "future",
+    ]);
   });
 });
