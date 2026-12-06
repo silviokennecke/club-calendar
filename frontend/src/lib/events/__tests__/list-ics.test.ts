@@ -8,6 +8,7 @@ import {
   parseKindFilter,
   parseStatusTab,
   summarizeSelection,
+  suggestEvents,
 } from "../list";
 import {
   exportFileName,
@@ -265,5 +266,24 @@ describe("kind filter", () => {
     expect(filterEvents(events, { ...base, kind: "event" }).map((e) => e.id)).toEqual(["a"]);
     expect(filterEvents(events, base)).toHaveLength(2);
     expect(countByStatus(events, { query: "", groupIds: [], kind: "notice" }).all).toBe(1);
+  });
+});
+
+describe("suggestEvents", () => {
+  const list = [
+    ev({ id: "old", name: "Training alt", date: "2026-01-10" }),
+    ev({ id: "new", name: "Training neu", date: "2026-10-10" }),
+    ev({ id: "n", name: "Training Hinweis", date: "2026-10-11", type: "notice" }),
+    ev({
+      id: "x",
+      name: "Fest",
+      date: "2026-10-12",
+      features: [{ feature: { id: "f", name: "Training extra" } }] as CalendarEvent["features"],
+    }),
+  ];
+  it("drops notices, cuts old events from suggestions but counts all matches", () => {
+    const { matches, suggestions } = suggestEvents(list, "Training", "2026-10-01");
+    expect(matches.map((e) => e.id).sort()).toEqual(["new", "old", "x"]);
+    expect(suggestions.map((e) => e.id).sort()).toEqual(["new", "x"]);
   });
 });

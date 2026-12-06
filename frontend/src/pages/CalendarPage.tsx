@@ -8,7 +8,7 @@ import {
 } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { apiGet, apiGetWithTotal, apiPatch, apiPost } from "@/lib/api";
+import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import type { Calendar, CalendarEvent, TargetGroup } from "@/lib/types";
@@ -57,6 +57,7 @@ import { eventRoutes } from "@/components/events/routes";
 import { openModalState } from "@/lib/modalRoutes";
 import { preloadEventModals } from "./lazy";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { suggestEvents } from "@/lib/events/list";
 import { sortByName, sortTargetGroupRefs } from "@/lib/sortByName";
 
 /**
@@ -432,12 +433,14 @@ export default function CalendarPage() {
         searchSlot={
           <CalendarSearch
             scope={["events", calendarId]}
-            search={async (q, signal) => {
-              const { data, total } = await apiGetWithTotal<CalendarEvent[]>(
-                `/api/calendars/${calendarId}/events?q=${encodeURIComponent(q)}&limit=${SEARCH_LIMIT}`,
-                signal,
-              );
-              return { data, total: total ?? data.length };
+            search={async (q) => {
+              const all = await qc.fetchQuery({
+                queryKey: ["events", calendarId, "list"],
+                queryFn: () => apiGet<CalendarEvent[]>(`/api/calendars/${calendarId}/events`),
+                staleTime: 60_000,
+              });
+              const { matches, suggestions } = suggestEvents(all, q, today);
+              return { data: suggestions.slice(0, SEARCH_LIMIT), total: matches.length };
             }}
             onPick={pickSearchResult}
             onShowAll={(q) => routerNavigate(`${base}/events?q=${encodeURIComponent(q)}`)}

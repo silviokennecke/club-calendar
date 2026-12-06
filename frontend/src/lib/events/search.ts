@@ -1,3 +1,4 @@
+import { addDays, type IsoDate } from "@/lib/calendar";
 import { rankByRelevance } from "@/lib/fuzzySearch";
 
 /** The text fields every event search looks at; name outranks the rest. */
@@ -47,4 +48,16 @@ export function searchEvents<T>(
   if (byRelevance) return ranked.map((r) => r.item);
   const hits = new Set(ranked);
   return rows.filter((r) => hits.has(r)).map((r) => r.item);
+}
+
+/** Search suggestions reach this many days into the past; the future is unlimited. */
+export const SEARCH_SUGGESTION_PAST_DAYS = 14;
+
+/** Events that end on or after `today` minus the suggestion window. */
+export function recentOrUpcoming<T extends { date: string; dateEnd?: string | null }>(
+  events: T[],
+  today: IsoDate,
+): T[] {
+  const cutoff = addDays(today, -SEARCH_SUGGESTION_PAST_DAYS);
+  return events.filter((ev) => (ev.dateEnd ?? ev.date).slice(0, 10) >= cutoff);
 }

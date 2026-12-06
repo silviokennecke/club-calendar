@@ -11,10 +11,10 @@ Mit der Suche findest du einen Termin, ohne durch die Monate zu blättern. Der G
 ## Im Kalender suchen
 
 1. Klicke über dem Kalender in das Feld **Termine suchen**.
-2. Tippe mindestens zwei Buchstaben. Gesucht wird im ganzen Kalender, nicht nur im angezeigten Monat, und zwar in Name, Notiz, Ort und Zusatzangeboten.
+2. Tippe mindestens zwei Buchstaben. Gesucht wird im ganzen Kalender, nicht nur im angezeigten Monat, und zwar in Name, Notiz, Ort und Zusatzangeboten. Kleine Tippfehler sind kein Problem.
 3. Wähle einen Treffer aus der Liste, mit der Maus oder mit den Pfeiltasten und Enter. Der Termin öffnet sich, und der Kalender dahinter springt zu seinem Datum.
 
-Die Liste zeigt höchstens 10 Treffer mit Datum, Uhrzeit und Ort, Entwürfe sind gekennzeichnet. Gibt es mehr, steht dort „10 von … Treffern angezeigt.“ Der letzte Eintrag **Alle Ergebnisse anzeigen** steht immer da: Er öffnet die [Terminliste](help:events/event-list) mit deinem Suchbegriff. Mit Esc schließt du die Liste.
+Die Liste zeigt höchstens 10 Treffer, die besten zuerst. Vergangene Termine erscheinen nur, wenn sie höchstens 14 Tage zurückliegen. Jeder Treffer zeigt Datum, Uhrzeit und Ort, Entwürfe sind gekennzeichnet. Gibt es mehr, steht dort „10 von … Treffern angezeigt.“ Der letzte Eintrag **Alle Ergebnisse anzeigen** steht immer da: Er öffnet die [Terminliste](help:events/event-list) mit deinem Suchbegriff und zeigt alle Treffer, auch ältere. Mit Esc schließt du die Liste.
 
 ![Kalender mit Suchbegriff und Trefferliste](shot:search-filter-calendar-search)
 

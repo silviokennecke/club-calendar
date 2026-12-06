@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchEvents, type SearchableEvent } from "../search";
+import { recentOrUpcoming, searchEvents, type SearchableEvent } from "../search";
 
 interface E extends SearchableEvent {
   id: string;
@@ -46,5 +46,21 @@ describe("searchEvents", () => {
 
   it("returns nothing for an empty query", () => {
     expect(run("  ")).toEqual([]);
+  });
+});
+
+describe("recentOrUpcoming", () => {
+  it("keeps events ending within 14 days back and all future ones", () => {
+    const list = [
+      { id: "old", date: "2026-09-01" },
+      { id: "edge", date: "2026-09-16" },
+      { id: "multi", date: "2026-09-01", dateEnd: "2026-09-20" },
+      { id: "future", date: "2027-05-01" },
+    ];
+    expect(recentOrUpcoming(list, "2026-09-30").map((x) => x.id)).toEqual([
+      "edge",
+      "multi",
+      "future",
+    ]);
   });
 });

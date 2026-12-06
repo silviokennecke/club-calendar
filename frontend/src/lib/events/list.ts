@@ -4,7 +4,7 @@
 import { type IsoDate } from "@/lib/calendar";
 import type { CalendarEvent, Location } from "@/lib/types";
 import { locationName } from "./format";
-import { searchEvents } from "./search";
+import { recentOrUpcoming, searchEvents } from "./search";
 
 export type StatusTab = "all" | "published" | "draft";
 
@@ -215,4 +215,24 @@ export interface SelectionSummary {
 export function summarizeSelection(events: Pick<CalendarEvent, "isDraft">[]): SelectionSummary {
   const drafts = events.filter((e) => e.isDraft).length;
   return { count: events.length, drafts, published: events.length - drafts };
+}
+
+/** Search suggestions of the member calendar: best matches of real events from 14 days ago on. */
+export function suggestEvents<T extends CalendarEvent>(
+  events: T[],
+  query: string,
+  today: IsoDate,
+): { matches: T[]; suggestions: T[] } {
+  const matches = searchEvents(
+    events.filter((ev) => ev.type !== "notice"),
+    query,
+    (ev) => ({
+      name: ev.name,
+      note: ev.note,
+      location: [ev.location?.name, ev.location?.street, ev.location?.city],
+      extras: ev.features.map((f) => f.feature.name),
+    }),
+    true,
+  );
+  return { matches, suggestions: recentOrUpcoming(matches, today) };
 }

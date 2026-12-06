@@ -11,10 +11,10 @@ Search finds an event without paging through the months. The audience filter hid
 ## Search in the calendar
 
 1. Click the **Search events** field above the calendar.
-2. Type at least two letters. The search covers the whole calendar, not just the month shown, and looks in name, note, location and extras.
+2. Type at least two letters. The search covers the whole calendar, not just the month shown, and looks in name, note, location and extras. Small typos are fine.
 3. Choose a result from the list, with the mouse or with the arrow keys and Enter. The event opens, and the calendar behind it jumps to its date.
 
-The list shows at most 10 results with date, time and location; drafts are marked. If there are more, it says “Showing 10 of … matches.” The last entry, **Show all results**, is always there: it opens the [event list](help:events/event-list) with your search term. Press Esc to close the list.
+The list shows at most 10 results, best match first. Past events appear only if they are at most 14 days ago. Each result shows date, time and location; drafts are marked. If there are more, it says “Showing 10 of … matches.” The last entry, **Show all results**, is always there: it opens the [event list](help:events/event-list) with your search term and shows every match, older ones too. Press Esc to close the list.
 
 ![Calendar with a search term and the result list](shot:search-filter-calendar-search)
 
