@@ -2,7 +2,7 @@
 import { API_URL } from "@/lib/apiUrl";
 import { addDays, overlapsRange, type IsoDate } from "@/lib/calendar";
 import { matchesGroups } from "@/lib/events/list";
-import { rankByRelevance } from "@/lib/fuzzySearch";
+import { searchEvents } from "@/lib/events/search";
 import type { FeedVisibility } from "@/lib/types";
 import { sortByName } from "@/lib/sortByName";
 
@@ -192,10 +192,17 @@ export function filterPublicEvents<T extends PublicFeedEvent>(
 ): T[] {
   const inGroups = events.filter((ev) => matchesGroups(ev, groupIds));
   if (!query.trim()) return inGroups;
-  const ranked = rankByRelevance(inGroups, query, ["name"]);
-  if (byRelevance) return ranked;
-  const hits = new Set<T>(ranked);
-  return inGroups.filter((ev) => hits.has(ev));
+  return searchEvents(
+    inGroups,
+    query,
+    (ev) => ({
+      name: ev.name,
+      note: ev.note,
+      location: [ev.location?.name, ev.location?.street, ev.location?.city],
+      extras: ev.features.map((f) => f.feature.name),
+    }),
+    byRelevance,
+  );
 }
 
 /** Search suggestions reach this many days into the past; the future is unlimited. */

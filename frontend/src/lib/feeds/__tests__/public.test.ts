@@ -53,6 +53,27 @@ describe("public feed helpers", () => {
     }),
   ];
 
+  it("also searches note, location and extras", () => {
+    const more = [
+      ev({ id: "n", name: "Treffen", date: "2026-10-01", note: "Grillen am See" }),
+      ev({
+        id: "l",
+        name: "Abend",
+        date: "2026-10-02",
+        location: { id: "1", name: "Schützenhaus" },
+      }),
+      ev({
+        id: "x",
+        name: "Schießen",
+        date: "2026-10-03",
+        features: [{ feature: { id: "f", name: "Bonusrunde" } }],
+      }),
+    ];
+    expect(filterPublicEvents(more, [], "grillen").map((e) => e.id)).toEqual(["n"]);
+    expect(filterPublicEvents(more, [], "schutzenhaus").map((e) => e.id)).toEqual(["l"]);
+    expect(filterPublicEvents(more, [], "bonusrunde").map((e) => e.id)).toEqual(["x"]);
+  });
+
   it("filters by audience and by name (case-insensitive)", () => {
     expect(filterPublicEvents(events, [], "").map((e) => e.id)).toEqual(["a", "b", "c"]);
     expect(filterPublicEvents(events, ["tg-j"], "").map((e) => e.id)).toEqual(["b", "c"]);
