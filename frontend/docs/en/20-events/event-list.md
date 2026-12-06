@@ -33,7 +33,7 @@ Click an event in the **Name** column. It opens above the list; search, tab and 
 
 ## Search and filter
 
-Above the table you search the name with **Search events…** and filter by audience. **Reset filters** clears the audience filters. More under [Search and filter](help:events/search-filter).
+Above the table you search with **Search events…** (name, note, location and extras; small typos are fine) and filter by audience. **Reset filters** clears the audience filters. More under [Search and filter](help:events/search-filter).
 
 ## Create new events
 

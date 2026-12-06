@@ -30,7 +30,7 @@ While a filter is active, the calendar hides holidays.
 
 ## In the event list
 
-The [event list](help:events/event-list) has its own search field (**Search events…**, name only; **Show all results** leads there too), the same audience filter, and tabs for the status **All**, **Published** and **Draft**.
+The [event list](help:events/event-list) has its own search field (**Search events…**, same fields; **Show all results** leads there too), the same audience filter, and tabs for the status **All**, **Published** and **Draft**.
 
 :::note
 There is no filter for badges or extras. You find extras through the calendar search; in the list they have their own column.

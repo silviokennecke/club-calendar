@@ -121,6 +121,47 @@ describe("event list", () => {
   });
 });
 
+describe("event list search", () => {
+  const base = { tab: "all" as const, groupIds: [] as string[] };
+  const data = [
+    ev({
+      id: "a",
+      name: "Sommerfest",
+      date: "2026-07-01",
+      note: "Grillen am Teich",
+      location: { id: "l1", clubId: "k1", name: "Vereinsheim", city: "Köln" },
+      features: [{ feature: { id: "f1", name: "Bonusschießen" } }] as CalendarEvent["features"],
+    }),
+    ev({ id: "b", name: "Training", date: "2026-06-01", isDraft: true }),
+    ev({
+      id: "c",
+      name: "Hinweis Ferien",
+      date: "2026-06-15",
+      type: "notice",
+      note: "Teich gesperrt",
+    }),
+  ];
+  const ids = (query: string, extra = {}) =>
+    filterEvents(data, { ...base, query, ...extra }).map((e) => e.id);
+
+  it("finds by note, location and extra", () => {
+    expect(ids("Grillen")).toEqual(["a"]);
+    expect(ids("Vereinsheim")).toEqual(["a"]);
+    expect(ids("Bonusschießen")).toEqual(["a"]);
+  });
+
+  it("tolerates a typo", () => {
+    expect(ids("Sommerfset")).toEqual(["a"]);
+  });
+
+  it("combines with filters and keeps chronological order", () => {
+    expect(ids("Teich")).toEqual(["c", "a"]);
+    expect(ids("Teich", { kind: "notice" })).toEqual(["c"]);
+    expect(ids("Teich", { tab: "draft" })).toEqual([]);
+    expect(countByStatus(data, { query: "Teich", groupIds: [] }).all).toBe(2);
+  });
+});
+
 describe("export selection", () => {
   const base = { today: "2026-10-02", includeDrafts: false, groupIds: [] as string[] };
 

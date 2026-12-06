@@ -2,8 +2,9 @@
  * Event list (design: Events): status tabs, search, audience filter, month groups (pure).
  */
 import { type IsoDate } from "@/lib/calendar";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarEvent, Location } from "@/lib/types";
 import { locationName } from "./format";
+import { searchEvents } from "./search";
 
 export type StatusTab = "all" | "published" | "draft";
 
@@ -23,6 +24,9 @@ export function parseKindFilter(value: string | null | undefined): KindFilter {
 
 type ListEvent = Pick<CalendarEvent, "name" | "date" | "timeBegin" | "isDraft" | "isAllDay"> & {
   type?: CalendarEvent["type"];
+  note?: string | null;
+  location?: Pick<Location, "name" | "street" | "city"> | null;
+  features?: { feature: { name: string } }[];
   targetGroups: { targetGroup: { id: string } }[];
 };
 
@@ -37,10 +41,15 @@ function matchesKind(ev: { type?: CalendarEvent["type"] }, kind: KindFilter | un
   return (ev.type ?? "event") === kind;
 }
 
-/** Case-insensitive search in the event name. */
-function matchesQuery(ev: Pick<CalendarEvent, "name">, query: string): boolean {
-  const q = query.trim().toLocaleLowerCase();
-  return !q || ev.name.toLocaleLowerCase().includes(q);
+/** Fuzzy search over name, note, location and extras; keeps the input order. */
+function searchList<T extends ListEvent>(events: T[], query: string): T[] {
+  if (!query.trim()) return events;
+  return searchEvents(events, query, (ev) => ({
+    name: ev.name,
+    note: ev.note,
+    location: [ev.location?.name, ev.location?.street, ev.location?.city],
+    extras: ev.features?.map((f) => f.feature.name),
+  }));
 }
 
 /** No selection = all audiences; otherwise the event must have one of the selected groups. */
@@ -132,15 +141,13 @@ export function sortEvents<T extends SortableEvent>(
 }
 
 export function filterEvents<T extends ListEvent>(events: T[], filter: ListFilter): T[] {
-  return events
-    .filter(
-      (ev) =>
-        matchesStatus(ev, filter.tab) &&
-        matchesQuery(ev, filter.query) &&
-        matchesGroups(ev, filter.groupIds) &&
-        matchesKind(ev, filter.kind),
-    )
-    .sort(compareEvents);
+  const rest = events.filter(
+    (ev) =>
+      matchesStatus(ev, filter.tab) &&
+      matchesGroups(ev, filter.groupIds) &&
+      matchesKind(ev, filter.kind),
+  );
+  return searchList(rest, filter.query).sort(compareEvents);
 }
 
 /**
@@ -151,11 +158,9 @@ export function countByStatus<T extends ListEvent>(
   events: T[],
   filter: Omit<ListFilter, "tab">,
 ): Record<StatusTab, number> {
-  const base = events.filter(
-    (ev) =>
-      matchesQuery(ev, filter.query) &&
-      matchesGroups(ev, filter.groupIds) &&
-      matchesKind(ev, filter.kind),
+  const base = searchList(
+    events.filter((ev) => matchesGroups(ev, filter.groupIds) && matchesKind(ev, filter.kind)),
+    filter.query,
   );
   return {
     all: base.length,

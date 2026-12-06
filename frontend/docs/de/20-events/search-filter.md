@@ -30,7 +30,7 @@ Solange ein Filter aktiv ist, blendet der Kalender die Feiertage aus.
 
 ## In der Terminliste
 
-Die [Terminliste](help:events/event-list) hat ein eigenes Suchfeld (**Termine suchen…**, nur im Namen; dorthin führt auch **Alle Ergebnisse anzeigen**), denselben Gruppenfilter und zusätzlich Reiter für den Status **Alle**, **Veröffentlicht** und **Entwurf**.
+Die [Terminliste](help:events/event-list) hat ein eigenes Suchfeld (**Termine suchen…**, dieselben Felder; dorthin führt auch **Alle Ergebnisse anzeigen**), denselben Gruppenfilter und zusätzlich Reiter für den Status **Alle**, **Veröffentlicht** und **Entwurf**.
 
 :::note
 Einen Filter nach Besonderheiten oder Zusatzangeboten gibt es nicht. Zusatzangebote findest du über die Suche im Kalender, in der Liste siehst du sie in einer eigenen Spalte.

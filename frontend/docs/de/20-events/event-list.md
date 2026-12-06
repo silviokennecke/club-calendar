@@ -33,7 +33,7 @@ Klicke in der Spalte **Name** auf einen Termin. Er öffnet sich über der Liste,
 
 ## Suchen und filtern
 
-Über der Tabelle suchst du mit **Termine suchen…** im Namen und filterst nach Gruppen. **Filter zurücksetzen** hebt die Gruppenfilter auf. Mehr dazu unter [Suchen und filtern](help:events/search-filter).
+Über der Tabelle suchst du mit **Termine suchen…** in Name, Notiz, Ort und Zusatzangeboten (kleine Tippfehler sind okay) und filterst nach Gruppen. **Filter zurücksetzen** hebt die Gruppenfilter auf. Mehr dazu unter [Suchen und filtern](help:events/search-filter).
 
 ## Neue Termine anlegen
 
