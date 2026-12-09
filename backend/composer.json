@@ -58,7 +58,7 @@
         "symfony/validator": "8.1.*",
         "symfony/yaml": "8.1.*",
         "ua-parser/uap-php": "^3.10",
-        "web-auth/webauthn-lib": "^5.3.5",
+        "web-auth/webauthn-lib": "^5.3.18",
         "willdurand/geocoder-bundle": "^6.0"
     },
     "config": {
