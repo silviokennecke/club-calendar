@@ -6,7 +6,7 @@ description: What it means to connect an AI assistant to your club calendar.
 
 # AI assistants
 
-You can connect an AI assistant (for example Claude, ChatGPT or Gemini) to the club calendar. Then you can ask it in a chat: "What is coming up next month?" or "Create a draft event for the summer party."
+You can connect an AI assistant (for example Claude, ChatGPT, Gemini or Grok) to the club calendar. Then you can ask it in a chat: "What is coming up next month?" or "Create a draft event for the summer party."
 
 The connection is yours: the assistant acts on your behalf and may only do what you are allowed to do in your club. For every connection you decide whether it may only read or also create drafts, and you can end access at any time.
 

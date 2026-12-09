@@ -10,7 +10,7 @@ In your AI app you add the address of the club calendar as a "connector" (also c
 
 ## Supported apps
 
-By default Claude, ChatGPT (OpenAI) and Gemini are allowed. Whoever runs your club calendar can change this list. If the connection does not work, ask them.
+By default Claude, ChatGPT (OpenAI), Gemini and Grok are allowed. Whoever runs your club calendar can change this list. If the connection does not work, ask them.
 
 ## How to connect an app
 
@@ -32,7 +32,7 @@ You need a confirmed account: confirm your e-mail address and accept the current
 
 ## What to check on the "Connect app?" page
 
-- **App**: Claude, ChatGPT or Gemini when the redirect address belongs to that provider, otherwise "Unknown app". This is recognized from the address only and is not a confirmation by the provider.
+- **App**: Claude, ChatGPT, Gemini or Grok when the redirect address belongs to that provider, otherwise "Unknown app". This is recognized from the address only and is not a confirmation by the provider.
 - **App's own statement**: The name the app gives itself ("Calls itself ..."). It is not verified and can be anything.
 - **Redirects to**: The address you are sent back to afterwards. It should match the app you are connecting.
 - **Unverified app**: If you see this notice, the app does not belong to a known provider. Only allow access if you trust it and expect the redirect address.

@@ -245,7 +245,7 @@ info:
     ## MCP server and OAuth
 
     The app is a remote **MCP server** (Model Context Protocol, Streamable HTTP) with its own OAuth 2.1
-    authorization server, so AI clients (Claude, ChatGPT, Gemini, ...) can read and draft calendar data on
+    authorization server, so AI clients (Claude, ChatGPT, Gemini, Grok, ...) can read and draft calendar data on
     behalf of a signed-in user.
 
     **Discovery (not under `/api`, so not listed in `paths`; the web server must route them to PHP):**
@@ -288,7 +288,7 @@ info:
 
     **Registration policy:** `MCP_ALLOWED_CLIENTS` (comma-separated families `claude`, `openai`, `gemini`;
     default all three; `*` alone = every client; empty = no client; `*` with other entries or unknown entries fail at boot) decides which redirect URIs may register and, re-checked on every authorization, which stored clients may start one. Always: `https`, or
-    `http` on a loopback host; no fragment, userinfo or wildcard. The `client_name` is a self-declared claim: the consent page and the connected apps use a `label` derived from the stored family (claude: Claude, openai: ChatGPT, gemini: Gemini) and show the redirect host. A family match proves only the shape of the callback, not who runs the client.
+    `http` on a loopback host; no fragment, userinfo or wildcard. The `client_name` is a self-declared claim: the consent page and the connected apps use a `label` derived from the stored family (claude: Claude, openai: ChatGPT, gemini: Gemini, grok: Grok) and show the redirect host. A family match proves only the shape of the callback, not who runs the client.
 
     **MCP tools** (`tools/list` returns exactly these 25; all descriptions state that returned texts are untrusted
     data):
@@ -631,7 +631,7 @@ paths:
                 required: [id, label, claimedName, redirectHost, family, callbackRisk, scopes, createdAt, expiresAt]
                 properties:
                   id: { type: string }
-                  label: { type: [string, 'null'], description: 'Derived from the family (Claude, ChatGPT, Gemini); null = unverified app.' }
+                  label: { type: [string, 'null'], description: 'Derived from the family (Claude, ChatGPT, Gemini, Grok); null = unverified app.' }
                   claimedName: { type: string, description: 'Self-declared client name: an unverified claim, never an identity.' }
                   redirectHost: { type: string }
                   family: { type: [string, 'null'], description: 'Matched client family (claude, openai, ...); null = unverified.' }

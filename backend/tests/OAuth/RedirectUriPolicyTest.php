@@ -22,6 +22,13 @@ class RedirectUriPolicyTest extends TestCase
         yield 'openai stable' => ['https://chatgpt.com/connector_platform_oauth_redirect', 'openai'];
         yield 'openai per app' => ['https://chatgpt.com/connector/oauth/abc_DEF-123', 'openai'];
         yield 'gemini cli' => ['http://localhost:49152/oauth/callback', 'gemini'];
+        yield 'grok' => ['https://grok.com/connectors-oauth-exchange-code/', 'grok'];
+        yield 'grok without trailing slash' => ['https://grok.com/connectors-oauth-exchange-code', null];
+        yield 'grok other path' => ['https://grok.com/other/', null];
+        yield 'grok subpath' => ['https://grok.com/connectors-oauth-exchange-code/x', null];
+        yield 'grok http' => ['http://grok.com/connectors-oauth-exchange-code/', null];
+        yield 'grok loopback' => ['http://localhost:1/connectors-oauth-exchange-code/', null];
+        yield 'grok query' => ['https://grok.com/connectors-oauth-exchange-code/?x=1', null];
         yield 'claude wrong path' => ['https://claude.ai/other', null];
         yield 'claude port' => ['https://claude.ai:444/api/mcp/auth_callback', null];
         yield 'claude suffix host' => ['https://claude.ai.evil.example/api/mcp/auth_callback', null];
@@ -42,7 +49,7 @@ class RedirectUriPolicyTest extends TestCase
     #[DataProvider('defaultPolicyCases')]
     public function testDefaultPolicy(string $uri, ?string $family): void
     {
-        $this->assertSame($family, (new RedirectUriPolicy('claude,openai,gemini'))->match($uri));
+        $this->assertSame($family, (new RedirectUriPolicy('claude,openai,gemini,grok'))->match($uri));
     }
 
     public function testOnlyListedFamiliesMatch(): void
@@ -84,7 +91,7 @@ class RedirectUriPolicyTest extends TestCase
     public function testUnknownTokenFailsFast(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        new RedirectUriPolicy('claude,grok');
+        new RedirectUriPolicy('claude,bogus');
     }
 
     public function testLabelComesFromFamilyOnly(): void
@@ -92,6 +99,7 @@ class RedirectUriPolicyTest extends TestCase
         $this->assertSame('Claude', RedirectUriPolicy::label('claude'));
         $this->assertSame('ChatGPT', RedirectUriPolicy::label('openai'));
         $this->assertSame('Gemini', RedirectUriPolicy::label('gemini'));
+        $this->assertSame('Grok', RedirectUriPolicy::label('grok'));
         $this->assertNull(RedirectUriPolicy::label(null));
     }
 
@@ -101,6 +109,7 @@ class RedirectUriPolicyTest extends TestCase
         $this->assertSame('connector', RedirectUriPolicy::callbackRisk('https://chatgpt.com/connector/oauth/abc_1'));
         $this->assertNull(RedirectUriPolicy::callbackRisk('https://chatgpt.com/connector_platform_oauth_redirect'));
         $this->assertNull(RedirectUriPolicy::callbackRisk('https://claude.ai/api/mcp/auth_callback'));
+        $this->assertNull(RedirectUriPolicy::callbackRisk('https://grok.com/connectors-oauth-exchange-code/'));
     }
 
     public function testPermitsRechecksStoredFamily(): void

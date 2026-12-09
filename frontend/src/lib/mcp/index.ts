@@ -8,7 +8,7 @@ export type McpScope = "mcp:read" | "mcp:write";
 /** `GET /api/oauth/authorization-request/:id` */
 export interface AuthorizationRequest {
   id: string;
-  /** Server-derived from the matched family (Claude, ChatGPT, Gemini); null = no known family. */
+  /** Server-derived from the matched family (Claude, ChatGPT, Gemini, Grok); null = no known family. */
   label: string | null;
   /** Name the client declared about itself at registration: a claim, never an identity. */
   claimedName: string;

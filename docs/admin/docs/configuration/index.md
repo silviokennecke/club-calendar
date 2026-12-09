@@ -46,7 +46,7 @@ If a variable is set in several places, the first one wins:
 |---|---|
 | Boolean | `true` or `false` (`1` and `0` also work) |
 | Number | Plain integer, no unit. Durations are in **seconds**. |
-| List | Comma-separated, e.g. `claude,openai,gemini` |
+| List | Comma-separated, e.g. `claude,openai,gemini,grok` |
 | Text with spaces or special characters | Put it in double quotes, e.g. `MAILER_FROM="Club Calendar <noreply@example.com>"` |
 
 !!! tip "Special characters in passwords"

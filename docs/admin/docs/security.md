@@ -275,9 +275,9 @@ Public feeds are listed in a sitemap at `/sitemap.xml` (feed pages and their pub
 
 ## AI apps (MCP)
 
-The app can let AI assistants (such as Claude, ChatGPT or Gemini) read a user's calendar and create **draft** events, after the user has allowed it on a consent page. AI apps cannot publish or delete events.
+The app can let AI assistants (such as Claude, ChatGPT, Gemini or Grok) read a user's calendar and create **draft** events, after the user has allowed it on a consent page. AI apps cannot publish or delete events.
 
-- `MCP_ALLOWED_CLIENTS` decides which assistants may connect. Default: `claude,openai,gemini`. `*` allows every app, an empty value allows none.
+- `MCP_ALLOWED_CLIENTS` decides which assistants may connect. Default: `claude,openai,gemini,grok`. `*` allows every app, an empty value allows none.
 - A rejected app registration (HTTP 400) is logged as a warning (`OAuth client registration rejected`) with the reason, the scheme, host and path of the submitted redirect addresses, and the allowed-clients setting; use it to find out why an assistant cannot connect.
 - Allowing a connection needs the same one-time confirmation as other sensitive actions (a stolen sign-in alone cannot connect an app), and the user gets a mail that an app was connected. Denying needs no confirmation.
 - Users see and revoke connections under "Connected apps" in their profile. Changing the password or signing out everywhere revokes all of them.

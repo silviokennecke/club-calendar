@@ -10,7 +10,7 @@ Du fügst in deiner KI-App die Adresse des Vereinskalenders als „Connector“ 
 
 ## Unterstützte Apps
 
-Standardmäßig sind Claude, ChatGPT (OpenAI) und Gemini freigegeben. Wer den Vereinskalender betreibt, kann diese Liste ändern. Klappt die Verbindung nicht, frag dort nach.
+Standardmäßig sind Claude, ChatGPT (OpenAI), Gemini und Grok freigegeben. Wer den Vereinskalender betreibt, kann diese Liste ändern. Klappt die Verbindung nicht, frag dort nach.
 
 ## So verbindest du eine App
 
@@ -32,7 +32,7 @@ Du brauchst ein bestätigtes Konto: Bestätige zuerst deine E-Mail-Adresse und s
 
 ## Was du auf der Seite „App verbinden?“ prüfst
 
-- **App**: Claude, ChatGPT oder Gemini, wenn die Weiterleitungsadresse zu diesem Anbieter passt, sonst „Unbekannte App“. Das wird nur an der Adresse erkannt und ist keine Bestätigung des Anbieters.
+- **App**: Claude, ChatGPT, Gemini oder Grok, wenn die Weiterleitungsadresse zu diesem Anbieter passt, sonst „Unbekannte App“. Das wird nur an der Adresse erkannt und ist keine Bestätigung des Anbieters.
 - **Angabe der App**: Der Name, den sich die App selbst gibt („Nennt sich …“). Er wird nicht überprüft und kann beliebig gewählt sein.
 - **Weiterleitung nach**: Die Adresse, zu der du danach zurückgeschickt wirst. Sie sollte zu der App passen, die du gerade verbindest.
 - **Nicht verifizierte App**: Siehst du diesen Hinweis, gehört die App nicht zu den bekannten Anbietern. Erlaube den Zugriff nur, wenn du ihr vertraust und die Weiterleitungsadresse erwartest.

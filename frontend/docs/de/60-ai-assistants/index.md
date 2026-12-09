@@ -6,7 +6,7 @@ description: Was es bedeutet, einen KI-Assistenten mit deinem Vereinskalender zu
 
 # KI-Assistenten
 
-Du kannst einen KI-Assistenten (zum Beispiel Claude, ChatGPT oder Gemini) mit dem Vereinskalender verbinden. Dann kannst du ihn im Chat fragen: „Was steht nächsten Monat an?“ oder „Lege einen Terminentwurf für das Sommerfest an.“
+Du kannst einen KI-Assistenten (zum Beispiel Claude, ChatGPT, Gemini oder Grok) mit dem Vereinskalender verbinden. Dann kannst du ihn im Chat fragen: „Was steht nächsten Monat an?“ oder „Lege einen Terminentwurf für das Sommerfest an.“
 
 Die Verbindung gehört dir: Der Assistent handelt in deinem Namen und darf nur das, was du selbst in deinem Verein darfst. Du entscheidest bei jeder Verbindung, ob er nur lesen oder auch Entwürfe anlegen darf, und kannst den Zugriff jederzeit wieder beenden.
 

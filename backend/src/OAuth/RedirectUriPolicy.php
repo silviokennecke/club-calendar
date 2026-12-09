@@ -14,6 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * - claude: https://claude.ai/api/mcp/auth_callback; loopback /callback (Claude Code, any port)
  * - openai: https://chatgpt.com/connector_platform_oauth_redirect and https://chatgpt.com/connector/oauth/<id>
  * - gemini: loopback /oauth/callback (Gemini CLI, any port)
+ * - grok: https://grok.com/connectors-oauth-exchange-code/ (exact, with the trailing slash Grok sends)
  *
  * Loopback ports are ignored when matching a family (RFC 8252 7.3).
  */
@@ -24,8 +25,8 @@ class RedirectUriPolicy
 
     private const int MAX_LENGTH = 2048;
     private const array LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
-    private const array FAMILIES = ['claude', 'openai', 'gemini'];
-    private const array LABELS = ['claude' => 'Claude', 'openai' => 'ChatGPT', 'gemini' => 'Gemini'];
+    private const array FAMILIES = ['claude', 'openai', 'gemini', 'grok'];
+    private const array LABELS = ['claude' => 'Claude', 'openai' => 'ChatGPT', 'gemini' => 'Gemini', 'grok' => 'Grok'];
 
     /** @var list<string> */
     private readonly array $allowed;
@@ -173,6 +174,7 @@ class RedirectUriPolicy
         return match ($family) {
             'claude' => $u['loopback'] ? '/callback' === $u['path'] : 'https://claude.ai/api/mcp/auth_callback' === $hosted,
             'gemini' => $u['loopback'] && '/oauth/callback' === $u['path'],
+            'grok' => 'https://grok.com/connectors-oauth-exchange-code/' === $hosted,
             'openai' => null !== $hosted && (
                 'https://chatgpt.com/connector_platform_oauth_redirect' === $hosted
                 || 1 === preg_match('~^https://chatgpt\.com/connector/oauth/[A-Za-z0-9_-]{1,128}$~', $hosted)

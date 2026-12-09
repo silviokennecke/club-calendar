@@ -149,7 +149,7 @@ Lets AI assistants read the calendar and draft events after the user approves. S
 
 | Variable | Default | Description |
 |---|---|---|
-| `MCP_ALLOWED_CLIENTS` | `claude,openai,gemini` | Which AI apps may connect, comma-separated. `*` allows every app (shown to users as unverified); empty allows none. |
+| `MCP_ALLOWED_CLIENTS` | `claude,openai,gemini,grok` | Which AI apps may connect, comma-separated. `*` allows every app (shown to users as unverified); empty allows none. |
 | `MCP_ACCESS_TOKEN_TTL` | `3600` | Seconds an access lasts before it is renewed. |
 | `MCP_REFRESH_TOKEN_LIFETIME` | `604800` (7 days) | Seconds a connection stays alive without use. |
 | `MCP_REFRESH_TOKEN_ABSOLUTE_LIFETIME` | `2592000` (30 days) | Longest a connection lasts before the user must approve again. |
