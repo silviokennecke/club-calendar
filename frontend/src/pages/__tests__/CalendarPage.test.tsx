@@ -486,10 +486,7 @@ describe("CalendarPage – filters and search", () => {
 
   it("does not filter the grid by the search text; a result opens its event on its date", async () => {
     const user = userEvent.setup();
-    apiGetWithTotal.mockResolvedValue({
-      data: [event({ id: "e9", name: "Sommerfest", date: "2026-12-05" })],
-      total: 1,
-    });
+    events = [...october, event({ id: "e9", name: "Sommerfest", date: "2026-12-05" })];
     renderPage();
     await grid();
     await screen.findByTitle(/^Training Luftgewehr/);
