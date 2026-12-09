@@ -485,7 +485,7 @@
       "subtitle_other": "{{calendar}} · {{count}} Termine",
       "export": "Termine exportieren",
       "create": "Termin anlegen",
-      "searchLabel": "Termine nach Namen suchen",
+      "searchLabel": "Termine durchsuchen",
       "searchPlaceholder": "Termine suchen…",
       "statusFilter": "Nach Status filtern",
       "tabs": {

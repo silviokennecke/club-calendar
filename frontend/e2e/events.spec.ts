@@ -104,7 +104,7 @@ test.describe("Termine", () => {
     await expect(rowLink(page, "Jugendtraining")).toHaveCount(0);
     await tabs.getByRole("button", { name: "Alle 4" }).click();
 
-    await page.getByRole("searchbox", { name: "Termine nach Namen suchen" }).fill("training");
+    await page.getByRole("searchbox", { name: "Termine durchsuchen" }).fill("training");
     await expect(page.getByText("2 von 4 Terminen")).toBeVisible();
     await page.getByRole("searchbox").fill("Schwimmen");
     await expect(

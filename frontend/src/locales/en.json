@@ -485,7 +485,7 @@
       "subtitle_other": "{{calendar}} · {{count}} events",
       "export": "Export events",
       "create": "Create event",
-      "searchLabel": "Search events by name",
+      "searchLabel": "Search events",
       "searchPlaceholder": "Search events…",
       "statusFilter": "Filter by status",
       "tabs": {

@@ -186,7 +186,7 @@ describe("EventsListPage", () => {
     const user = userEvent.setup();
     renderList();
     await screen.findByRole("table");
-    await user.type(screen.getByRole("searchbox", { name: "Termine nach Namen suchen" }), "train");
+    await user.type(screen.getByRole("searchbox", { name: "Termine durchsuchen" }), "train");
     expect(rows()).toEqual(["Training Luftgewehr", "Jugendtraining"]);
     expect(
       within(screen.getByRole("group", { name: "Nach Status filtern" })).getByRole("button", {
