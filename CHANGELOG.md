@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Added
 
+- **Auth:** `GET /api/auth/registration` also returns `mcpUrl`, the absolute address of the MCP server.
 - **MCP:** Grok (`grok`) is an allowed connector client and part of the default `MCP_ALLOWED_CLIENTS` (`claude,openai,gemini,grok`); existing explicit settings are unchanged.
 - **Roles and permissions:** rights are now permissions (scopes) on three levels (club, calendar, resource) carried by roles. The four standard roles (Admin, Editor, Viewer, Member) stay fixed; clubs can define their own roles (up to 50) with chosen permissions for the whole club or for single calendars and resources, and a member can hold several roles (up to 20; the rights add up, nothing is ever taken away). Admins manage them in the club settings with a permission matrix, which also lists dependent permissions as locked; calendar and resource settings have their own matrix tab. The standard roles keep their rights, except for the changes under "Changed". See the admin guide page "Roles and permissions".
 - **Role management (API):** `GET /api/permissions/scopes`, `GET|POST /api/clubs/{id}/roles`, `PATCH|DELETE …/roles/{roleId}`, `PUT …/roles/{roleId}/scopes`, `PUT /api/clubs/{id}/members/{userId}/roles` (members carry `roles`). Only admins may grant the Admin role; whoever may manage permissions can revoke it, and the last admin always stays. New error codes `role_not_found`, `system_role_immutable`, `invalid_scope`.

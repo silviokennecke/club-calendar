@@ -15,6 +15,7 @@ use App\Dto\Auth\UpdateMeDto;
 use App\Dto\Auth\VerifyEmailDto;
 use App\Entity\User;
 use App\Exception\ApiProblemException;
+use App\OAuth\OAuthServerService;
 use App\Security\AuthRateLimiter;
 use App\Security\CurrentUserResolver;
 use App\Security\StepUp\RequiresStepUp;
@@ -56,6 +57,7 @@ class AuthController extends AbstractApiController
         private readonly RegistrationPolicy $registrationPolicy,
         private readonly ClubCreationPolicy $clubCreationPolicy,
         private readonly AppBranding $branding,
+        private readonly OAuthServerService $oauthServer,
         private readonly EntityManagerInterface $em,
         #[Autowire(service: 'limiter.password_reset_email')]
         private readonly RateLimiterFactory $passwordResetEmailLimiter,
@@ -430,6 +432,7 @@ class AuthController extends AbstractApiController
             'restricted' => $this->registrationPolicy->isRestricted(),
             'clubCreationAllowed' => $this->clubCreationPolicy->isCreationAllowed(),
             'appName' => $this->branding->name(),
+            'mcpUrl' => $this->oauthServer->canonicalResource(),
         ]);
     }
 

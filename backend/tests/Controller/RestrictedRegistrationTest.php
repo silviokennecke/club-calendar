@@ -145,13 +145,14 @@ class RestrictedRegistrationTest extends WebTestCase
     public function testRegistrationEndpointReportsThePolicy(): void
     {
         $this->boot(false);
+        $mcp = rtrim((string) ($_SERVER['APP_URL'] ?? $_ENV['APP_URL']), '/').'/api/mcp';
         $r = TestHelper::jsonRequest($this->client, 'GET', '/api/auth/registration');
         $this->assertSame(200, $r['status']);
-        $this->assertSame(['restricted' => false, 'clubCreationAllowed' => true, 'appName' => 'Club Calendar'], $r['body']);
+        $this->assertSame(['restricted' => false, 'clubCreationAllowed' => true, 'appName' => 'Club Calendar', 'mcpUrl' => $mcp], $r['body']);
 
         $this->boot(true);
         $r = TestHelper::jsonRequest($this->client, 'GET', '/api/auth/registration');
-        $this->assertSame(['restricted' => true, 'clubCreationAllowed' => true, 'appName' => 'Club Calendar'], $r['body']);
+        $this->assertSame(['restricted' => true, 'clubCreationAllowed' => true, 'appName' => 'Club Calendar', 'mcpUrl' => $mcp], $r['body']);
     }
 
     public function testSsoNewUserWithoutInvitationIsRedirectedAndNothingIsCreated(): void

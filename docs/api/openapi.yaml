@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Club Calendar API
-  version: '1.25'
+  version: '1.26'
   summary: HTTP API of the Club Calendar backend (Symfony, `backend/`).
   description: |
     Hand-written reference of every route under `/api`. It is checked against the Symfony router by
@@ -1469,12 +1469,17 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [restricted, clubCreationAllowed, appName]
+                required: [restricted, clubCreationAllowed, appName, mcpUrl]
                 properties:
                   restricted: { type: boolean }
                   appName:
                     type: string
                     description: Instance name from `APP_NAME` (sanitized, at most 60 characters; default `Club Calendar`).
+                  mcpUrl:
+                    type: string
+                    format: uri
+                    description: Absolute address of the MCP server (`APP_URL` + `/api/mcp`), to paste into an AI client.
+                    example: https://calendar.example.org/api/mcp
                   clubCreationAllowed:
                     type: boolean
                     description: >-
