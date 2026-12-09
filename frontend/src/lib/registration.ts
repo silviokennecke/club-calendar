@@ -8,6 +8,8 @@ export interface RegistrationInfo {
   clubCreationAllowed?: boolean;
   /** Instance name (APP_NAME). */
   appName?: string;
+  /** Absolute address of the MCP server. */
+  mcpUrl?: string;
 }
 
 export const registrationKeys = { info: ["auth", "registration"] as const };

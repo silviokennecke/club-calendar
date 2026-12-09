@@ -15,11 +15,9 @@ By default Claude, ChatGPT (OpenAI), Gemini and Grok are allowed. Whoever runs y
 ## How to connect an app
 
 1. In your AI app, open the settings for connectors (called "connectors", "apps" or "connections", depending on the app) and choose to add a custom connector.
-2. Enter the address of your own installation:
+2. Enter this address:
 
-   `https://<your-domain>/api/mcp`
-
-   Replace `<your-domain>` with the address you use to open the club calendar in your browser.
+   `{{mcpUrl}}`
 
 3. The app sends you to the club calendar. Sign in if needed.
 4. You see the page **Connect app?**. Check the details (see below) and click **Allow**. **Deny** cancels.

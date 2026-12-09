@@ -15,11 +15,9 @@ Standardmäßig sind Claude, ChatGPT (OpenAI), Gemini und Grok freigegeben. Wer 
 ## So verbindest du eine App
 
 1. Öffne in deiner KI-App die Einstellungen für Connectors (je nach App „Konnektoren“, „Apps“ oder „Verbindungen“) und wähle, einen eigenen Connector hinzuzufügen.
-2. Trage als Adresse die deiner eigenen Installation ein:
+2. Trage als Adresse diese ein:
 
-   `https://<deine-domain>/api/mcp`
-
-   Ersetze `<deine-domain>` durch die Adresse, unter der du den Vereinskalender im Browser öffnest.
+   `{{mcpUrl}}`
 
 3. Die App leitet dich zum Vereinskalender weiter. Melde dich an, falls nötig.
 4. Du siehst die Seite **App verbinden?**. Prüfe die Angaben (siehe unten) und klicke auf **Erlauben**. Mit **Ablehnen** brichst du ab.

@@ -1,9 +1,10 @@
-import { Children, useId, type ReactNode } from "react";
+import { Children, createContext, useContext, useId, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Icon, type Glyph } from "@/components/ui/shared";
 import { HelpTabs } from "@/components/help/HelpTabs";
+import { useMcpUrl } from "@/lib/appUrl";
 import { detectPlatform, type Platform } from "@/lib/platform";
 import { docPath } from "./paths";
 import type { DocNode } from "./types";
@@ -274,11 +275,24 @@ function renderEl(node: El, key: number): ReactNode {
   }
 }
 
+const VarsContext = createContext<Record<string, string>>({});
+
+/** Substitutes `{{name}}` tokens; unknown names stay literal. */
+function Text({ value }: { value: string }) {
+  const vars = useContext(VarsContext);
+  return <>{value.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => vars[k] ?? m)}</>;
+}
+
 function renderNode(node: DocNode, key: number): ReactNode {
-  return node.type === "text" ? node.value : renderEl(node, key);
+  return node.type === "text" ? <Text key={key} value={node.value} /> : renderEl(node, key);
 }
 
 /** Renders the compiled doc tree as React elements (no raw HTML). */
 export function DocRenderer({ tree }: { tree: DocNode }) {
-  return <div className="doc-content max-w-none">{renderNode(tree, 0)}</div>;
+  const mcpUrl = useMcpUrl();
+  return (
+    <VarsContext.Provider value={{ mcpUrl }}>
+      <div className="doc-content max-w-none">{renderNode(tree, 0)}</div>
+    </VarsContext.Provider>
+  );
 }

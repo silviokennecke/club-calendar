@@ -139,6 +139,30 @@ describe("section order", () => {
   });
 });
 
+describe("text tokens", () => {
+  it("keeps whitelisted tokens in the tree, out of the search index, and rejects unknown ones", async () => {
+    let tmp = tmpDocs({ "index.md": fm("Home", 0) + "Address `{{mcpUrl}}` zebrafish\n" });
+    const docs = await compileDocs(tmp);
+    expect(JSON.stringify(docs.pages.en.index.tree)).toContain("{{mcpUrl}}");
+    expect(docs.searchIndex.en).not.toContain("{{");
+    fs.rmSync(tmp, { recursive: true });
+    tmp = tmpDocs({ "index.md": fm("Home", 0) + "Oops {{nope}}\n" });
+    await expect(compileDocs(tmp)).rejects.toThrow(/unknown token "\{\{nope\}\}"/);
+    fs.rmSync(tmp, { recursive: true });
+  });
+
+  it("uses the same tokens in de and en of the real docs and keeps braces out of the index", async () => {
+    const docs = await compileDocs(realDocs);
+    for (const slug of docs.slugs) {
+      const tokens = (lang: "de" | "en") =>
+        (JSON.stringify(docs.pages[lang][slug].tree).match(/\{\{\w+\}\}/g) ?? []).sort();
+      expect(tokens("de"), slug).toEqual(tokens("en"));
+    }
+    expect(docs.searchIndex.de).not.toContain("{{");
+    expect(docs.searchIndex.en).not.toContain("{{");
+  });
+});
+
 describe("tabs block", () => {
   const page = (body: string) => tmpDocs({ "index.md": fm("Home", 0) + body });
   const good = [

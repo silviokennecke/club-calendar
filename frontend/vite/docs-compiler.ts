@@ -44,6 +44,10 @@ interface Source {
   rank: number | null;
 }
 
+/** Runtime substitutions in text nodes (`{{name}}`, see DocRenderer); any other token fails the build. */
+export const DOC_TOKENS = ["mcpUrl"];
+const TOKEN_RE = /\{\{\s*([^{}\s]*)\s*\}\}/g;
+
 const fail = (file: string, msg: string): never => {
   throw new Error(`[docs] ${file}: ${msg}`);
 };
@@ -242,6 +246,11 @@ async function compilePage(
   const shots: string[] = [];
   const children: MdContent[] = [];
 
+  for (const m of src.body.matchAll(TOKEN_RE)) {
+    if (!DOC_TOKENS.includes(m[1]))
+      fail(src.rel, `unknown token "${m[0]}" (allowed: ${DOC_TOKENS.join(", ")})`);
+  }
+
   const tabKeys = new Set<string>();
   for (const seg of splitSegments(src.rel, src.body)) {
     if (seg.tabs) {
@@ -313,6 +322,11 @@ async function compilePage(
   const treeChildren: DocNode[] = [];
   hast.children.forEach((c) => convert(c, treeChildren));
   const tree: DocNode = { type: "element", tag: "div", props: {}, children: treeChildren };
+
+  // The search index must never contain braces: the hast is only used for search from here on.
+  visit(hast as never, "text", (n: { value: string }) => {
+    n.value = n.value.replace(TOKEN_RE, "");
+  });
 
   return { page: { meta: src.meta, toc, tree, shots, files: [src.file, ...shots] }, hast };
 }

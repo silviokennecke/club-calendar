@@ -53,6 +53,12 @@ const pages: Record<string, DocPage> = {
   },
 };
 
+const registration = vi.hoisted(() => ({ data: undefined as { mcpUrl?: string } | undefined }));
+vi.mock("@/lib/registration", async (orig) => ({
+  ...(await orig<typeof import("@/lib/registration")>()),
+  useRegistrationInfo: () => registration,
+}));
+
 vi.mock("@/components/legal/LegalLinks", () => ({
   LegalLinks: () => <span data-testid="legal-links" />,
 }));
@@ -145,6 +151,23 @@ describe("DocRenderer", () => {
       </MemoryRouter>,
     );
   }
+
+  it("substitutes {{mcpUrl}} with the backend address and keeps unknown tokens literal", () => {
+    registration.data = { mcpUrl: "https://kalender.example/api/mcp" };
+    renderTree(el("div", {}, el("p", {}, el("code", {}, "{{mcpUrl}}"), " und {{other}}")));
+    expect(screen.getByText("https://kalender.example/api/mcp").tagName).toBe("CODE");
+    expect(screen.getByText(/\{\{other\}\}/)).toBeInTheDocument();
+    expect(screen.queryByText("{{mcpUrl}}")).toBeNull();
+    registration.data = undefined;
+  });
+
+  it("falls back to the API address while the registration info is not there", () => {
+    registration.data = undefined;
+    renderTree(el("div", {}, el("p", {}, el("code", {}, "{{mcpUrl}}"))));
+    const code = document.querySelector("code")!;
+    expect(code.textContent).toMatch(/^https?:\/\/.+\/api\/mcp$/);
+    expect(code.textContent).not.toContain("{");
+  });
 
   it("renders callouts, internal help links and external links", () => {
     renderTree(
