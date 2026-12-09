@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import {
   API,
   PASSWORD,
@@ -8,6 +8,27 @@ import {
   seedClub,
 } from "../helpers";
 import { LANGS, prepare, shot, signIn, type Lang } from "./shots";
+
+/** Waits until the element's bounding box is identical on consecutive animation frames. */
+async function expectStable(locator: Locator) {
+  const handle = await locator.elementHandle();
+  await handle!.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = "";
+        let same = 0;
+        const tick = () => {
+          const r = el.getBoundingClientRect();
+          const key = `${r.x},${r.y},${r.width},${r.height}`;
+          same = key === last ? same + 1 : 0;
+          last = key;
+          if (same >= 5) resolve();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+}
 
 /** Club with custom roles, two members, a youth calendar and two resources. */
 async function seed(page: Page, lang: Lang) {
@@ -90,6 +111,8 @@ for (const lang of LANGS) {
 
       await page.goto(`/clubs/${s.clubId}/roles`);
       await expect(page.getByText("Kassenwart").first()).toBeVisible();
+      // Permissions, roles, calendars and resources load separately; a late refetch must not hit the open dialog.
+      await page.waitForLoadState("networkidle");
       await shot(page, lang, "roles-matrix");
 
       await page
@@ -98,9 +121,12 @@ for (const lang of LANGS) {
         .click();
       const dlg = page.getByRole("dialog");
       await expect(dlg).toBeVisible();
-      await dlg.getByLabel(/^(Name)/).fill(lang === "de" ? "Schriftführer" : "Secretary");
-      await page.waitForTimeout(800);
+      const roleName = lang === "de" ? "Schriftführer" : "Secretary";
+      const nameInput = dlg.getByLabel(/^(Name)/);
+      await nameInput.fill(roleName);
+      await expect(nameInput).toHaveValue(roleName);
       await expect(dlg).toBeVisible();
+      await expectStable(dlg);
       await shot(page, lang, "roles-create-dialog");
 
       await page.goto(`/clubs/${s.clubId}/members`);
