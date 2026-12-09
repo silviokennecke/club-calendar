@@ -4581,6 +4581,18 @@
     min-width: 3rem;
     width: 3rem;
   }
+  /* One calendar/resource has up to nine scope columns: keep them narrow so the matrix fits next to the sidebar (1280px). */
+  .ap-matrix-entity thead th:not(:first-child):not(.ap-matrix-all) {
+    min-width: 3.75rem;
+    padding-inline: var(--space-1);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .ap-matrix-entity th[scope="row"],
+  .ap-matrix-entity thead th:first-child {
+    min-width: 7.5rem;
+    max-width: 10rem;
+  }
   .ap-matrix td[data-fixed="true"] {
     color: var(--ink-muted);
   }
