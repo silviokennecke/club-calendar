@@ -19,6 +19,8 @@ Standardmäßig sind Claude, ChatGPT (OpenAI), Gemini und Grok freigegeben. Wer 
 
    `{{mcpUrl}}`
 
+   Du findest die Adresse auch in deinem Profil im Reiter **Kalender & Apps** unter **Verbundene Apps**. Dort kannst du sie kopieren.
+
 3. Die App leitet dich zum Vereinskalender weiter. Melde dich an, falls nötig.
 4. Du siehst die Seite **App verbinden?**. Prüfe die Angaben (siehe unten) und klicke auf **Erlauben**. Mit **Ablehnen** brichst du ab.
 5. Die App fragt, ob du es bist. Bestätige es (siehe [Bestätigen, dass du es bist](help:settings/confirmation)). Abbrechen lässt die Seite offen.

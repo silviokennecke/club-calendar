@@ -2434,6 +2434,8 @@
     "apps": {
       "title": "Verbundene Apps",
       "text": "Apps und KI-Assistenten, die du für den Zugriff auf deine Vereinsdaten freigegeben hast.",
+      "urlLabel": "MCP-Server-Adresse",
+      "urlHint": "Trage diese Adresse in deiner KI-App als Connector ein, um sie zu verbinden.",
       "loading": "Verbundene Apps werden geladen",
       "loadFailed": "Die verbundenen Apps konnten nicht geladen werden.",
       "retry": "Erneut versuchen",

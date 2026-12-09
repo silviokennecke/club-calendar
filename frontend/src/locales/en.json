@@ -2434,6 +2434,8 @@
     "apps": {
       "title": "Connected apps",
       "text": "Apps and AI assistants you allowed to access your club data.",
+      "urlLabel": "MCP server address",
+      "urlHint": "Enter this address as a connector in your AI app to connect it.",
       "loading": "Loading connected apps",
       "loadFailed": "The connected apps could not be loaded.",
       "retry": "Try again",

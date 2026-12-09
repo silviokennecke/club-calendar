@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 
 ### Added
 
+- **Profile:** the section "Connected apps" shows the MCP server address with a copy button.
 - **Help:** the page "Connect an AI app" shows the real MCP server address of the instance instead of a placeholder.
 - **Auth:** `GET /api/auth/registration` also returns `mcpUrl`, the absolute address of the MCP server.
 - **MCP:** Grok (`grok`) is an allowed connector client and part of the default `MCP_ALLOWED_CLIENTS` (`claude,openai,gemini,grok`); existing explicit settings are unchanged.

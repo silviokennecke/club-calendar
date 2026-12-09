@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import {
   Button,
   ConfirmDialog,
+  CopyField,
   EmptyState,
   Skeleton,
   StatusBadge,
   toast,
 } from "@/components/ui/shared";
+import { useMcpUrl } from "@/lib/appUrl";
 import { useAuth } from "@/lib/auth-context";
 import { formatDate } from "@/lib/dateFormat";
 import { useMcpGrants, useRevokeMcpGrant, type McpGrant } from "@/lib/mcp";
@@ -20,6 +22,7 @@ export function ConnectedAppsSection() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const dateFormat = user?.dateFormat ?? "dd.MM.yyyy";
+  const mcpUrl = useMcpUrl();
   const grants = useMcpGrants();
   const revoke = useRevokeMcpGrant();
   const [target, setTarget] = useState<McpGrant | null>(null);
@@ -44,6 +47,11 @@ export function ConnectedAppsSection() {
             {t("profile.apps.title")}
           </h2>
           <p>{t("profile.apps.text")}</p>
+          <CopyField
+            label={t("profile.apps.urlLabel")}
+            value={mcpUrl}
+            hint={t("profile.apps.urlHint")}
+          />
         </div>
       </div>
       {grants.isPending ? (

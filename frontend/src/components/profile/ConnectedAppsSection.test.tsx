@@ -47,9 +47,18 @@ function renderSection() {
   );
 }
 
+let registration: unknown = { restricted: false, mcpUrl: "https://kalender.example/api/mcp" };
+
 beforeEach(() => {
   vi.clearAllMocks();
-  apiGet.mockResolvedValue(grants);
+  registration = { restricted: false, mcpUrl: "https://kalender.example/api/mcp" };
+  apiGet.mockImplementation((path: string) =>
+    path === "/api/auth/registration"
+      ? registration instanceof Error
+        ? Promise.reject(registration)
+        : Promise.resolve(registration)
+      : Promise.resolve(grants),
+  );
   apiDelete.mockResolvedValue(undefined);
 });
 
@@ -72,13 +81,45 @@ describe("ConnectedAppsSection", () => {
   });
 
   it("shows an empty state", async () => {
-    apiGet.mockResolvedValue([]);
+    apiGet.mockImplementation((path: string) =>
+      Promise.resolve(path === "/api/auth/registration" ? registration : []),
+    );
     renderSection();
     expect(await screen.findByText("Keine verbundenen Apps")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByLabelText("MCP-Server-Adresse")).toHaveValue(
+        "https://kalender.example/api/mcp",
+      ),
+    );
+  });
+
+  it("shows the MCP server address next to the intro", async () => {
+    renderSection();
+    await waitFor(() =>
+      expect(screen.getByLabelText("MCP-Server-Adresse")).toHaveValue(
+        "https://kalender.example/api/mcp",
+      ),
+    );
+  });
+
+  it("falls back to the API address without registration info", async () => {
+    registration = new Error("x");
+    renderSection();
+    await waitFor(() => expect(apiGet).toHaveBeenCalledWith("/api/auth/registration"));
+    const field = screen.getByLabelText<HTMLInputElement>("MCP-Server-Adresse");
+    expect(field.value).toMatch(/\/api\/mcp$/);
   });
 
   it("shows an error with retry", async () => {
-    apiGet.mockRejectedValueOnce(new Error("x"));
+    let failed = false;
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/api/auth/registration") return Promise.resolve(registration);
+      if (!failed) {
+        failed = true;
+        return Promise.reject(new Error("x"));
+      }
+      return Promise.resolve(grants);
+    });
     renderSection();
     await userEvent.click(await screen.findByRole("button", { name: "Erneut versuchen" }));
     expect(await screen.findByText("Claude")).toBeInTheDocument();

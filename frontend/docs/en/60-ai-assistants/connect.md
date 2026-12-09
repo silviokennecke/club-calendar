@@ -19,6 +19,8 @@ By default Claude, ChatGPT (OpenAI), Gemini and Grok are allowed. Whoever runs y
 
    `{{mcpUrl}}`
 
+   You can also find the address in your profile, tab **Calendar & apps**, under **Connected apps**. You can copy it there.
+
 3. The app sends you to the club calendar. Sign in if needed.
 4. You see the page **Connect app?**. Check the details (see below) and click **Allow**. **Deny** cancels.
 5. The app asks you to confirm it is you (see [Confirm it is you](help:settings/confirmation)). If you cancel, the page stays open.

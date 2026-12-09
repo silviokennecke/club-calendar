@@ -109,7 +109,7 @@ Background: `docs/ops/BACKLOG.md` (open backend gaps and operations), `docs/api/
   Unknown / expired / answered requests and requests started in another browser (404 `authorization_request_not_found`: the backend binds the request to the browser by the cookie `oauth_consent_<id>`, which `apiFetch` sends with `credentials: include` for `/api/oauth/*`; expired `expiresAt`) show the expired
   state; codes map in `decisionFailure` (`lib/mcp`). A signed-out visitor: `ProtectedRoute` stashes the consent URL
   (`stashReturnTo`, sessionStorage, 10 min, only this path shape) and `/clubs` forwards back to it after any sign-in
-  (`takeReturnTo`). Profile: `components/profile/ConnectedAppsSection` ("Verbundene Apps": `GET /api/auth/mcp-grants`,
+  (`takeReturnTo`). Profile: `components/profile/ConnectedAppsSection` ("Verbundene Apps": MCP server address as `CopyField` via `useMcpUrl`, `GET /api/auth/mcp-grants`,
   revoke by `ConfirmDialog` + `DELETE /api/auth/mcp-grants/:id`). E2E: `e2e/mcp-consent.spec.ts`.
 - Password reset: `/forgot-password` (`ForgotPasswordPage`: form → "Prüfe dein Postfach" with the entered address;
   the API answers 204 for every address, 429 counts as sent, only network / server errors show a banner) and
