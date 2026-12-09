@@ -53,6 +53,12 @@ class RedirectUriPolicy
         $this->allowed = $allowed;
     }
 
+    /** The configured allow-list entries (family names or `*`). @return list<string> */
+    public function allowedClients(): array
+    {
+        return $this->allowed;
+    }
+
     /** True when every client may register (`*`). */
     public function allowsAnyClient(): bool
     {

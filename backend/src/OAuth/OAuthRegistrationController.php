@@ -7,6 +7,7 @@ namespace App\OAuth;
 use App\Entity\OAuthClient;
 use App\Security\AuthRateLimiter;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,7 @@ class OAuthRegistrationController
         private readonly ClockInterface $clock,
         private readonly RedirectUriPolicy $policy,
         private readonly AuthRateLimiter $limiter,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -41,6 +43,8 @@ class OAuthRegistrationController
             [$uris, $family] = $this->redirectUris($data);
             $this->checkMetadata($data);
         } catch (OAuthRegistrationException $e) {
+            $this->logRejection($request, $e);
+
             return OAuthResponse::error($e->error, $e->getMessage(), 400);
         }
 
@@ -65,6 +69,43 @@ class OAuthRegistrationController
     }
 
     private const string ANY = RedirectUriPolicy::ANY;
+
+    /** Logs only the reason and the shape of the request (scheme, host, path of redirect URIs), never the raw body. */
+    private function logRejection(Request $request, OAuthRegistrationException $e): void
+    {
+        try {
+            $data = json_decode($request->getContent(), true);
+            $data = is_array($data) && !array_is_list($data) ? $data : [];
+            $uris = is_array($data['redirect_uris'] ?? null) ? $data['redirect_uris'] : [];
+            $grants = $data['grant_types'] ?? null;
+            $method = $data['token_endpoint_auth_method'] ?? null;
+            $this->logger->warning('OAuth client registration rejected', [
+                'error' => $e->error,
+                'reason' => $e->getMessage(),
+                'redirect_uri_count' => count($uris),
+                'redirect_uris' => array_map(self::describeUri(...), array_slice(array_values($uris), 0, 10)),
+                'grant_types' => is_array($grants) ? array_map(static fn ($g) => is_string($g) ? mb_substr($g, 0, 50) : gettype($g), array_slice($grants, 0, 10)) : (null === $grants ? null : gettype($grants)),
+                'grant_type_count' => is_array($grants) ? count($grants) : 0,
+                'token_endpoint_auth_method' => is_string($method) ? mb_substr($method, 0, 50) : (null === $method ? null : gettype($method)),
+                'allowed_clients' => $this->policy->allowedClients(),
+            ]);
+        } catch (\Throwable) {
+        }
+    }
+
+    private static function describeUri(mixed $uri): string
+    {
+        if (!is_string($uri)) {
+            return '('.gettype($uri).')';
+        }
+        $p = parse_url($uri);
+        if (!is_array($p)) {
+            return '(unparseable)';
+        }
+        $out = sprintf('%s://%s%s', $p['scheme'] ?? '', $p['host'] ?? '', $p['path'] ?? '');
+
+        return mb_substr((string) preg_replace('/[\x00-\x1f\x7f]+/u', '', $out), 0, 200);
+    }
 
     /** @return array<string, mixed> */
     private function body(Request $request): array
