@@ -65,5 +65,6 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     // Heavy jsdom renders (e.g. 230 import events) exceed the 5 s default on loaded machines/CI.
     testTimeout: 20000,
+    maxWorkers: 4,
   },
 });
