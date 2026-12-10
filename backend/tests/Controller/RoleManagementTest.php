@@ -182,7 +182,7 @@ class RoleManagementTest extends WebTestCase
         $r = $this->req($this->admin, 'GET', $this->base('/roles'));
         $this->assertSame(200, $r['status']);
         $this->assertSame(['admin', 'editor', 'viewer', 'member', null], array_column($r['body'], 'systemKey'));
-        $byKey = array_column($r['body'], null, 'systemKey');
+        $byKey = array_column(array_filter($r['body'], static fn (array $role) => null !== $role['systemKey']), null, 'systemKey');
         $this->assertSame(1, $byKey['admin']['userCount']);
         $this->assertSame(1, $byKey['editor']['userCount']);
         $this->assertSame(3, $byKey['member']['userCount']);
