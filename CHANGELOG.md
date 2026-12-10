@@ -27,6 +27,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and a
 - **MCP:** AI assistants work on permissions like the web app (see "AI assistants as a permission"). Drafts are visible only with the permission to see drafts, `unpublish_event` needs the permission to publish, feeds `club.feeds.read` (secret link of private feeds only with `club.feeds.secret`), resource tools follow the resource permissions.
 - **Data download:** memberships list their roles; the export format version is now 2.
 - **Telemetry:** the gauge `club_calendar.memberships` counts members per highest standard role (custom roles are not counted).
+- **Event search:** the search in the public feed, "Mein Abo", the calendar suggestions and the events list tolerates typos and also searches notes, locations (name, street, city) and extras, not only names. Search suggestions list the best matches first.
+- **Search suggestions:** the suggestions under the search field of the public feed and the member calendar only show events from the last 14 days and upcoming ones; "show all results" and browsing the calendar are not limited. Notices are not shown in the member calendar's suggestions.
+- **Events list:** the search field label no longer says "by name" ("Search events" / "Termine durchsuchen").
 
 ### Removed
 
