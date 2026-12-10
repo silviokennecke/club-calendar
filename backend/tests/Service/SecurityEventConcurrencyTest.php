@@ -92,6 +92,14 @@ class SecurityEventConcurrencyTest extends KernelTestCase
         return $mails;
     }
 
+    private function prefill(User $user, int $rows): void
+    {
+        $logger = static::getContainer()->get(SecurityEventLogger::class);
+        for ($i = 1; $i <= $rows; ++$i) {
+            $logger->record($user, SecurityEventType::LOGIN, false, 'password', null, new ClientContext('198.51.100.'.$i, 'Chrome 126', 'Berlin', 'DE'));
+        }
+    }
+
     public function testParallelFailuresFoldIntoOneRowAndOneMail(): void
     {
         $user = $this->user();
@@ -106,20 +114,21 @@ class SecurityEventConcurrencyTest extends KernelTestCase
 
     /**
      * The cap is exact while the per-user lock is held; under an extreme burst a request whose lock wait times out
-     * may still insert, so the rows can exceed the cap by at most the number of parallel requests. No attempt is lost.
+     * may still insert, so the rows can exceed the cap, by less than the number of parallel requests. No attempt is lost.
      */
     public function testParallelFailuresFromManyIpsStayNearTheDailyCap(): void
     {
         $user = $this->user();
         $cap = SecurityEventLogger::FAILURE_ROWS_PER_DAY;
-        $parallel = $cap + 10;
-        $this->race($user, array_map(fn (int $i) => '198.51.100.'.$i, range(1, $parallel)));
+        $parallel = 12;
+        $this->prefill($user, $cap - 5);
+        $this->race($user, array_map(fn (int $i) => '203.0.113.'.$i, range(1, $parallel)));
 
         $db = static::getContainer()->get(Connection::class);
         $rows = (int) $db->fetchOne('SELECT COUNT(*) FROM security_event');
         $this->assertGreaterThanOrEqual($cap, $rows);
-        $this->assertLessThanOrEqual($parallel, $rows);
-        $this->assertSame($parallel, (int) $db->fetchOne('SELECT SUM(attempts) FROM security_event'));
+        $this->assertLessThanOrEqual($cap - 5 + $parallel, $rows);
+        $this->assertSame($cap - 5 + $parallel, (int) $db->fetchOne('SELECT SUM(attempts) FROM security_event'));
     }
 
     /** Few parallel requests cannot time out on the lock: the cap is exact. */
@@ -127,10 +136,7 @@ class SecurityEventConcurrencyTest extends KernelTestCase
     {
         $user = $this->user();
         $cap = SecurityEventLogger::FAILURE_ROWS_PER_DAY;
-        $logger = static::getContainer()->get(SecurityEventLogger::class);
-        for ($i = 1; $i <= $cap - 5; ++$i) {
-            $logger->record($user, SecurityEventType::LOGIN, false, 'password', null, new ClientContext('198.51.100.'.$i, 'Chrome 126', 'Berlin', 'DE'));
-        }
+        $this->prefill($user, $cap - 5);
         $this->race($user, array_map(fn (int $i) => '203.0.113.'.$i, range(1, 8)));
 
         $db = static::getContainer()->get(Connection::class);

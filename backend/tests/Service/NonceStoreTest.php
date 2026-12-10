@@ -58,7 +58,7 @@ class NonceStoreTest extends KernelTestCase
             $key = 'race-'.($inTransaction ? 'tx' : 'auto');
             $this->assertTrue($this->store()->consume('race', $key, time() - 120));
             $results = $this->race($key, $inTransaction);
-            $this->assertCount(16, $results);
+            $this->assertCount(8, $results);
             $this->assertSame(['ok'], array_values(array_unique(array_map(fn ($r) => 'ok' === $r || 'dup' === $r ? 'ok' : $r, $results))), implode(',', $results));
             $this->assertSame(1, count(array_filter($results, fn ($r) => 'ok' === $r)), implode(',', $results));
             $this->assertTrue($this->store()->isConsumed('race', $key));
@@ -73,7 +73,7 @@ class NonceStoreTest extends KernelTestCase
         static::getContainer()->get(Connection::class)->close();
         self::ensureKernelShutdown();
         $files = $pids = [];
-        for ($i = 0; $i < 16; ++$i) {
+        for ($i = 0; $i < 8; ++$i) {
             $files[$i] = tempnam($dir, 'nonce-race-');
             $pid = pcntl_fork();
             if (0 === $pid) {

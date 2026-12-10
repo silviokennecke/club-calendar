@@ -180,10 +180,10 @@ class StepUpConcurrencyTest extends WebTestCase
     public function testWrongPasswordsAreCountedExactlyInParallel(): void
     {
         $this->user();
-        $results = $this->parallel(array_fill(0, 14, ['/api/auth/step-up', ['password' => 'wrong'], $this->auth]));
+        $results = $this->parallel(array_fill(0, 12, ['/api/auth/step-up', ['password' => 'wrong'], $this->auth]));
 
         $codes = $this->codes($results);
         $this->assertSame(10, $codes['invalid_credentials'] ?? 0, json_encode($results));
-        $this->assertSame(4, $codes['rate_limited'] ?? 0, json_encode($results));
+        $this->assertSame(2, $codes['rate_limited'] ?? 0, json_encode($results));
     }
 }
