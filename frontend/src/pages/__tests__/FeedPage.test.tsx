@@ -463,6 +463,22 @@ describe("FeedPage", () => {
     expect(await screen.findByText("Zeige 1 von 3 Terminen")).toBeInTheDocument();
   });
 
+  it("reaches matches that are too old to be suggested through 'show all results'", async () => {
+    respond = feedApi({
+      events: [...feedEvents, event({ id: "old", name: "Sommerfest", date: "2026-01-10" })],
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderAt("/feed/f1");
+    await screen.findByRole("heading", { level: 1, name: FEED_NAME });
+    await user.type(screen.getByRole("combobox", { name: "Termine suchen" }), "sommerfest");
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(
+      (await screen.findAllByText("Keine aktuellen Termine, 1 älterer Treffer")).length,
+    ).toBeGreaterThan(0);
+    await user.click(screen.getByRole("option", { name: "Alle Ergebnisse anzeigen" }));
+    expect(await screen.findByRole("button", { name: /Sommerfest/ })).toBeInTheDocument();
+  });
+
   it("offers 'show all results' without matches and ends in the empty state", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAt("/feed/f1");

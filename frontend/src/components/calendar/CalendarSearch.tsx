@@ -18,8 +18,11 @@ export type SearchEvent = CalendarEvent | PublicFeedEvent;
 interface CalendarSearchProps {
   /** Identifies the data source (calendar, feed, subscription) in the query cache. */
   scope: readonly unknown[];
-  /** Up to `SEARCH_LIMIT` matches and their total count. */
-  search: (q: string, signal: AbortSignal) => Promise<{ data: SearchEvent[]; total: number }>;
+  /** Up to `SEARCH_LIMIT` recent matches, their total count and the number of older matches. */
+  search: (
+    q: string,
+    signal: AbortSignal,
+  ) => Promise<{ data: SearchEvent[]; total: number; older: number }>;
   onPick: (event: SearchEvent) => void;
   /** Opens the list view with the search term applied. */
   onShowAll: (q: string) => void;
@@ -67,6 +70,8 @@ export function CalendarSearch({
   const visible = open && typed;
   const results = (data?.data ?? []).slice(0, SEARCH_LIMIT);
   const total = data?.total ?? results.length;
+  const olderOnly = total === 0 && (data?.older ?? 0) > 0;
+  const olderText = t("calendar.search.olderOnly", { count: data?.older ?? 0 });
   const settled = q === text.trim() && !isFetching;
   const optionId = (i: number) => `${listId}-opt-${i}`;
 
@@ -130,9 +135,11 @@ export function CalendarSearch({
       ? t("calendar.search.error")
       : !settled
         ? t("calendar.search.loading")
-        : results.length === 0
-          ? t("calendar.search.empty", { query: q })
-          : null;
+        : results.length > 0
+          ? null
+          : olderOnly
+            ? olderText
+            : t("calendar.search.empty", { query: q });
 
   return (
     <div className="ap-ac">
@@ -243,7 +250,7 @@ export function CalendarSearch({
       </ul>
       {visible && settled && !isError && (
         <span className="ap-sr" role="status" aria-live="polite">
-          {t("calendar.search.results", { count: total })}
+          {olderOnly ? olderText : t("calendar.search.results", { count: total })}
         </span>
       )}
     </div>

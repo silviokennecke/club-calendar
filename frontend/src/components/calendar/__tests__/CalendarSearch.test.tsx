@@ -79,6 +79,30 @@ describe("CalendarSearch", () => {
     expect(input).toHaveAttribute("aria-expanded", "false");
   });
 
+  it.each([
+    [1, "Keine aktuellen Termine, 1 älterer Treffer"],
+    [3, "Keine aktuellen Termine, 3 ältere Treffer"],
+  ])("reports %i older matches when there are no recent ones", async (older, text) => {
+    apiGetWithTotal.mockResolvedValue({ data: [], total: 0, older });
+    const { user, onShowAll } = setup();
+    await user.type(screen.getByRole("combobox"), "Sommerfest");
+    expect(await screen.findByRole("status")).toHaveTextContent(text);
+    expect(screen.getAllByText(text)).toHaveLength(2);
+    expect(screen.queryByText(/Keine Termine zu|Präzisiere/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Alle Ergebnisse anzeigen" }));
+    expect(onShowAll).toHaveBeenCalledWith("Sommerfest");
+  });
+
+  it("does not ask to refine the search because of older matches", async () => {
+    apiGetWithTotal.mockResolvedValue({ data: [event("e1", "Training")], total: 1, older: 20 });
+    const { user } = setup();
+    await user.type(screen.getByRole("combobox"), "Tra");
+    await screen.findByRole("option", { name: /Training/ });
+    expect(await screen.findByRole("status")).toHaveTextContent("1 Treffer");
+    expect(screen.queryByText(/Präzisiere|älter/)).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Alle Ergebnisse anzeigen" })).toBeVisible();
+  });
+
   it("always offers 'show all results' last and opens the list with the term", async () => {
     apiGetWithTotal.mockResolvedValue({ data: [event("e1", "Training")], total: 1 });
     const { user, onShowAll, onPick } = setup();

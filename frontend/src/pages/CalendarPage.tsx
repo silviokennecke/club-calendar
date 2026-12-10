@@ -440,7 +440,11 @@ export default function CalendarPage() {
                 staleTime: 60_000,
               });
               const { matches, suggestions } = suggestEvents(all, q, today);
-              return { data: suggestions.slice(0, SEARCH_LIMIT), total: matches.length };
+              return {
+                data: suggestions.slice(0, SEARCH_LIMIT),
+                total: suggestions.length,
+                older: matches.length - suggestions.length,
+              };
             }}
             onPick={pickSearchResult}
             onShowAll={(q) => routerNavigate(`${base}/events?q=${encodeURIComponent(q)}`)}

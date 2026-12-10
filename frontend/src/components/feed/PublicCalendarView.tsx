@@ -130,7 +130,11 @@ export function PublicCalendarView({
   async function searchAll(q: string, signal: AbortSignal) {
     const matches = realEvents(filterPublicEvents(await loadAllEvents(signal), groupIds, q, true));
     const suggestions = recentOrUpcoming(matches, today);
-    return { data: suggestions.slice(0, SEARCH_LIMIT) as SearchEvent[], total: matches.length };
+    return {
+      data: suggestions.slice(0, SEARCH_LIMIT) as SearchEvent[],
+      total: suggestions.length,
+      older: matches.length - suggestions.length,
+    };
   }
 
   function go(date: IsoDate, replace = false) {

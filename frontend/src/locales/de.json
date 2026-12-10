@@ -381,6 +381,8 @@
       "loading": "Suche läuft …",
       "empty": "Keine Termine zu „{{query}}“ gefunden",
       "more": "{{shown}} von {{total}} Treffern angezeigt. Präzisiere die Suche.",
+      "olderOnly_one": "Keine aktuellen Termine, 1 älterer Treffer",
+      "olderOnly_other": "Keine aktuellen Termine, {{count}} ältere Treffer",
       "showAll": "Alle Ergebnisse anzeigen",
       "results_one": "1 Treffer",
       "results_other": "{{count}} Treffer",
